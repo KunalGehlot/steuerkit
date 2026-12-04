@@ -145,12 +145,15 @@ def assess(unit: Unit, *, capital_in_tariff: bool = False) -> Estimate:
             ctx.step("Plus unused loss carried forward from earlier years", prior, basis=_BASIS_10D)
         ctx.step("Loss to be carried forward (Verlustfeststellung)", carry, basis="§ 10d Abs. 4 EStG")
         ctx.flag("info", "Loss year", f"The Finanzamt determines the remaining loss of {eur(carry)} in a "
-                 "Verlustfeststellungsbescheid; Sonderausgaben and allowances do not increase it. A carry-back to "
-                 "the previous years is possible instead (not modelled).", "§ 10d Abs. 1 und 4 EStG")
-        ctx.flag("info", "Loss carry-back", "Loss year: you may ask for the loss to be carried back to the previous "
-                 "year (§ 10d Abs. 1) instead of forward. That only helps if the previous year had taxable income; "
-                 "otherwise carrying it forward is usual.", ctx.cite("verlustruecktrag_max_joint" if joint
-                                                                     else "verlustruecktrag_max_single"))
+                 "Verlustfeststellungsbescheid; Sonderausgaben and allowances do not increase it. This estimate "
+                 "shows the whole loss as carried forward, i.e. as if no carry-back applies (see the next note).",
+                 "§ 10d Abs. 1 und 4 EStG")
+        ctx.flag("info", "Loss carry-back", "By law a loss is first carried back (Verlustrücktrag) to the previous "
+                 "year and then to the year before, up to the cap, and only the rest is carried forward (§ 10d Abs. 1 "
+                 "and 2). If those years had taxable income, the carry-back reduces their tax; on your application "
+                 "the Finanzamt waives the carry-back entirely and carries the whole loss forward. The carry-back "
+                 "is not modelled here.", ctx.cite("verlustruecktrag_max_joint" if joint
+                                                    else "verlustruecktrag_max_single"))
         ctap = capital_tax()
         balance = withheld - ctap
         ctx.step("Wage tax, Soli and church tax withheld", withheld, basis="§ 36 Abs. 2 Nr. 2 EStG")
