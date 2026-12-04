@@ -1,0 +1,31 @@
+# Persona (fictional): a single employee in Saxony, church member, tax class I, about 46,000 EUR gross at Muster GmbH
+# in 2025, with a small freelance side business selling illustrations (Kleinunternehmer, about 9,500 EUR receipts and
+# 2,100 EUR expenses). A bank certificate shows about 600 EUR capital income, covered by the Freistellungsauftrag.
+year: 2025
+filing: single
+land: SN
+persons:
+- id: A
+  label: Person A
+  church_member: true
+  employments:
+  - employer: Muster GmbH
+    tax_class: 1
+    gross_wage: 46000
+    wage_tax: 6900
+    soli: 0
+    church_tax: 621
+    pension_employer: 4278
+    pension_employee: 4278
+    health_employee: 3933
+    care_employee: 1334
+    unemployment_employee: 598
+  businesses:
+  - kind: freelance
+    description: Illustrations
+    receipts: 9500
+    expenses: 2100
+    kleinunternehmer: true
+  capital:
+    income_with_withholding: 600
+    sparer_used: 600

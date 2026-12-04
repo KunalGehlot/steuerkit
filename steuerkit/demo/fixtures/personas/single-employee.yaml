@@ -1,0 +1,28 @@
+# Persona (fictional): a single employee in Berlin, no church membership, tax class I, about 52,000 EUR gross at
+# Muster GmbH in 2025. Commutes 18 km by public transport on about 190 days, works from home about 40 days, bought
+# a laptop for work and pays a small union fee, so the itemised Werbungskosten beat the Arbeitnehmer-Pauschbetrag.
+year: 2025
+filing: single
+land: BE
+persons:
+- id: A
+  label: Person A
+  church_member: false
+  employments:
+  - employer: Muster GmbH
+    tax_class: 1
+    gross_wage: 52000
+    wage_tax: 8100
+    soli: 0
+    church_tax: 0
+    pension_employer: 4836
+    pension_employee: 4836
+    health_employee: 4446
+    care_employee: 1248
+    unemployment_employee: 676
+  work_expenses:
+    commute_days: 190
+    commute_km: 18
+    homeoffice_days: 40
+    work_equipment: 600
+    union_fees: 180

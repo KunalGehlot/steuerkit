@@ -1,0 +1,22 @@
+# Persona (fictional), year 2 of 2: the same person graduates in 2024 and starts at Beispiel AG in July with about
+# 24,000 EUR gross for the half year (tax class I). The loss of 2023 is carried forward and reduces the 2024 income.
+year: 2024
+filing: single
+land: HH
+persons:
+- id: A
+  label: Person A
+  church_member: false
+  employments:
+  - employer: Beispiel AG
+    tax_class: 1
+    gross_wage: 24000
+    wage_tax: 3300
+    soli: 0
+    church_tax: 0
+    pension_employer: 2232
+    pension_employee: 2232
+    health_employee: 1956
+    care_employee: 552
+    unemployment_employee: 312
+  loss_carryforward: 7800

@@ -1,0 +1,58 @@
+# Persona (fictional): a married couple in North Rhine-Westphalia, both church members, filing jointly for 2024.
+# Two children (born 2016 and 2023), Kita costs for the younger one. Person A works full time at Beispiel AG
+# (about 68,000 EUR, class III); Person B works part time at Muster GmbH (about 24,000 EUR, class V) and received
+# Elterngeld for the first months of 2024 after the younger child's birth. Bank certificates show about 3,200 EUR capital income with KapESt withheld and the
+# Sparer-Pauschbetrag only partly used. Craftsmen labour and household services come from the Nebenkostenabrechnung.
+year: 2024
+filing: joint
+land: NW
+persons:
+- id: A
+  label: Person A
+  church_member: true
+  employments:
+  - employer: Beispiel AG
+    tax_class: 3
+    gross_wage: 68000
+    wage_tax: 7000
+    soli: 0
+    church_tax: 630
+    pension_employer: 6324
+    pension_employee: 6324
+    health_employee: 5542
+    care_employee: 986
+    unemployment_employee: 884
+  capital:
+    income_with_withholding: 3200
+    sparer_used: 1600
+    withheld_kest: 391
+    withheld_soli: 21
+    withheld_church: 35
+- id: B
+  label: Person B
+  church_member: true
+  employments:
+  - employer: Muster GmbH
+    tax_class: 5
+    gross_wage: 24000
+    wage_tax: 4700
+    soli: 0
+    church_tax: 423
+    pension_employer: 2232
+    pension_employee: 2232
+    health_employee: 1956
+    care_employee: 348
+    unemployment_employee: 312
+  wage_replacement:
+    elterngeld: 3900
+children:
+- label: Kind 1
+  birth_year: 2016
+- label: Kind 2
+  birth_year: 2023
+  childcare_costs: 2400
+household:
+  services: 900
+  craftsmen_labour: 1800
+special:
+  donations: 300

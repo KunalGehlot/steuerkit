@@ -3,6 +3,7 @@
 1. advise: the real profile/deadline/signal code and the real `run_advise`, with a canned (pre-written) analysis
 2. review: the real review-plan code on a synthetic ledger
 3. phone: the real command runner and guardrails against an offline driver with synthetic Taxfix screens
+4. personas: synthetic returns through the real estimator, with checks on the outcome (see `personas.py`)
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ from steuerkit.advise.advisor import run_advise
 from steuerkit.advise.profile import load_profile, year_rows
 from steuerkit.advise.signals import analyse, signal_rules
 from steuerkit.config import Config
+from steuerkit.demo import personas as personas_part
 from steuerkit.demo import taxfix_phone as phone_part
 from steuerkit.demo.canned import CANNED_LABEL, CannedAnalysis, fixture_text
 from steuerkit.ingest.cache import Cache
@@ -162,8 +164,26 @@ def _phone(out_dir: Path, say: Callable[[str], None], chk: Checks) -> None:
         chk.check(name, ok, detail)
 
 
-def run_demo(out_dir: Path, *, out: Callable[[str], None] = print) -> int:
-    """Run all three parts into out_dir; 0 when every expected outcome happened, else non-zero."""
+def _personas(out_dir: Path, say: Callable[[str], None], chk: Checks, names: list[str] | None,
+              render_packages: personas_part.PackageHook | None) -> None:
+    say("\n== 4. personas: synthetic returns through the real estimator ==")
+    for name, ok, detail in personas_part.run_personas(out_dir / "personas", names, out=say,
+                                                       render_packages=render_packages):
+        chk.check(name, ok, detail)
+
+
+def run_demo(out_dir: Path, *, out: Callable[[str], None] = print, personas: list[str] | None = None,
+             parts: set[str] | None = None, render_packages: personas_part.PackageHook | None = None) -> int:
+    """Run the parts (default: all) into out_dir; 0 when every expected outcome happened, else non-zero.
+
+    `parts` picks from {"advise", "review", "phone", "personas"}; `personas` names the personas to run
+    (default: all); `render_packages(ret, year_folder)` is called per persona return and lists the files it wrote.
+    """
+    parts = set(parts) if parts else {"advise", "review", "phone", "personas"}
+    unknown = parts - {"advise", "review", "phone", "personas"}
+    if unknown:
+        out(f"demo: unknown part(s) {sorted(unknown)}")
+        return 2
     out_dir = Path(out_dir)
     err = prepare_out_dir(out_dir)
     if err:
@@ -172,8 +192,11 @@ def run_demo(out_dir: Path, *, out: Callable[[str], None] = print) -> int:
     chk = Checks(out)
     out("steuerkit demo: synthetic data, fully offline (no phone, network, model call or config.yaml)")
     out(f"Output folder: {out_dir}")
-    for part in (_advise, _review, _phone):
-        part(out_dir, out, chk)
+    for key, part in (("advise", _advise), ("review", _review), ("phone", _phone)):
+        if key in parts:
+            part(out_dir, out, chk)
+    if "personas" in parts:
+        _personas(out_dir, out, chk, personas, render_packages)
     out("")
     if chk.failed:
         out(f"demo: {chk.failed} of {chk.total} checks FAILED")
