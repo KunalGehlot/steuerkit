@@ -2,12 +2,16 @@
 
 kind:      saving | obligation (must be declared, may cost money) | guard (stops a wrong claim) | procedure
 certainty: settled (law / BFH / administrative practice) | arguable (no clear ruling: claim, keep proof, accept rejection)
-Amounts are only those verified in the cited sources; Taxfix applies the actual tax computation.
+Every statutory figure in the rule texts is a {placeholder} filled from steuerkit.law (sourced per year); the
+prose holds no number of its own. Taxfix applies the actual tax computation.
 Last checked: November 2026.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Callable
+
+from steuerkit import law
 
 
 @dataclass(frozen=True)
@@ -25,7 +29,70 @@ class Rule:
     taxfix: str = ""
 
 
-RULES: list[Rule] = [
+# ---- statutory figures, rendered from steuerkit.law for every year it covers ----
+def _eur(v: float) -> str:
+    return f"€{v:,.0f}" if float(v).is_integer() else f"€{v:,.2f}"
+
+
+def _pct(v: float) -> str:
+    return f"{v:g} %"
+
+
+def _years(key: str) -> list[int]:
+    return [y for y in range(2000, 2100) if law.has(key, y)]
+
+
+def _runs(years: list[int], text_of: Callable[[int], str]) -> str:
+    """'2023-2026 X; 2027 Y': the value per year, equal neighbouring years joined as a range."""
+    runs: list[list] = []
+    for y in years:
+        text = text_of(y)
+        if runs and runs[-1][2] == text and runs[-1][1] == y - 1:
+            runs[-1][1] = y
+        else:
+            runs.append([y, y, text])
+    return "; ".join(f"{a}" + (f"-{b}" if b != a else "") + f" {t}" for a, b, t in runs)
+
+
+def _series(key: str, fmt: Callable[[float], str] = _eur) -> str:
+    return _runs(_years(key), lambda y: fmt(law.value(key, y)))
+
+
+def _combined(*parts: tuple[str, Callable[[float], str]]) -> str:
+    """Several keys shown together per year, a daily amount with its yearly maximum."""
+    years = sorted(set.intersection(*(set(_years(k)) for k, _ in parts)))
+    return _runs(years, lambda y: ", ".join(f(law.value(k, y)) for k, f in parts))
+
+
+def _group_text() -> str:
+    parts = []
+    for n in range(1, 5):
+        key = f"unterhalt_laendergruppe_{n}_fraction"
+        parts.append(f"group {n}: " + _series(key, lambda v: f"{v * 100:g} % of the maximum"))
+    return ", ".join(parts)
+
+
+FIGURES: dict[str, str] = {
+    "grundfreibetrag": _series("grundfreibetrag"),
+    "unterhalt_hoechstbetrag": _series("unterhalt_hoechstbetrag"),
+    "unterhalt_gruppen": _group_text(),
+    "homeoffice": _combined(("homeoffice_per_day", lambda v: f"{_eur(v)}/day"),
+                            ("homeoffice_max_year", lambda v: f"max {_eur(v)}/year")),
+    "telekom": _combined(("telekom_pauschal_percent", lambda v: f"flat {_pct(v)}"),
+                         ("telekom_pauschal_max_month", lambda v: f"max {_eur(v)}/month")),
+    "rate_35a": _series("35a_rate", _pct),
+    "spenden_beleg": _series("spenden_simplified_proof_limit"),
+    "nebeneinkuenfte": _series("veranlagung_trigger_nebeneinkuenfte_46_2_nr1"),
+}
+
+
+def _render(r: Rule) -> Rule:
+    """Fill the {placeholders} of every text field with the sourced figures."""
+    fields = ("title", "when", "mechanism", "evidence", "ask", "basis", "taxfix")
+    return replace(r, **{f: getattr(r, f).format_map(FIGURES) for f in fields})
+
+
+_RULE_TEMPLATES: list[Rule] = [
     Rule("SECOND_DEGREE", "Master's after a completed first degree = deductible study costs", "saving", "settled",
          "German study (master's degree, MBA) began after a completed first degree (bachelor or equivalent — a "
          "completed foreign degree is a completed first education too; keep the certificate).",
@@ -68,7 +135,7 @@ RULES: list[Rule] = [
     Rule("WERKSTUDENT_REFUND", "Student-job wage tax is often fully refundable", "saving", "settled",
          "Werkstudent or other taxed student jobs (not Minijob).",
          "Monthly withholding assumes that month's pay all year, so irregular or peak months over-withhold. If the "
-         "year's taxable income stays below the basic allowance (2024 €11,784; 2025 €12,096), all wage tax comes "
+         "year's taxable income stays below the basic allowance ({grundfreibetrag}), all wage tax comes "
          "back. Study costs in the same year reduce that income further. Minijob pay (flat-taxed) is not part of "
          "the return.",
          "Lohnsteuerbescheinigung per employer per year; salary credits on statements.",
@@ -112,9 +179,9 @@ RULES: list[Rule] = [
          "https://www.gesetze-im-internet.de/estg/__32d.html"),
     Rule("FOREIGN_SUPPORT", "Support for needy relatives abroad", "saving", "settled",
          "Regular transfers to parents/grandparents (direct line) abroad who have little income and assets.",
-         "Außergewöhnliche Belastung up to the maximum per person (2024 €11,784; 2025 €12,096; 2026 €12,348), "
-         "reduced by the recipient country's group in the BMF Ländergruppeneinteilung (group 1 full amount, 2 "
-         "three quarters, 3 half, 4 one quarter) and by the recipient's own income; "
+         "Außergewöhnliche Belastung up to the maximum per person ({unterhalt_hoechstbetrag}), "
+         "reduced by the recipient country's group in the BMF Ländergruppeneinteilung ({unterhalt_gruppen}) "
+         "and by the recipient's own income; "
          "an income-based 'Opfergrenze' can cap it further. From 2025 only bank transfers to the recipient's own "
          "account count. A transfer only covers the month it was made and later months, never earlier ones.",
          "Transfer receipts to the recipient's account, bilingual Unterhaltserklärung, proof of the recipient's "
@@ -173,8 +240,8 @@ RULES: list[Rule] = [
          "Only costs you bear yourself are deductible; a tax-free scholarship reduces the study costs it paid for.",
          "Reimbursement statements, scholarship letters.", "Amounts reimbursed or funded.", "§3 Nr. 44, §3c EStG", ""),
     Rule("WORK_EXPENSES", "Employee work expenses", "saving", "settled", "Employment years.",
-         "Home-office day allowance (€6/day, max 210 days), commute allowance, work equipment (computers in full in "
-         "the year bought), phone/internet share (flat 20 %, max €20/month), professional literature, "
+         "Home-office day allowance ({homeoffice}), commute allowance, work equipment (computers in full in "
+         "the year bought), phone/internet share ({telekom}), professional literature, "
          "certifications, tax software including the Taxfix fee.",
          "Receipts; days at home vs. office.", "Home-office days, office days, distance, equipment bought.",
          "§9 EStG; §4 Abs. 5 Nr. 6c EStG", "https://taxfix.de/steuertipps/steuersoftware-kostenlos"),
@@ -186,17 +253,18 @@ RULES: list[Rule] = [
          "§33 EStG", "https://www.gesetze-im-internet.de/estg/__33.html"),
     Rule("HOUSEHOLD_35A", "Household services and craftsmen (tenants too)", "saving", "settled",
          "Nebenkostenabrechnung shows caretaker/cleaning/garden/chimney costs, or you paid craftsmen.",
-         "20 % of the labour share reduces tax directly; must be paid by transfer.",
+         "{rate_35a} of the labour share reduces tax directly; must be paid by transfer.",
          "Nebenkostenabrechnung with §35a breakdown, invoices.", "Your share per year.", "§35a EStG", ""),
     Rule("DONATIONS", "Donations", "saving", "settled", "Donations to recognised charities.",
-         "Sonderausgaben; up to €300 per donation a bank statement suffices, above that a donation receipt.",
+         "Sonderausgaben; up to {spenden_beleg} per donation a bank statement suffices, above that a donation receipt.",
          "Bank statement / Zuwendungsbestätigung.", "", "§10b EStG; §50 EStDV", ""),
     Rule("UNEMPLOYMENT", "Benefits raise the rate and can make filing mandatory", "obligation", "settled",
          "Arbeitslosengeld or other wage-replacement benefits.",
-         "Tax-free but subject to Progressionsvorbehalt; above €410 a return is mandatory.",
+         "Tax-free but subject to Progressionsvorbehalt; above {nebeneinkuenfte} a return is mandatory.",
          "Leistungsbescheid / annual certificate.", "Amounts and periods.", "§32b, §46 Abs. 2 Nr. 1 EStG", ""),
 ]
 
+RULES: list[Rule] = [_render(r) for r in _RULE_TEMPLATES]
 RULE_IDS = {r.id for r in RULES}
 
 

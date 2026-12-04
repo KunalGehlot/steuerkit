@@ -25,3 +25,25 @@ def test_rulebook_text_has_no_date_bound_wording():
     from steuerkit.advise.knowledge import rulebook_text
     text = rulebook_text()
     assert "currently 2022" not in text and "closes 31.12" not in text and "carries losses forward automatically" not in text
+
+
+def test_knowledge_source_has_no_hardcoded_euro_figures():
+    """Statutory figures come from steuerkit.law: no 4+ digit euro amount in the rule texts (ids, URLs, § ok)."""
+    import re
+    from pathlib import Path
+
+    from steuerkit.advise import knowledge
+    src = Path(knowledge.__file__).read_text(encoding="utf-8")
+    src = re.sub(r"https?://\S+", "", src)
+    src = re.sub(r"§+\s?\d+[a-z]?|\bBFH [A-Z ]+\d+/\d+|\b(?:19|20)\d\d\b", "", src)  # § refs, case numbers, years
+    hits = re.findall(r"€\s?\d[\d.,]{3,}|\d[\d.,]{3,}\s?(?:€|EUR|Euro)", src)
+    assert not hits, hits
+    assert not re.search(r"€\s?\d", src)  # not even small euro amounts: the {placeholders} carry them
+
+
+def test_rule_figures_are_rendered_from_law():
+    from steuerkit import law
+    from steuerkit.advise.knowledge import rule
+    text = rule("WERKSTUDENT_REFUND").mechanism
+    assert f"{law.value('grundfreibetrag', 2025):,.0f}" in text
+    assert "{" not in text and "{" not in rule("WORK_EXPENSES").mechanism
