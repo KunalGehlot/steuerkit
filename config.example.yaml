@@ -1,0 +1,81 @@
+# Copy to config.yaml (or run `python -m harness init`) and fill in. config.yaml is gitignored.
+tax_year: 2025                       # default year; override per command with --year 2024
+
+llm:
+  backend: claude_code               # claude_code = your logged-in `claude` CLI (no key); api = ANTHROPIC_API_KEY
+  extract_model: claude-opus-5-5     # reads documents and statements (accuracy matters most here)
+  advise_model: claude-opus-5-5      # cross-year analysis in `advise`
+  max_tokens: 4096
+  max_parallel: 4                    # ingest runs this many model calls at once (1 = one at a time)
+
+# Your history across years: decides which years are worth filing and which rules apply.
+# Anything left out is asked by `advise` and saved to work/profile.json. Values here win.
+profile:
+  arrived_in_germany: null           # YYYY-MM-DD of your first Anmeldung
+  home_country: null                 # selects a country preset (harness/countries.py) that adds
+                                     # home-country bank, remittance and airline patterns to the
+                                     # statement detectors. Ships with: India. Any other country
+                                     # (or null) uses the generic detectors only.
+  # first_degree: {name: "<degree>", country: "<country>", end: "YYYY-MM", completed: true}
+  # german_study: {name: "<degree>", institution: "<university>", country: Germany,
+  #                start: "YYYY-MM", end: "YYYY-MM", full_time: true}
+  # jobs:                            # listing jobs here skips that intake question
+  #   - {employer: "<employer>", type: werkstudent, country: DE, start: "YYYY-MM", end: "YYYY-MM"}
+  #   - {employer: "<employer>", type: fulltime, country: DE, start: "YYYY-MM"}
+  #   # type: fulltime | werkstudent | minijob | internship | freelance | abroad
+  # prior_returns: {"YYYY": none}    # per year: none | filed | assessed (Bescheid received)
+
+paths:
+  # {year} is replaced by tax_year (or --year). `advise` reads the statements of every year folder.
+  documents: input/{year}/documents   # PDFs, photos (jpg/png/heic), txt, eml
+  statements: input/{year}/statements # bank exports: CSV, XLSX or PDF
+  work: work                          # ledgers, review files, advice.md, extraction cache, phone state
+
+device:                             # only needed for the iPhone (doctor, scripts/phone.py)
+  appium_url: http://127.0.0.1:4723
+  udid: ""                          # xcrun xctrace list devices
+  bundle_id: de.taxfix.Taxfix       # confirm with scripts/find_bundle_id.sh
+  xcode_org_id: ""                  # your Apple Team ID (a free Personal Team works)
+  xcode_signing_id: Apple Development
+  wda_bundle_id: ""                 # unique, e.g. com.<yourname>.WebDriverAgentRunner
+  screenshot_width: 640             # screenshots (phone.py shot / screen --shot) are downscaled to this width
+
+# guardrails:                      # defaults live in harness/config.py
+#   extra_stop_terms: []            # ADD to the default stop terms: visible labels that are never tapped (use this)
+#   extra_sensitive_field_terms: [] # ADD field labels that are never typed into (on top of IBAN, Steuer-ID, ...)
+#   extra_sensitive_value_patterns: []  # ADD regexes for values that are never typed
+#   cancel_terms: [...]             # buttons allowed on a risky alert (Abbrechen, Cancel, Nein, ...); replaces the default list
+#   stop_terms: [...]               # REPLACES the default stop terms (rarely wanted)
+#   sensitive_field_terms: [...]    # REPLACES the default sensitive field terms
+#   sensitive_value_patterns: [...] # REPLACES the default sensitive value patterns
+
+# Facts no document holds. Leave value: null to skip one.
+# They enter the ledger as confirmed facts with origin "user".
+# year: 2024 applies a fact to that tax year only; year: null (or absent) applies it to every year.
+user_facts:
+  - field: commute_distance_km
+    category: work_expenses
+    value: null
+    year: null
+    note: Shortest road distance home -> erste Tätigkeitsstätte, one way, whole km
+  - field: office_days
+    category: work_expenses
+    value: null
+    year: null
+    note: Days you actually travelled to the office in the tax year
+  - field: home_office_days
+    category: work_expenses
+    value: null
+    year: null
+    note: Days you worked from home and did not go to the office
+  - field: commute_mode
+    category: work_expenses
+    label: Verkehrsmittel zur Arbeit
+    value: null
+    year: null
+    note: car | public_transport | bike | mixed
+  - field: marital_status
+    category: personal
+    value: null
+    year: null
+    note: ledig | verheiratet | ...  (Taxfix asks this first)

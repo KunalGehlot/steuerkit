@@ -1,0 +1,27 @@
+# work/<year>/question-answers.yaml
+# Pre-answers for the open questions that `ingest` raises (often several per file).
+# `python -m harness --year <year> review` resolves every matching open question from this file.
+#
+# Format: a list of  {q: <question text>, status: answered | skip, a: <text>}
+#   q       the question exactly as in the ledger. Matching is: exact text, then ignoring case and
+#           whitespace, then ignoring the "<file>: " prefix. So one answer covers the same question
+#           asked for several files.
+#   status  answered  -> `a` is the answer and goes into the ledger.
+#           skip      -> the question has no effect; `a` is the reason.
+#   a       Short, factual, no account/card/IBAN/tax-ID/order numbers. Say who paid, how much is
+#           claimed, and what share is work/study use.
+#
+# Rules: answer each question once; do not invent facts the owner has not stated; standard answers
+# for recurring questions are fine. The three entries below are EXAMPLES (fictitious). Delete them.
+
+- q: 'shop_Rechnung_Schreibtischstuhl.pdf: How much was the chair used for work or study compared with private use?'
+  status: answered
+  a: 'EXAMPLE - delete. Desk chair at the home desk, used only for work and study. Claim 100 % as work equipment (<amount>).'
+
+- q: 'shop_Rechnung_Schreibtischstuhl.pdf: When was the chair actually paid for?'
+  status: skip
+  a: 'EXAMPLE - delete. No effect: ordered in the tax year, so any payment date falls in the same year.'
+
+- q: 'subscription_receipt.pdf: Was this subscription also used privately?'
+  status: answered
+  a: 'EXAMPLE - delete. Mixed private and work use, no accepted split rule. Not claimed (disputed-cost rule).'

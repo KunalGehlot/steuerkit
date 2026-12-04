@@ -1,0 +1,48 @@
+[project]
+name = "taxfix-harness"
+version = "0.1.0"
+description = "Prepare a German income-tax return for the Taxfix iPhone app from your own documents, with cited facts, your review and guarded phone input"
+readme = "README.md"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Natural Language :: English",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Office/Business :: Financial :: Accounting",
+]
+dependencies = [
+  "anthropic>=0.40",
+  "Appium-Python-Client>=4.0",
+  "pydantic>=2.6",
+  "PyYAML>=6.0",
+  "Pillow>=10.0",
+  "pypdf>=4.0",
+  "cryptography>=3.1",
+  "openpyxl>=3.1",
+  "xlrd>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "xlwt>=1.3"]
+
+[project.scripts]
+taxfix-harness = "harness.cli:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["harness*"]
+
+[tool.setuptools.package-data]
+"harness.demo" = ["fixtures/*", "fixtures/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

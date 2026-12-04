@@ -1,0 +1,13 @@
+# Your tax data never goes into git (anchored to the repository root)
+/input/
+/work/
+/config.yaml
+/dist/
+
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+build/
+.DS_Store

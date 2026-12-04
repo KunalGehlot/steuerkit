@@ -1,0 +1,194 @@
+{
+  "summary": "CANNED EXAMPLE TEXT, not a model result. Max Mustermann studied for a master's degree after a completed first degree (2021-10 to 2023-09) and has worked for Muster GmbH since 2023-11. The study years 2021 and 2022 show tuition and no income, so they are worth a return for a loss determination; the 2022 voluntary window closes on 31.12.2026. 2023 combines the first salary months with a laptop and the last semester fee, so the carried-over loss can start to pay off there. 2024 already has a Steuerbescheid.",
+  "year_plan": [
+    {
+      "year": 2021,
+      "recommendation": "need_info",
+      "reason": "No statements for 2021 yet. The study started in October 2021; the loss window is open until 31.12.2028 if no Bescheid exists.",
+      "priority": 3
+    },
+    {
+      "year": 2022,
+      "recommendation": "file_for_loss_determination",
+      "reason": "Semester fees and tuition of 2,123.00 EUR booked, no income. File to record the loss; the voluntary deadline is 31.12.2026.",
+      "priority": 1
+    },
+    {
+      "year": 2023,
+      "recommendation": "file_return",
+      "reason": "First salary (Nov, Dec), laptop of 1,149.00 EUR and the last semester fee; the 2022 loss is set against this income.",
+      "priority": 1
+    },
+    {
+      "year": 2024,
+      "recommendation": "not_needed",
+      "reason": "A Steuerbescheid exists. Costs not yet claimed need an Einspruch or a correction rule; nothing evidenced is missing.",
+      "priority": 3
+    },
+    {
+      "year": 2025,
+      "recommendation": "need_info",
+      "reason": "Full salary year with Muster GmbH, but no statements or documents yet.",
+      "priority": 2
+    }
+  ],
+  "opportunities": [
+    {
+      "title": "Master's study costs as second-degree costs",
+      "rule_id": "SECOND_DEGREE",
+      "years": [
+        2022,
+        2023
+      ],
+      "mechanism": "First degree completed in 2021-07, master's began 2021-10 -> semester fees and tuition are Werbungskosten without a cap -> the excess over 2022 income becomes a loss carried into the first salary year.",
+      "evidence": [
+        "s1:r5",
+        "s1:r6",
+        "s1:r11",
+        "s2:r3",
+        "profile.first_degree"
+      ],
+      "est_amount_eur": 2435.5,
+      "status": "ready",
+      "next_step": "Collect the enrolment certificates and the fee invoices; file 2022 before 31.12.2026."
+    },
+    {
+      "title": "Keep the 2022 loss: file within the window",
+      "rule_id": "LOSS_DEADLINE",
+      "years": [
+        2021,
+        2022
+      ],
+      "mechanism": "No Bescheid for 2022 -> the return doubles as the loss determination -> the loss is available for 2023 and later.",
+      "evidence": [
+        "year table 2022"
+      ],
+      "est_amount_eur": null,
+      "status": "ready",
+      "next_step": "Confirm no Bescheid exists for 2021 and 2022, then file 2022 first."
+    },
+    {
+      "title": "Laptop bought for the job start",
+      "rule_id": "WORK_EXPENSES",
+      "years": [
+        2023
+      ],
+      "mechanism": "Equipment paid in 2023 -> deductible by work share in the year of payment -> lowers the 2023 taxable salary.",
+      "evidence": [
+        "s2:r9"
+      ],
+      "est_amount_eur": 1149.0,
+      "status": "needs_document",
+      "next_step": "Find the invoice for the Cyberport order and say how much of the use is work or study."
+    },
+    {
+      "title": "Job-portal and networking costs",
+      "rule_id": "JOB_SEARCH",
+      "years": [
+        2022,
+        2023
+      ],
+      "mechanism": "Premium profiles used for applications -> Bewerbungskosten -> deductible in the year paid.",
+      "evidence": [
+        "s1:r12",
+        "s2:r8"
+      ],
+      "est_amount_eur": 69.89,
+      "status": "needs_info",
+      "next_step": "Say whether the subscriptions were used for applications."
+    },
+    {
+      "title": "Deutschlandticket while the university was the place of study",
+      "rule_id": "UNI_COMMUTE",
+      "years": [
+        2023
+      ],
+      "mechanism": "Full-time study until 2023-09 -> the university is the first place of work -> actual ticket cost can replace the distance allowance.",
+      "evidence": [
+        "s2:r4",
+        "s2:r5",
+        "s2:r6",
+        "s2:r7"
+      ],
+      "est_amount_eur": 196.0,
+      "status": "needs_info",
+      "next_step": "Give the days on campus per week for June to September 2023."
+    },
+    {
+      "title": "Support payments to a relative abroad",
+      "rule_id": "FOREIGN_SUPPORT",
+      "years": [
+        2024
+      ],
+      "mechanism": "Regular Wise transfers to a relative -> possible support deduction if she is in need -> only with proof of her income and situation.",
+      "evidence": [
+        "s3:r12",
+        "s3:r15",
+        "s3:r18"
+      ],
+      "est_amount_eur": 900.0,
+      "status": "unlikely",
+      "next_step": "Only worth it if a change of the 2024 Bescheid is still possible; ask first."
+    }
+  ],
+  "obligations": [],
+  "challenges": [
+    {
+      "target": "s1:r7",
+      "issue": "German course booked at the adult-education centre.",
+      "rule_id": "GERMAN_COURSE",
+      "fix": "Do not claim it; it is private."
+    },
+    {
+      "target": "s1:r2",
+      "issue": "Blocked-account payout, own money.",
+      "rule_id": "BLOCKED_ACCOUNT",
+      "fix": "Neither income nor a cost; leave it out."
+    },
+    {
+      "target": "s1:r8",
+      "issue": "Incoming Wise transfer from a family member.",
+      "rule_id": "FAMILY_TRANSFERS",
+      "fix": "A gift, not income; do not declare it as earnings."
+    }
+  ],
+  "questions": [
+    {
+      "id": "prior_return_2022",
+      "year": 2022,
+      "rule_id": "LOSS_DEADLINE",
+      "question": "Did you file a return or receive a Bescheid for 2022?",
+      "why": "Decides whether a loss determination is still possible.",
+      "answer_type": "choice",
+      "options": [
+        "none",
+        "filed",
+        "assessed"
+      ],
+      "target": "profile",
+      "priority": 1
+    },
+    {
+      "id": "tuition_paid_by_self_2022",
+      "year": 2022,
+      "rule_id": "SECOND_DEGREE",
+      "question": "Were the 2022 tuition and fees paid from your own account (not by a third party or a scholarship)?",
+      "why": "Only costs you bore yourself count.",
+      "answer_type": "yes_no",
+      "target": "profile",
+      "priority": 1
+    },
+    {
+      "id": "laptop_work_share_2023",
+      "year": 2023,
+      "rule_id": "WORK_EXPENSES",
+      "question": "What share of the laptop use is work or study, in percent?",
+      "why": "Sets the deductible part of 1,149.00 EUR.",
+      "answer_type": "number",
+      "target": "ledger",
+      "field": "work_equipment",
+      "category": "work_expenses",
+      "priority": 2
+    }
+  ]
+}

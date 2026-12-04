@@ -1,0 +1,248 @@
+{
+  "tax_year": 2023,
+  "facts": [
+    {
+      "id": "D001",
+      "category": "employment",
+      "field": "gross_wage",
+      "label": "Bruttoarbeitslohn Muster GmbH 2023",
+      "value": 8120.0,
+      "unit": "EUR",
+      "date": null,
+      "period": null,
+      "tax_year": 2023,
+      "sources": [
+        {
+          "file": "lohnsteuerbescheinigung-2023.pdf",
+          "page": 1,
+          "locator": "Zeile 3",
+          "quote": "3. Bruttoarbeitslohn einschl. sonstiger Bezüge 8.120,00"
+        }
+      ],
+      "origin": "document",
+      "confidence": 0.95,
+      "status": "proposed",
+      "needs_receipt": false,
+      "notes": null,
+      "linked": [],
+      "fingerprint": null
+    },
+    {
+      "id": "D002",
+      "category": "work_expenses",
+      "field": "work_equipment",
+      "label": "Laptop (Rechnung 4471, Cyberport GmbH)",
+      "value": 1149.0,
+      "unit": "EUR",
+      "date": "2023-11-20",
+      "period": null,
+      "tax_year": 2023,
+      "sources": [
+        {
+          "file": "rechnung-4471.pdf",
+          "page": 1,
+          "locator": null,
+          "quote": "Notebook 15\" ... Gesamtbetrag 1.149,00 EUR"
+        }
+      ],
+      "origin": "document",
+      "confidence": 0.95,
+      "status": "proposed",
+      "needs_receipt": false,
+      "notes": null,
+      "linked": [],
+      "fingerprint": null
+    },
+    {
+      "id": "S001",
+      "category": "work_expenses",
+      "field": "work_equipment",
+      "label": "Cyberport GmbH: Rechnung 4471 Laptop",
+      "value": 1149.0,
+      "unit": "EUR",
+      "date": "2023-11-20",
+      "period": null,
+      "tax_year": 2023,
+      "sources": [
+        {
+          "file": "input/2023/statements/bank.csv",
+          "page": null,
+          "locator": "row 9",
+          "quote": "Cyberport GmbH; Rechnung 4471 Laptop; -1.149,00"
+        }
+      ],
+      "origin": "statement",
+      "confidence": 0.8,
+      "status": "proposed",
+      "needs_receipt": false,
+      "notes": null,
+      "linked": [
+        "D002"
+      ],
+      "fingerprint": null
+    },
+    {
+      "id": "D003",
+      "category": "other",
+      "field": "other",
+      "label": "Streaming-Abo Musterflix 12 Monate",
+      "value": 143.88,
+      "unit": "EUR",
+      "date": null,
+      "period": null,
+      "tax_year": 2023,
+      "sources": [
+        {
+          "file": "musterflix-abrechnung.pdf",
+          "page": 1,
+          "locator": null,
+          "quote": "12 x 11,99 EUR"
+        }
+      ],
+      "origin": "document",
+      "confidence": 0.6,
+      "status": "proposed",
+      "needs_receipt": false,
+      "notes": null,
+      "linked": [],
+      "fingerprint": null
+    },
+    {
+      "id": "D004",
+      "category": "study_costs",
+      "field": "study_tuition",
+      "label": "Semesterbeitrag SoSe 2023, Beispiel-Hochschule",
+      "value": 312.5,
+      "unit": "EUR",
+      "date": "2023-03-10",
+      "period": null,
+      "tax_year": 2023,
+      "sources": [
+        {
+          "file": "semesterbeitrag-sose-2023.pdf",
+          "page": 1,
+          "locator": null,
+          "quote": "Gesamtbetrag 312,50 EUR"
+        }
+      ],
+      "origin": "document",
+      "confidence": 0.95,
+      "status": "proposed",
+      "needs_receipt": false,
+      "notes": null,
+      "linked": [],
+      "fingerprint": null
+    },
+    {
+      "id": "D005",
+      "category": "work_expenses",
+      "field": "professional_literature",
+      "label": "Fachbuch Datenbanksysteme (Thalia)",
+      "value": 84.0,
+      "unit": "EUR",
+      "date": "2023-09-02",
+      "period": null,
+      "tax_year": 2023,
+      "sources": [
+        {
+          "file": "rechnung-thalia.pdf",
+          "page": 1,
+          "locator": null,
+          "quote": "Fachbuch, 84,00 EUR"
+        }
+      ],
+      "origin": "document",
+      "confidence": 0.9,
+      "status": "proposed",
+      "needs_receipt": false,
+      "notes": "half refunded by the employer",
+      "linked": [],
+      "fingerprint": null
+    },
+    {
+      "id": "D006",
+      "category": "work_expenses",
+      "field": "training_costs",
+      "label": "Online-Kurs Cloud-Zertifizierung",
+      "value": 195.0,
+      "unit": "EUR",
+      "date": "2023-10-12",
+      "period": null,
+      "tax_year": 2023,
+      "sources": [
+        {
+          "file": "rechnung-kurs.pdf",
+          "page": 1,
+          "locator": null,
+          "quote": "Kursgebühr 195,00 EUR"
+        }
+      ],
+      "origin": "document",
+      "confidence": 0.85,
+      "status": "proposed",
+      "needs_receipt": false,
+      "notes": null,
+      "linked": [],
+      "fingerprint": null
+    },
+    {
+      "id": "D007",
+      "category": "special_expenses",
+      "field": "donation",
+      "label": "Spende Musterhilfe e.V.",
+      "value": 50.0,
+      "unit": "EUR",
+      "date": "2023-12-05",
+      "period": null,
+      "tax_year": 2023,
+      "sources": [
+        {
+          "file": "spendenquittung.pdf",
+          "page": 1,
+          "locator": null,
+          "quote": "50,00 EUR"
+        }
+      ],
+      "origin": "document",
+      "confidence": 0.9,
+      "status": "proposed",
+      "needs_receipt": false,
+      "notes": null,
+      "linked": [],
+      "fingerprint": null
+    },
+    {
+      "id": "D008",
+      "category": "work_expenses",
+      "field": "public_transport_costs",
+      "label": "Deutschlandticket Juni bis September",
+      "value": 196.0,
+      "unit": "EUR",
+      "date": null,
+      "period": null,
+      "tax_year": 2023,
+      "sources": [
+        {
+          "file": "input/2023/statements/bank.csv",
+          "page": null,
+          "locator": "rows 4-7",
+          "quote": null
+        }
+      ],
+      "origin": "statement",
+      "confidence": 0.7,
+      "status": "proposed",
+      "needs_receipt": false,
+      "notes": null,
+      "linked": [],
+      "fingerprint": null
+    }
+  ],
+  "open_questions": [],
+  "answered_questions": [],
+  "issued_ids": {},
+  "id_high": {
+    "D": 8,
+    "S": 1
+  }
+}

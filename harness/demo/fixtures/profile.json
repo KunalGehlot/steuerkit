@@ -1,0 +1,48 @@
+{
+  "arrived_in_germany": "2021-09-15",
+  "home_country": "Portugal",
+  "first_degree": {
+    "name": "BSc Informatics",
+    "institution": "Universidade Exemplo",
+    "country": "Portugal",
+    "start": "2018-09",
+    "end": "2021-07",
+    "completed": true,
+    "full_time": true
+  },
+  "german_study": {
+    "name": "MSc Wirtschaftsinformatik",
+    "institution": "Beispiel-Hochschule",
+    "country": "Germany",
+    "start": "2021-10",
+    "end": "2023-09",
+    "completed": true,
+    "full_time": true
+  },
+  "jobs": [
+    {
+      "employer": "Muster GmbH",
+      "type": "fulltime",
+      "country": "DE",
+      "start": "2023-11",
+      "end": null
+    }
+  ],
+  "prior_returns": {
+    "2021": "none",
+    "2022": "none",
+    "2023": "none",
+    "2024": "assessed",
+    "2025": "none"
+  },
+  "flags": {
+    "blocked_account_provider": "Fintiba",
+    "supports_relatives": true,
+    "foreign_income_arrival_year": false,
+    "foreign_accounts": false,
+    "scholarship": false,
+    "unemployment_benefit": false,
+    "study_loan": false,
+    "moved_for_job": true
+  }
+}
