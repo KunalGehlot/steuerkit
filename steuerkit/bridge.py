@@ -320,12 +320,12 @@ _BASE_WINS = ("filing", "land", "single_parent")
 
 def _merge(base: TaxReturn, led: TaxReturn) -> TaxReturn:
     persons = []
-    for bp, lp in zip(base.persons, led.persons):
+    for bp, lp in zip(base.persons, led.persons, strict=True):
         merged = _fill(bp, lp)
         merged = merged.model_copy(update={"employments": _merge_employments(bp.employments, lp.employments)})
         persons.append(merged)
     merged_ret = _fill(base, led)
-    children = [_fill(b, c) for b, c in zip(base.children, led.children)]  # the same children, amounts filled
+    children = [_fill(b, c) for b, c in zip(base.children, led.children, strict=True)]  # the same children, amounts filled
     return merged_ret.model_copy(update={"persons": persons, "children": children,
                                          **{k: getattr(base, k) for k in _BASE_WINS}})
 

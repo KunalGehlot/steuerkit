@@ -62,5 +62,5 @@ def assign_txn_fingerprints(txns: list[Any]) -> None:
     for t in txns:
         by_file[t.file].append(t)
     for group in by_file.values():
-        for t, fp in zip(group, with_occurrences(txn_base(t) for t in group)):
+        for t, fp in zip(group, with_occurrences(txn_base(t) for t in group), strict=True):
             t.fp = fp

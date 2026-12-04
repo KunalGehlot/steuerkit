@@ -296,6 +296,6 @@ def extract_document(path: Path, llm: Any, *, tax_year: int, cache: Cache, rel: 
         result.questions.extend(q for q in out.get("open_questions", []) if q)
     file_hash = Cache.key(data)
     prints = with_occurrences(doc_fact_base(file_hash, f.field, f.label, f.value, f.date) for f in result.facts)
-    for f, fp in zip(result.facts, prints):  # same id after a re-extraction that finds the same fact again
+    for f, fp in zip(result.facts, prints, strict=True):  # same id after a re-extraction that finds the same fact again
         f.fingerprint = fp
     return result

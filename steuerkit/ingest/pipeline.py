@@ -204,7 +204,7 @@ def run_ingest(cfg: Config, llm: Any, *, fresh: bool = False, log: Callable[[str
         lambda p: extract_document(p, llm, tax_year=cfg.tax_year, cache=cache, rel=_rel(p, cfg.base_dir),
                                    context=context),
         unique, cfg.llm.max_parallel, report)
-    for path, (ex, err) in zip(unique, results):  # merge in file order, whatever order they finished in
+    for path, (ex, err) in zip(unique, results, strict=True):  # merge in file order, whatever order they finished in
         if err is not None:
             questions.append(f"{path.name}: could not be read ({err}); enter its values by hand")
             continue

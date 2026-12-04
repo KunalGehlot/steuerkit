@@ -233,7 +233,7 @@ class Runner:
         els = [find_by_text(live, t) for t in options]
         for e in els:
             self._check_tap(e, live)
-        for i, (text, e) in enumerate(zip(options, els)):
+        for i, (text, e) in enumerate(zip(options, els, strict=True)):
             if i:
                 time.sleep(self.pause)
                 live = self._live()
