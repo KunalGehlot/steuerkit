@@ -12,7 +12,7 @@ from typing import Any
 
 from . import NotVerified, _tariff, all_params, has, value
 
-__all__ = ["LAENDER", "church_tax", "income_tax", "soli", "soli_flat", "years_with"]
+__all__ = ["LAENDER", "church_tax", "income_tax", "soli", "soli_flat", "top_zone_from", "years_with"]
 
 # Bundesland codes accepted by church_tax (ISO 3166-2:DE suffixes).
 LAENDER: dict[str, str] = {
@@ -83,6 +83,16 @@ def _tariff_tax(x: Decimal, year: int) -> Decimal:
     else:
         tax = c["zone5_rate"] * x - c["zone5_sub"]
     return _floor_euro(tax)
+
+
+def top_zone_from(year: int) -> int:
+    """First zvE (Grundtarif, full euro) of the top tariff zone of § 32a Abs. 1 EStG for ``year``.
+
+    Read from the sourced zone boundaries in ``data/tariff.json``. For splitting compare half the
+    joint zvE. Raises :class:`steuerkit.law.NotVerified` for a year without sourced tariff data.
+    """
+    zones = _tariff(year)["zones"]
+    return int(zones[-1]["from"])
 
 
 def income_tax(zve: float, year: int, *, splitting: bool = False) -> int:

@@ -127,6 +127,9 @@ QUOTE_EXCEPTIONS = {
     and abs(_dec(p.value) - Decimal(200) / 3) < Decimal("0.00001"),
     # § 10d Abs. 2: "1 Million Euro" in words.
     "verlustvortrag_sockel_single": lambda p: "1 Million Euro" in p.quote and p.value == 1_000_000,
+    # § 10d Abs. 2 Satz 2: "2 Millionen Euro" in words, twice the single Sockelbetrag.
+    "verlustvortrag_sockel_joint": lambda p: "2 Millionen Euro" in p.quote and p.value == 2_000_000
+    and p.value == 2 * _same_year("verlustvortrag_sockel_single", p),
     # Ländergruppe 1: "in voller Höhe" (full amount) in words.
     "unterhalt_laendergruppe_1_fraction": lambda p: "in voller Höhe" in p.quote and p.value == 1,
     # § 34g Satz 2 states the max reduction; max expenses = reduction / 50 %.
@@ -312,7 +315,7 @@ def test_tariff_record_is_sourced(year):
 def test_tariff_zones_are_contiguous_and_match_grundfreibetrag(year):
     zones = _tariff_years()[year]["zones"]
     assert len(zones) == 5 and zones[0]["from"] == 0 and zones[-1]["to"] is None
-    for prev, cur in zip(zones, zones[1:]):
+    for prev, cur in zip(zones, zones[1:], strict=False):
         assert cur["from"] == prev["to"] + 1
     assert zones[0]["to"] == law.value("grundfreibetrag", year)
     # The quote states the end of zone 1 or the start of zone 2 (source typography).
@@ -424,3 +427,50 @@ def test_church_tax_unknown_land_and_year():
     with pytest.raises(NotVerified):
         church_tax(1000, 2019, "BY")
     assert church_tax(0, 2025, "NW") == 0.0
+
+
+# --------------------------------------------------------------------------- entries used by the estimator
+
+
+def test_entfernungspauschale_tier_boundary():
+    for year in (2022, 2023, 2024, 2025):
+        p = law.param("entfernungspauschale_tier_km", year)
+        assert p.kind == "value" and p.value == 20 and "der ersten 20 Kilometer" in p.quote
+        assert law.value("entfernungspauschale_km_1_20", year) < law.value("entfernungspauschale_from_km_21", year)
+    p = law.param("entfernungspauschale_tier_km", 2026)
+    assert p.kind == "rule" and p.value is None and "ersten" not in p.quote
+    assert law.value("entfernungspauschale_km_1_20", 2026) == law.value("entfernungspauschale_from_km_21", 2026)
+
+
+def test_union_dues_rule_only_from_2026():
+    assert [y for y in YEARS if law.has("gewerkschaftsbeitraege_neben_pauschbetrag_rule", y)] == [2026]
+    p = law.param("gewerkschaftsbeitraege_neben_pauschbetrag_rule", 2026)
+    assert "Gewerkschaften" in p.quote and "neben den Pauschbeträgen" in p.quote
+    assert any("Veranlagungszeitraum 2026" in q for _, q in p.corroborating_sources)
+
+
+def test_new_rule_entries_cover_all_years():
+    for key, phrase in (("progressionsvorbehalt_rule", "besondere Steuersatz"),
+                        ("sparer_pauschbetrag_joint_split_rule", "je zur Hälfte"),
+                        ("verlustvortrag_sockel_joint", "2 Millionen Euro")):
+        for year in YEARS:
+            p = law.param(key, year)
+            assert phrase in p.quote, (key, year)
+    assert law.value("verlustvortrag_sockel_joint", 2025) == 2_000_000
+    p32b = law.param("progressionsvorbehalt_rule", 2024)
+    assert "no rounding rule" in p32b.notes
+    assert any("Nummer 2 bis 5" in q for _, q in p32b.corroborating_sources)
+    sp22 = law.param("sparer_pauschbetrag_joint_split_rule", 2022)
+    assert "801" in sp22.notes and any("801" in q for _, q in sp22.corroborating_sources)
+
+
+@pytest.mark.parametrize("year", YEARS)
+def test_top_zone_from(year):
+    from steuerkit.law.tariff import top_zone_from
+
+    start = top_zone_from(year)
+    # the top zone is the 45 % zone: the marginal rate there is the zone-5 coefficient
+    assert income_tax(start + 1000, year) - income_tax(start, year) == pytest.approx(
+        1000 * law._tariff(year)["coefficients"]["zone5_rate"], abs=1)
+    with pytest.raises(NotVerified):
+        top_zone_from(2021)

@@ -1800,6 +1800,66 @@
   "kind": "value"
  },
  {
+  "key": "entfernungspauschale_tier_km",
+  "year": 2022,
+  "value": 20,
+  "unit": "km (one-way, full km at the lower rate)",
+  "basis": "§ 9 Abs. 1 S. 3 Nr. 4 S. 8 EStG (Fassung 28.5.2022–31.12.2023 (StEntlG 2022)) [buzer a.F. bis 1.1.2024: Fassung i.d.F. Art. 2 StEntlG 2022 v. 23.5.2022, BGBl. I S. 749; next change Art. 2 G v. 27.3.2024, BGBl. 2024 I Nr. 108]",
+  "source_url": "https://www.buzer.de/gesetz/4499/al194481-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "eine Entfernungspauschale für jeden vollen Kilometer der ersten 20 Kilometer der Entfernung zwischen Wohnung und erster Tätigkeitsstätte von 0,30 Euro",
+  "notes": "Full km 1-20 at entfernungspauschale_km_1_20, every further full km at entfernungspauschale_from_km_21.",
+  "kind": "value"
+ },
+ {
+  "key": "entfernungspauschale_tier_km",
+  "year": 2023,
+  "value": 20,
+  "unit": "km (one-way, full km at the lower rate)",
+  "basis": "§ 9 Abs. 1 S. 3 Nr. 4 S. 8 EStG (Fassung 28.5.2022–31.12.2023 (StEntlG 2022)) [buzer a.F. bis 1.1.2024: Fassung i.d.F. Art. 2 StEntlG 2022 v. 23.5.2022, BGBl. I S. 749; next change Art. 2 G v. 27.3.2024, BGBl. 2024 I Nr. 108]",
+  "source_url": "https://www.buzer.de/gesetz/4499/al194481-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "eine Entfernungspauschale für jeden vollen Kilometer der ersten 20 Kilometer der Entfernung zwischen Wohnung und erster Tätigkeitsstätte von 0,30 Euro",
+  "notes": "Full km 1-20 at entfernungspauschale_km_1_20, every further full km at entfernungspauschale_from_km_21.",
+  "kind": "value"
+ },
+ {
+  "key": "entfernungspauschale_tier_km",
+  "year": 2024,
+  "value": 20,
+  "unit": "km (one-way, full km at the lower rate)",
+  "basis": "§ 9 Abs. 1 S. 3 Nr. 4 S. 8 EStG (Fassung 1.1.2024–31.12.2025) [buzer a.F. bis 24.12.2025: Fassung i.d.F. Art. 2 WtChancenG v. 27.3.2024, BGBl. 2024 I Nr. 108; next change Art. 4 G v. 22.12.2025, BGBl. 2025 I Nr. 353]",
+  "source_url": "https://www.buzer.de/gesetz/4499/al233084-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "eine Entfernungspauschale für jeden vollen Kilometer der ersten 20 Kilometer der Entfernung zwischen Wohnung und erster Tätigkeitsstätte von 0,30 Euro",
+  "notes": "Full km 1-20 at entfernungspauschale_km_1_20, every further full km at entfernungspauschale_from_km_21.",
+  "kind": "value"
+ },
+ {
+  "key": "entfernungspauschale_tier_km",
+  "year": 2025,
+  "value": 20,
+  "unit": "km (one-way, full km at the lower rate)",
+  "basis": "§ 9 Abs. 1 S. 3 Nr. 4 S. 8 EStG (Fassung 1.1.2024–31.12.2025) [buzer a.F. bis 24.12.2025: Fassung i.d.F. Art. 2 WtChancenG v. 27.3.2024, BGBl. 2024 I Nr. 108; next change Art. 4 G v. 22.12.2025, BGBl. 2025 I Nr. 353]",
+  "source_url": "https://www.buzer.de/gesetz/4499/al233084-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "eine Entfernungspauschale für jeden vollen Kilometer der ersten 20 Kilometer der Entfernung zwischen Wohnung und erster Tätigkeitsstätte von 0,30 Euro",
+  "notes": "Full km 1-20 at entfernungspauschale_km_1_20, every further full km at entfernungspauschale_from_km_21.",
+  "kind": "value"
+ },
+ {
+  "key": "entfernungspauschale_tier_km",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 9 Abs. 1 S. 3 Nr. 4 S. 2 EStG i.d.F. Art. 2 Nr. 3 StÄndG 2025 v. 22.12.2025 (BGBl. 2025 I Nr. 363), in force 1.1.2026",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__9.html",
+  "retrieved": "2026-12-04",
+  "quote": "eine Entfernungspauschale für jeden vollen Kilometer der Entfernung zwischen Wohnung und erster Tätigkeitsstätte von 0,38 Euro anzusetzen",
+  "notes": "No tier from 2026: one rate applies from the first full km (the split rule, old S. 8, was deleted by Art. 2 Nr. 3 StÄndG 2025). value null = no tier boundary.",
+  "kind": "rule"
+ },
+ {
   "key": "entlastungsbetrag_alleinerziehende",
   "year": 2022,
   "value": 4008,
@@ -2188,6 +2248,24 @@
   "quote": "Gewinne bleiben steuerfrei, wenn der aus den privaten Veräußerungsgeschäften erzielte Gesamtgewinn im Kalenderjahr weniger als 1 000 Euro betragen hat.",
   "notes": "",
   "kind": "value"
+ },
+ {
+  "key": "gewerkschaftsbeitraege_neben_pauschbetrag_rule",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 9a Satz 3 EStG i.d.F. Art. 2 StÄndG 2025 v. 22.12.2025 (BGBl. 2025 I Nr. 363) (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__9a.html",
+  "retrieved": "2026-12-04",
+  "quote": "Beitragszahlungen an Gewerkschaften als Werbungskosten im Sinne des § 9 Absatz 1 Satz 3 Nummer 3 werden neben den Pauschbeträgen im Sinne des Satzes 1 berücksichtigt.",
+  "notes": "New for VZ 2026: union dues are deducted in addition to the Arbeitnehmer-Pauschbetrag. buzer lists § 9a a.F. as valid until 01.01.2026 (geändert durch Artikel 2 G. v. 22.12.2025 BGBl. 2025 I Nr. 363); the current EStG applies from VZ 2026 (§ 52 Abs. 1, corroborating quote). No entry for 2022-2025: union dues were ordinary Werbungskosten covered by the Pauschbetrag.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__52.html",
+    "quote": "Diese Fassung des Gesetzes ist, soweit in den folgenden Absätzen nichts anderes bestimmt ist, erstmals für den Veranlagungszeitraum 2026 anzuwenden."
+   }
+  ]
  },
  {
   "key": "grundfreibetrag",
@@ -5302,6 +5380,96 @@
   "kind": "value"
  },
  {
+  "key": "progressionsvorbehalt_rule",
+  "year": 2022,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 32b Abs. 2 Satz 1 EStG (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+  "retrieved": "2026-12-04",
+  "quote": "Der besondere Steuersatz nach Absatz 1 ist der Steuersatz, der sich ergibt, wenn bei der Berechnung der Einkommensteuer das nach § 32a Absatz 1 zu versteuernde Einkommen vermehrt oder vermindert wird um 1. im Fall des Absatzes 1 Nummer 1 die Summe der Leistungen",
+  "notes": "Special rate = tariff tax on (zvE + benefits net of the unused Arbeitnehmer-Pauschbetrag, + treaty-exempt Einkünfte) divided by that amount, applied to the zvE. § 32b contains no rounding rule for the special rate; the estimator uses the exact rate and rounds the resulting tax down to full euro. Quoted from the current text only; the buzer change list shows amendments in 2022-2026 to the benefit lists of Abs. 1, so Abs. 2 is taken as unchanged for 2022-2025.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+    "quote": "die Summe der Leistungen nach Abzug des Arbeitnehmer-Pauschbetrags (§ 9a Satz 1 Nummer 1), soweit er nicht bei der Ermittlung der Einkünfte aus nichtselbständiger Arbeit abziehbar ist; 2. im Fall des Absatzes 1 Nummer 2 bis 5 die dort bezeichneten Einkünfte,"
+   }
+  ]
+ },
+ {
+  "key": "progressionsvorbehalt_rule",
+  "year": 2023,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 32b Abs. 2 Satz 1 EStG (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+  "retrieved": "2026-12-04",
+  "quote": "Der besondere Steuersatz nach Absatz 1 ist der Steuersatz, der sich ergibt, wenn bei der Berechnung der Einkommensteuer das nach § 32a Absatz 1 zu versteuernde Einkommen vermehrt oder vermindert wird um 1. im Fall des Absatzes 1 Nummer 1 die Summe der Leistungen",
+  "notes": "Special rate = tariff tax on (zvE + benefits net of the unused Arbeitnehmer-Pauschbetrag, + treaty-exempt Einkünfte) divided by that amount, applied to the zvE. § 32b contains no rounding rule for the special rate; the estimator uses the exact rate and rounds the resulting tax down to full euro. Quoted from the current text only; the buzer change list shows amendments in 2022-2026 to the benefit lists of Abs. 1, so Abs. 2 is taken as unchanged for 2022-2025.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+    "quote": "die Summe der Leistungen nach Abzug des Arbeitnehmer-Pauschbetrags (§ 9a Satz 1 Nummer 1), soweit er nicht bei der Ermittlung der Einkünfte aus nichtselbständiger Arbeit abziehbar ist; 2. im Fall des Absatzes 1 Nummer 2 bis 5 die dort bezeichneten Einkünfte,"
+   }
+  ]
+ },
+ {
+  "key": "progressionsvorbehalt_rule",
+  "year": 2024,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 32b Abs. 2 Satz 1 EStG (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+  "retrieved": "2026-12-04",
+  "quote": "Der besondere Steuersatz nach Absatz 1 ist der Steuersatz, der sich ergibt, wenn bei der Berechnung der Einkommensteuer das nach § 32a Absatz 1 zu versteuernde Einkommen vermehrt oder vermindert wird um 1. im Fall des Absatzes 1 Nummer 1 die Summe der Leistungen",
+  "notes": "Special rate = tariff tax on (zvE + benefits net of the unused Arbeitnehmer-Pauschbetrag, + treaty-exempt Einkünfte) divided by that amount, applied to the zvE. § 32b contains no rounding rule for the special rate; the estimator uses the exact rate and rounds the resulting tax down to full euro. Quoted from the current text only; the buzer change list shows amendments in 2022-2026 to the benefit lists of Abs. 1, so Abs. 2 is taken as unchanged for 2022-2025.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+    "quote": "die Summe der Leistungen nach Abzug des Arbeitnehmer-Pauschbetrags (§ 9a Satz 1 Nummer 1), soweit er nicht bei der Ermittlung der Einkünfte aus nichtselbständiger Arbeit abziehbar ist; 2. im Fall des Absatzes 1 Nummer 2 bis 5 die dort bezeichneten Einkünfte,"
+   }
+  ]
+ },
+ {
+  "key": "progressionsvorbehalt_rule",
+  "year": 2025,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 32b Abs. 2 Satz 1 EStG (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+  "retrieved": "2026-12-04",
+  "quote": "Der besondere Steuersatz nach Absatz 1 ist der Steuersatz, der sich ergibt, wenn bei der Berechnung der Einkommensteuer das nach § 32a Absatz 1 zu versteuernde Einkommen vermehrt oder vermindert wird um 1. im Fall des Absatzes 1 Nummer 1 die Summe der Leistungen",
+  "notes": "Special rate = tariff tax on (zvE + benefits net of the unused Arbeitnehmer-Pauschbetrag, + treaty-exempt Einkünfte) divided by that amount, applied to the zvE. § 32b contains no rounding rule for the special rate; the estimator uses the exact rate and rounds the resulting tax down to full euro. Quoted from the current text only; the buzer change list shows amendments in 2022-2026 to the benefit lists of Abs. 1, so Abs. 2 is taken as unchanged for 2022-2025.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+    "quote": "die Summe der Leistungen nach Abzug des Arbeitnehmer-Pauschbetrags (§ 9a Satz 1 Nummer 1), soweit er nicht bei der Ermittlung der Einkünfte aus nichtselbständiger Arbeit abziehbar ist; 2. im Fall des Absatzes 1 Nummer 2 bis 5 die dort bezeichneten Einkünfte,"
+   }
+  ]
+ },
+ {
+  "key": "progressionsvorbehalt_rule",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 32b Abs. 2 Satz 1 EStG (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+  "retrieved": "2026-12-04",
+  "quote": "Der besondere Steuersatz nach Absatz 1 ist der Steuersatz, der sich ergibt, wenn bei der Berechnung der Einkommensteuer das nach § 32a Absatz 1 zu versteuernde Einkommen vermehrt oder vermindert wird um 1. im Fall des Absatzes 1 Nummer 1 die Summe der Leistungen",
+  "notes": "Special rate = tariff tax on (zvE + benefits net of the unused Arbeitnehmer-Pauschbetrag, + treaty-exempt Einkünfte) divided by that amount, applied to the zvE. § 32b contains no rounding rule for the special rate; the estimator uses the exact rate and rounds the resulting tax down to full euro. Quoted from the current text only; the buzer change list shows amendments in 2022-2026 to the benefit lists of Abs. 1, so Abs. 2 is taken as unchanged for 2022-2025.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32b.html",
+    "quote": "die Summe der Leistungen nach Abzug des Arbeitnehmer-Pauschbetrags (§ 9a Satz 1 Nummer 1), soweit er nicht bei der Ermittlung der Einkünfte aus nichtselbständiger Arbeit abziehbar ist; 2. im Fall des Absatzes 1 Nummer 2 bis 5 die dort bezeichneten Einkünfte,"
+   }
+  ]
+ },
+ {
   "key": "realsplitting_cap",
   "year": 2022,
   "value": 13805,
@@ -6506,6 +6674,72 @@
   "quote": "Ehegatten, die zusammen veranlagt werden, wird ein gemeinsamer Sparer-Pauschbetrag von 2 000 Euro gewährt.",
   "notes": "",
   "kind": "value"
+ },
+ {
+  "key": "sparer_pauschbetrag_joint_split_rule",
+  "year": 2022,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 20 Abs. 9 Satz 3 EStG (rule unchanged; amount in Satz 3 was 801 Euro until 31.12.2022, Art. 4 JStG 2022 v. 16.12.2022, BGBl. I S. 2294) (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__20.html",
+  "retrieved": "2026-12-04",
+  "quote": "Der gemeinsame Sparer-Pauschbetrag ist bei der Einkunftsermittlung bei jedem Ehegatten je zur Hälfte abzuziehen;",
+  "notes": "Half of the joint Sparer-Pauschbetrag per spouse; the part a spouse cannot use moves to the other. Applied to the pooled capital income of both spouses this gives the same total deduction. 2022: Satz 3 read '801 Euro' where the current text reads '1 000 Euro' (Art. 4 JStG 2022, corroborating quote); the split rule itself is unchanged, so only the amount-free first half is quoted.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.buzer.de/4_JStG_2022.htm",
+    "quote": "In § 20 Absatz 9 Satz 1 und 3 wird jeweils die Angabe „801 Euro\" durch die Angabe „1.000 Euro\""
+   }
+  ]
+ },
+ {
+  "key": "sparer_pauschbetrag_joint_split_rule",
+  "year": 2023,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 20 Abs. 9 Satz 3 EStG i.d.F. Art. 4 JStG 2022 v. 16.12.2022 (BGBl. I S. 2294), mWv 1.1.2023 (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__20.html",
+  "retrieved": "2026-12-04",
+  "quote": "bei jedem Ehegatten je zur Hälfte abzuziehen; sind die Kapitalerträge eines Ehegatten niedriger als 1 000 Euro, so ist der anteilige Sparer-Pauschbetrag insoweit, als er die Kapitalerträge dieses Ehegatten übersteigt, bei dem anderen Ehegatten abzuziehen.",
+  "notes": "Half of the joint Sparer-Pauschbetrag per spouse; the part a spouse cannot use moves to the other. Applied to the pooled capital income of both spouses this gives the same total deduction.",
+  "kind": "rule"
+ },
+ {
+  "key": "sparer_pauschbetrag_joint_split_rule",
+  "year": 2024,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 20 Abs. 9 Satz 3 EStG i.d.F. Art. 4 JStG 2022 v. 16.12.2022 (BGBl. I S. 2294), mWv 1.1.2023 (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__20.html",
+  "retrieved": "2026-12-04",
+  "quote": "bei jedem Ehegatten je zur Hälfte abzuziehen; sind die Kapitalerträge eines Ehegatten niedriger als 1 000 Euro, so ist der anteilige Sparer-Pauschbetrag insoweit, als er die Kapitalerträge dieses Ehegatten übersteigt, bei dem anderen Ehegatten abzuziehen.",
+  "notes": "Half of the joint Sparer-Pauschbetrag per spouse; the part a spouse cannot use moves to the other. Applied to the pooled capital income of both spouses this gives the same total deduction.",
+  "kind": "rule"
+ },
+ {
+  "key": "sparer_pauschbetrag_joint_split_rule",
+  "year": 2025,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 20 Abs. 9 Satz 3 EStG i.d.F. Art. 4 JStG 2022 v. 16.12.2022 (BGBl. I S. 2294), mWv 1.1.2023 (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__20.html",
+  "retrieved": "2026-12-04",
+  "quote": "bei jedem Ehegatten je zur Hälfte abzuziehen; sind die Kapitalerträge eines Ehegatten niedriger als 1 000 Euro, so ist der anteilige Sparer-Pauschbetrag insoweit, als er die Kapitalerträge dieses Ehegatten übersteigt, bei dem anderen Ehegatten abzuziehen.",
+  "notes": "Half of the joint Sparer-Pauschbetrag per spouse; the part a spouse cannot use moves to the other. Applied to the pooled capital income of both spouses this gives the same total deduction.",
+  "kind": "rule"
+ },
+ {
+  "key": "sparer_pauschbetrag_joint_split_rule",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 20 Abs. 9 Satz 3 EStG i.d.F. Art. 4 JStG 2022 v. 16.12.2022 (BGBl. I S. 2294), mWv 1.1.2023 (EStG i.d.F. Bek. v. 8.10.2009, zuletzt geändert durch Art. 1 G v. 15.10.2026 (BGBl. 2026 I Nr. 307))",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__20.html",
+  "retrieved": "2026-12-04",
+  "quote": "bei jedem Ehegatten je zur Hälfte abzuziehen; sind die Kapitalerträge eines Ehegatten niedriger als 1 000 Euro, so ist der anteilige Sparer-Pauschbetrag insoweit, als er die Kapitalerträge dieses Ehegatten übersteigt, bei dem anderen Ehegatten abzuziehen.",
+  "notes": "Half of the joint Sparer-Pauschbetrag per spouse; the part a spouse cannot use moves to the other. Applied to the pooled capital income of both spouses this gives the same total deduction.",
+  "kind": "rule"
  },
  {
   "key": "sparer_pauschbetrag_single",
@@ -7930,6 +8164,66 @@
   "retrieved": "2026-12-04",
   "quote": "sind bis zu einem Betrag von 1 000 000 Euro, bei Ehegatten, die nach den §§ 26, 26b zusammenveranlagt werden, bis zu einem Betrag von 2 000 000 Euro",
   "notes": "",
+  "kind": "value"
+ },
+ {
+  "key": "verlustvortrag_sockel_joint",
+  "year": 2022,
+  "value": 2000000,
+  "unit": "EUR",
+  "basis": "§ 10d Abs. 2 S. 2 EStG [buzer a.F./n.F. comparison at 1.1.2024 for Art. 4 G v. 19.6.2022, BGBl. I S. 911]",
+  "source_url": "https://www.buzer.de/gesetz/4499/al189252-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "Bei Ehegatten, die nach den §§ 26, 26b zusammenveranlagt werden, tritt an die Stelle des Betrags von 1 Million Euro ein Betrag von 2 Millionen Euro.",
+  "notes": "Joint assessment: Sockelbetrag of the Mindestbesteuerung (single: verlustvortrag_sockel_single).",
+  "kind": "value"
+ },
+ {
+  "key": "verlustvortrag_sockel_joint",
+  "year": 2023,
+  "value": 2000000,
+  "unit": "EUR",
+  "basis": "§ 10d Abs. 2 S. 2 EStG [buzer a.F./n.F. comparison at 1.1.2024 for Art. 4 G v. 19.6.2022, BGBl. I S. 911]",
+  "source_url": "https://www.buzer.de/gesetz/4499/al189252-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "Bei Ehegatten, die nach den §§ 26, 26b zusammenveranlagt werden, tritt an die Stelle des Betrags von 1 Million Euro ein Betrag von 2 Millionen Euro.",
+  "notes": "Joint assessment: Sockelbetrag of the Mindestbesteuerung (single: verlustvortrag_sockel_single).",
+  "kind": "value"
+ },
+ {
+  "key": "verlustvortrag_sockel_joint",
+  "year": 2024,
+  "value": 2000000,
+  "unit": "EUR",
+  "basis": "§ 10d Abs. 2 S. 2 EStG (current)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10d.html",
+  "retrieved": "2026-12-04",
+  "quote": "Bei Ehegatten, die nach den §§ 26, 26b zusammenveranlagt werden, tritt an die Stelle des Betrags von 1 Million Euro ein Betrag von 2 Millionen Euro.",
+  "notes": "Joint assessment: Sockelbetrag of the Mindestbesteuerung (single: verlustvortrag_sockel_single).",
+  "kind": "value"
+ },
+ {
+  "key": "verlustvortrag_sockel_joint",
+  "year": 2025,
+  "value": 2000000,
+  "unit": "EUR",
+  "basis": "§ 10d Abs. 2 S. 2 EStG (current)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10d.html",
+  "retrieved": "2026-12-04",
+  "quote": "Bei Ehegatten, die nach den §§ 26, 26b zusammenveranlagt werden, tritt an die Stelle des Betrags von 1 Million Euro ein Betrag von 2 Millionen Euro.",
+  "notes": "Joint assessment: Sockelbetrag of the Mindestbesteuerung (single: verlustvortrag_sockel_single).",
+  "kind": "value"
+ },
+ {
+  "key": "verlustvortrag_sockel_joint",
+  "year": 2026,
+  "value": 2000000,
+  "unit": "EUR",
+  "basis": "§ 10d Abs. 2 S. 2 EStG (current)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10d.html",
+  "retrieved": "2026-12-04",
+  "quote": "Bei Ehegatten, die nach den §§ 26, 26b zusammenveranlagt werden, tritt an die Stelle des Betrags von 1 Million Euro ein Betrag von 2 Millionen Euro.",
+  "notes": "Joint assessment: Sockelbetrag of the Mindestbesteuerung (single: verlustvortrag_sockel_single).",
   "kind": "value"
  },
  {
