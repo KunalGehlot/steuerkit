@@ -47,3 +47,23 @@ def test_rule_figures_are_rendered_from_law():
     text = rule("WERKSTUDENT_REFUND").mechanism
     assert f"{law.value('grundfreibetrag', 2025):,.0f}" in text
     assert "{" not in text and "{" not in rule("WORK_EXPENSES").mechanism
+
+
+def test_loss_rules_state_the_carry_back_and_the_181_limit():
+    second = rule("SECOND_DEGREE").mechanism
+    assert "first carried back" in second and "insgesamt" in second
+    assert "vorrangig vor Sonderausgaben, außergewöhnlichen Belastungen und sonstigen Abzugsbeträgen" in second
+    assert "Any excess becomes a loss carryforward" not in second
+    deadline = rule("LOSS_DEADLINE")
+    assert "pflichtwidrig unterlassen hat" in deadline.mechanism and "Satz 6" in deadline.basis
+
+
+def test_foreign_capital_rule_points_at_anlage_kap_and_32d():
+    r = rule("FOREIGN_CAPITAL")
+    assert "§34c" not in r.basis and "§32d Abs. 3 and 5" in r.basis
+    assert "Anlage KAP" in r.mechanism
+
+
+def test_tax_help_signal_does_not_promise_a_deduction():
+    note = next(r for r in SIGNAL_RULES if r.id == "tax_help").meaning
+    assert note.startswith("Tax software/advice: may be deductible") and note.endswith("check.")

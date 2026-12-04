@@ -97,8 +97,12 @@ _RULE_TEMPLATES: list[Rule] = [
          "German study (master's degree, MBA) began after a completed first degree (bachelor or equivalent — a "
          "completed foreign degree is a completed first education too; keep the certificate).",
          "Costs are vorweggenommene Werbungskosten without a cap. They first offset income of the same year "
-         "(e.g. Werkstudent pay). Any excess becomes a loss carryforward that is set against later salary, which "
-         "refunds wage tax in the first job year(s). First-degree costs, by contrast, are capped Sonderausgaben "
+         "(e.g. Werkstudent pay). By law any excess is first carried back (§10d Abs. 1), and only the rest is "
+         "carried forward and set against later salary, which refunds wage tax in the first job year(s). For loss "
+         "years from 2022 the carry-back goes to the two previous years and is deducted from their Gesamtbetrag der "
+         "Einkünfte \"vorrangig vor Sonderausgaben, außergewöhnlichen Belastungen und sonstigen "
+         "Abzugsbeträgen\", even if those years owed no tax, so earlier part-time income can use it up without any "
+         "benefit; on application the carry-back is waived, but only entirely (\"insgesamt\"). First-degree costs, by contrast, are capped Sonderausgaben "
          "with no carryforward.",
          "Tuition and Semesterbeitrag payments, enrolment certificates, laptop/books/printing/thesis, travel to "
          "university, relocation to the study location, uni-assist/APS fees, interest on study loans, study trips, "
@@ -120,11 +124,13 @@ _RULE_TEMPLATES: list[Rule] = [
          "Study years without any income tax assessment.",
          "A return for such a year doubles as the application for a Verlustfeststellung, possible up to 7 years "
          "after the year. If a Steuerbescheid already exists for that year, costs/losses can only be added while it "
-         "can still be changed (Einspruch within one month), otherwise it's too late.",
+         "can still be changed (Einspruch within one month), otherwise it's too late. A late determination under §181 "
+         "Abs. 5 AO does not rescue a missed window: §10d Abs. 4 Satz 6 EStG allows it only \"wenn die zuständige "
+         "Finanzbehörde die Feststellung des Verlustvortrags pflichtwidrig unterlassen hat\".",
          "Per year: was a return filed, was a Bescheid received (refunds from 'Finanzamt' on the statements hint "
          "at one).",
          "For each study year: filed? Bescheid received? date of Bescheid?",
-         "§10d Abs. 4 EStG; §181 Abs. 5 AO",
+         "§10d Abs. 4 EStG (Satz 6: §181 Abs. 5 AO only where the Finanzamt failed in its duty)",
          "https://taxfix.de/ratgeber/dokumente-fristen/steuererklaerung-rueckwirkend-abgeben/",
          "The Finanzamt determines the loss from the return of the loss year and carries it forward. Taxfix asks how to use a loss of the year being filed (carry back or forward) but does not know losses of other years, so a later year's refund estimate ignores them and the Finanzamt applies the determined loss afterwards; file the earliest loss year first. Check which years the app offers; it usually offers the last four."),
     Rule("VOLUNTARY_DEADLINE", "Voluntary return: 4 years", "procedure", "settled",
@@ -172,10 +178,13 @@ _RULE_TEMPLATES: list[Rule] = [
          "Worldwide capital income is taxable in Germany at the flat rate (saver's allowance applies). Foreign "
          "withholding tax is credited up to the rate in the double-tax treaty with the source country. Interest "
          "that is tax-free in the source country is still taxable in Germany. Undeclared income is the main audit "
-         "risk for immigrants.",
+         "risk for immigrants. It goes on Anlage KAP (\"Kapitalerträge, die nicht dem inländischen Steuerabzug "
+         "unterlegen haben\", with the foreign tax under \"Anrechenbare noch nicht angerechnete ausländische "
+         "Steuern\"), not on Anlage AUS.",
          "Interest certificates, broker annual statements, certificates of tax withheld abroad.",
          "Per year: foreign interest/dividends/gains in EUR and tax withheld abroad.",
-         "§20, §32d, §34c EStG; double-tax treaty with the source country",
+         "§20, §32d Abs. 3 and 5 EStG (credit of foreign tax on capital income); double-tax treaty with the "
+         "source country",
          "https://www.gesetze-im-internet.de/estg/__32d.html"),
     Rule("FOREIGN_SUPPORT", "Support for needy relatives abroad", "saving", "settled",
          "Regular transfers to parents/grandparents (direct line) abroad who have little income and assets.",

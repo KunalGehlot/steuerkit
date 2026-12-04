@@ -93,7 +93,8 @@ SIGNAL_RULES: list[SignalRule] = [
                r"red cross|paypal giving|betterplace|wikimedia|greenpeace|amnesty|save the children", "out",
                "Donations: Sonderausgaben; up to €300 a bank statement suffices.", "DONATIONS"),
     SignalRule("tax_help", r"taxfix|wundertax|smartsteuer|steuerberat|lohnsteuerhilfe|\bvlh\b|wiso steuer", "out",
-               "Tax software/advice: deductible.", "WORK_EXPENSES"),
+               "Tax software/advice: may be deductible in part as Werbungskosten (§ 9 EStG) — check.",
+               "WORK_EXPENSES"),
     SignalRule("household_services", r"helpling|putzhilfe|reinigung|hausmeister|schornstein|gartenpflege|"
                r"handwerker|elektriker|installateur|sanit(ä|ae)r|klempner", "out",
                "Household services/craftsmen: §35a tax reduction on labour cost if paid by transfer.",
