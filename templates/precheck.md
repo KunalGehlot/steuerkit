@@ -84,7 +84,7 @@ At most five. Each with the money effect and the default if unanswered.
 - Items that need receipts kept.
 - Items where the payment year differs from the document year.
 - Items where another person's account or card paid.
-- Whole-euro fields in Taxfix and what they cost in rounding.
+- Whole-euro fields in your frontend (Taxfix has several) and what they cost in rounding.
 
 ## Audit changes
 

@@ -1,41 +1,43 @@
-# Playbook: from a folder of documents to a return ready to submit in Taxfix
+# Playbook: from a folder of documents to a return ready to submit
 
-> **Disclaimer.** Not affiliated with, endorsed by or sponsored by Taxfix SE; "Taxfix" is a trademark
-> of its owner and names only the app this tool works with. Check Taxfix's terms before automating the
-> app. Nothing here is tax advice or Hilfeleistung in Steuersachen within the meaning of the
-> Steuerberatungsgesetz (StBerG, §§ 1–3). This is a procedure for preparing your **own** return; you
-> are responsible for what you submit. For complex cases consult a Steuerberater or a
-> Lohnsteuerhilfeverein. Figures, limits and rules change every year; this text and the built-in
-> rulebook may be out of date. The software is provided "as is", without warranty; it is licensed for noncommercial use only (see
-> LICENSE and README).
+> **Disclaimer.** Nothing here is tax advice or *Hilfeleistung in Steuersachen* within the meaning of § 2 StBerG.
+> This is a procedure for preparing your **own** return with self-help software that processes your data on your
+> own computer (except that `ingest` and `advise` send document contents to a model provider, see the README); its
+> authors examine no individual case. You are responsible for what you submit. For complex cases,
+> consult a Steuerberater or, within its limits, a Lohnsteuerhilfeverein. steuerkit is not affiliated with,
+> endorsed or sponsored by the German tax administration or the operators of ELSTER, Taxfix SE, Buhl Data Service
+> GmbH (WISO Steuer), Verbraucherportal Deutschland GmbH (CHECK24 Steuer) or forium GmbH (SteuerGo); ELSTER® is a
+> registered mark of the Freistaat Bayern, and the other names are names or trademarks of their owners. steuerkit is
+> not ELSTER software and transmits nothing to the tax authorities. Estimates are estimates; the Bescheid is binding. Figures, limits,
+> forms and rules change every year, and this text may be out of date. The software is provided "as is", without
+> warranty, and is licensed for noncommercial use only (see LICENSE and the README).
 
-This is the detailed procedure behind the README. In short:
+This is the detailed procedure behind the [README](README.md). It works for any frontend; Mein ELSTER is the
+primary target. In short:
 
 1. Stage the documents for each year (optionally through an index of the documents folder).
 2. Run `advise`, then `ingest` each year and answer its questions from the documents first.
 3. Apply a review plan and audit every claim.
-4. Write an entry sheet.
-5. Fill Taxfix screen by screen from the entry sheet (by hand, or with `scripts/phone.py`).
+4. Build the return file with `intake`, estimate it and write the filing package.
+5. Enter the values in Mein ELSTER (or your frontend) from the package.
 6. Read every value back, then review twice.
-7. Stop. The owner submits and pays.
+7. Stop. The owner submits.
 
-Paths use `<Y>` for the tax year. Templates for the main files (manifest, documents to obtain,
-question answers, review plan, entry sheet, run log) are in `templates/`.
-Part 2 (sections A to E) holds lessons from filing real returns with this workflow: how the Taxfix
-app behaves, rules of judgement, review checklists, what happens after submission and what only the
-owner does.
+The [Taxfix adapter](#taxfix-adapter) section covers the Taxfix app and its optional phone runner.
+
+Paths use `<Y>` for the tax year. Templates for the main working files (manifest, documents to obtain, question
+answers, review plan) are in `templates/`; `templates/taxfix-entry.md` and `templates/taxfix-run.md` belong to the
+Taxfix adapter. Part 2 (sections A to E) holds lessons from filing real returns with this workflow: how the Taxfix
+app behaves, rules of judgement, review checklists, what happens after submission and what only the owner does.
 
 # Part 1: Procedure
 
 **Roles.**
 
-- **The owner** (you): the person whose return it is. Answers what no document can settle, logs in,
-  types identifiers, decides every open choice, and submits and pays.
-- **An LLM assistant** (optional): reads the documents, drafts the files below (answers, review plan,
-  audit, entry sheet), and can drive Taxfix through `scripts/phone.py` under its guardrails. It never
-  submits, pays or types identifiers, and it hands every open decision to the owner.
-
-Everything below works with or without an assistant; "you" means whoever does the step.
+- **The owner** (you): the person whose return it is. Answers what no document can settle, logs in, types
+  identifiers, decides every open choice, and submits (and, with a paid frontend, pays).
+- Everything else (staging, drafting the working files, entering values) is done by the owner or under the owner's
+  supervision. "You" below means whoever does the step; the owner checks the result.
 
 **Never, at any step:**
 
@@ -53,9 +55,10 @@ Everything below works with or without an assistant; "you" means whoever does th
 
 ## 1. Profile and config
 
-- Install once, without Xcode (Xcode and Appium are needed only for the phone, see README):
-  `python3 -m venv .venv && source .venv/bin/activate && pip install -e .`.
-- Optional: `python -m steuerkit demo` shows the whole flow offline on a fictional person.
+- Install once: `python3 -m venv .venv && source .venv/bin/activate && pip install -e .`. Xcode and Appium are
+  needed only for the Taxfix phone runner (README, "Mac and iPhone setup").
+- Optional: `python -m steuerkit demo` shows the whole flow offline on synthetic data, including the packages of four
+  personas.
 - Run `python -m steuerkit init` (or copy `config.example.yaml` to `config.yaml`).
 - Fill `profile:` from the documents, not from memory or anyone else's profile, and note each source
   in `work/profile_evidence.md`. Sources:
@@ -82,7 +85,7 @@ Everything below works with or without an assistant; "you" means whoever does th
   - Statements go in as the bank's CSV or XLSX export where one exists; PDF also works.
   - Saved e-mails (`.eml`) are read, but their attachments are only listed by name, so save each
     attachment as a separate file.
-- Write `input/<Y>/MANIFEST.md`: every file copied, its source path and why; every file left out and
+- Write `input/<Y>/MANIFEST.md` (template): every file copied, its source path and why; every file left out and
   why; password-protected files; and what is still missing.
   - Mask order, customer, account and policy numbers in staged file names and in the source paths in
     the manifest.
@@ -95,7 +98,7 @@ Everything below works with or without an assistant; "you" means whoever does th
   - duplicates and e-mailed copies of the same invoice;
   - private purchases with no work or study link;
   - files from other years, unless the payment fell in `<Y>`.
-- Write anything missing into `work/<Y>/documents-to-obtain.md` and give the owner one list with
+- Write anything missing into `work/<Y>/documents-to-obtain.md` (template) and give the owner one list with
   download instructions (for example ELSTER Belegabruf for the Lohnsteuerbescheinigung, or the
   online-banking CSV export).
 
@@ -111,9 +114,10 @@ Everything below works with or without an assistant; "you" means whoever does th
 - `work/advice.md` gives the year plan:
   - file / file to record a loss / not needed / too late, with deadlines (URGENT when close);
   - savings, things that must be declared, and challenged items.
-- **Order matters.** File the earliest loss year first, because the Finanzamt determines a loss (Verlustfeststellung)
-  from the return of the loss year and carries it forward. Taxfix asks how to use a loss of the year
-  being filed (carry back or forward) but does not know other years' losses (A.8).
+- **Order matters.** File the earliest loss year first, because the Finanzamt determines a loss
+  (Verlustfeststellung) from the return of the loss year and carries it forward. A later year's return then
+  carries that loss (`loss_carryforward` in the return file, step 8). Frontends that compute one year at a time
+  may not know other years' losses; Taxfix, for example, does not (A.8).
 
 ## 4. `ingest`
 
@@ -128,7 +132,7 @@ Everything below works with or without an assistant; "you" means whoever does th
 - Take the open questions (`work/<Y>/review.md` or the ledger's open questions), the index, the
   staged files and the earlier answers.
   - Answer every question the documents settle in `work/<Y>/question-answers.yaml`
-    (`{q, status: answered|skip, a}`).
+    (`{q, status: answered|skip, a}`, template).
   - Put the evidence for each answer in `work/<Y>/answers.md`.
 - Use `status: skip` with a reason when an answer has no effect, for example a payment date when the
   order date already fixes the year.
@@ -150,8 +154,8 @@ Everything below works with or without an assistant; "you" means whoever does th
     answers it.
   - The normal review follows for anything still proposed. `work/<Y>/question-answers.yaml`
     resolves the open questions.
-- The entry sheet (step 8), not the ledger, drives the filling. Still apply the plan, so that the
-  ledger and the entry sheet agree.
+- `intake` (step 8) builds the return from the confirmed facts, so apply every decision here; then the ledger and
+  the return file agree.
 
 ## 7. Audit every claim
 
@@ -170,17 +174,122 @@ Everything below works with or without an assistant; "you" means whoever does th
   never by hand-editing the ledger.
 - **Unclear or disputed costs stay out.** Note them as reversible choices with their effect.
 
-## 8. Entry sheet
+## 8. Build the return file: `intake`
 
-- Write `work/<Y>/taxfix-entry.md` from `templates/taxfix-entry.md`. It follows the order of
-  Taxfix's screens and says what to answer, which carried-over answers to untick, the exact amounts
-  in Taxfix's format, and the expected result.
-- The expected result covers Werbungskosten, the loss or income, tax, and the refund as the
-  Finanzamt will compute it. It also explains where Taxfix's displayed figure will differ.
+- Run `python -m steuerkit --year <Y> intake`. It turns the confirmed facts into `work/<Y>/return.yaml` and asks only
+  what the ledger, an existing `return.yaml` and the profile can't answer (filing, Bundesland, children, church
+  membership, disability, household costs, donations …). `?` explains a question; a blank answer keeps the shown
+  value. It never asks for or stores identifiers.
+- Work through the **open items** it prints:
+  - `convert`: a fact not in euros;
+  - `unmapped`: a fact with no field in the return;
+  - `ask`: something the ledger cannot answer;
+  - `check`: a rule applied, or a value that needs your eye (for a joint return, for example, a fact that was put on
+    person A because it named no person).
+- The return file is plain YAML (fields in `steuerkit/model.py`), so you can also correct it by hand. A re-run of
+  `intake` starts from the existing file; ledger amounts only fill amounts that are 0 there. Keep the file in step
+  with the audit: a change in one is a change in the other.
+- For a year after a loss year, enter the remaining loss from the last Verlustfeststellungsbescheid as
+  `loss_carryforward`. Until that notice arrives, use the loss of the earlier year's estimate and mark it as
+  provisional.
+
+## 9. Estimate
+
+- Run `python -m steuerkit estimate work/<Y>/return.yaml --out work/<Y>/estimate.md`.
+- For a joint return add `--compare`: the report then shows joint and separate assessment side by side, and which
+  gives the lower total tax. It is a comparison of the estimates, not a recommendation; the choice is the owner's.
+- Read the **flags**:
+  - *Have a Steuerberater look at this*: something the estimator does not model or could not compute. Take these to
+    a Steuerberater or a Lohnsteuerhilfeverein, or leave the item out with a written reason.
+  - *Please check*: a rule applied with an assumption; confirm or correct the input.
+  - *Good to know*: context, such as a loss year or a carry-back option.
+- Read the **simplifications** at the end. They explain small differences to what your frontend or the Finanzamt
+  will compute.
+- The estimate is the **expected result**: the loss or the income, tax, Soli, church tax and the refund or payment.
+  Note where your frontend's figure will differ and why.
+
+## 10. Filing package
+
+- Run `python -m steuerkit package work/<Y>/return.yaml` for the Mein ELSTER package in `work/<Y>/package/elster/`,
+  or `--target generic`, `--target taxfix` or `--target all`.
+- Check the package before you start typing:
+  - **"Not mapped to a verified line"**: values that belong in the return but have no verified Zeile in that year
+    (Anlage S, every value except the EÜR in 2026). Find them in the frontend by their name and Anlage.
+  - **"You type these yourself"**: the identifiers, personal details and bank account the package never contains.
+  - Where a note names another line that may fit (for example the two Homeoffice lines from 2023), decide which one
+    applies before entering.
+- The package (or, for Taxfix, the entry sheet) is the only source of what gets typed. Nothing goes into the
+  frontend that is not on it. A correction goes into the return file first; then re-run `estimate` and `package`.
+
+## 11. Enter the return in Mein ELSTER (or your frontend)
+
+- **Preconditions.** The owner is logged in to their own account (Mein ELSTER needs a registration with the
+  Identifikationsnummer). Nobody else logs in for the owner.
+- **Mein ELSTER:** follow the steps in `elster/README.md`: start the Einkommensteuererklärung of the year, optionally
+  use the Belegabruf (vorausgefüllte Steuererklärung) and compare its values with the package, choose the listed
+  Anlagen, then enter the values Anlage by Anlage. Check that nothing is entered twice (a value retrieved by the
+  Belegabruf and typed again).
+- **Commercial tax software:** use `generic/entry-sheet.md`. The software asks in its own order and words; find each
+  value by its meaning and use the Anlage / Zeile / Kennzahl to cross-check where the software shows it.
+- **Taxfix:** see the [Taxfix adapter](#taxfix-adapter).
+- **Read back every value** after typing it, against the package and the certificate.
+- Keep a log of what you entered, what the frontend carried over from earlier years and what you changed.
+- Compare the frontend's own preview calculation with the expected result from step 9 and explain every difference.
+  A difference is a reason to look again, not proof of an error.
+- Stop before sending. On anything unexpected (an error, a login screen, a choice you can't settle from the
+  documents), write down where the return stands, what is left and what the owner must decide, and stop.
+
+## 12. Review 1 and review 2 (read-only)
+
+- **Review 1.** Open every section or Anlage summary in the frontend and compare each value with the package and the
+  certificates (checklist C.1). Then compare the frontend's calculation with the expected result. Fix mismatches
+  and log them.
+- **Review 2.** An independent reviewer (someone who did not write the return file or the package) runs a
+  compliance check (checklist C.2): every claim against its evidence, the payer rule, the payment year and the legal
+  basis. It asks whether anything is overstated, not the owner's, reimbursed or double-counted, and whether anything
+  that must be declared is missing.
+- Then give the owner a short status file, for example `work/STATUS.md`. It lists, per year:
+  - what the frontend shows next to what the estimate expects the Finanzamt to compute;
+  - open choices and their effect (for example joint vs. separate assessment);
+  - questions only the owner can answer;
+  - what was decided without them;
+  - the identifiers still to type.
+
+## 13. The owner submits
+
+- The owner reviews the frontend's summary and submits (and, with a paid frontend, pays) themself.
+- Record the date, the frontend and the Finanzamt in `work/<Y>/`, and keep whatever confirmation and copy of the
+  return the frontend offers after sending (for Taxfix, its mails).
+
+## 14. After submission (details in D)
+
+- **Bescheid.** When it arrives, compare it line by line with `work/<Y>/` (expected result,
+  package). An Einspruch must be filed within one month of receipt.
+- **Finanzamt note.** If something needs explaining (a loss, a carry-forward, an unusual item), send
+  a short note. Draft it in `work/<Y>/`.
+- **Receipts bundle.** Keep it ready in case the Finanzamt asks: invoices and proofs of payment per
+  claimed item, plus Eigenbelege (self-made receipts) for flat-rate and estimated claims such as home
+  office days, the phone and internet share and commutes.
+- **Next year.** Carry the profile, the answers, the loss carried forward and the lessons forward.
+
+## Taxfix adapter
+
+Optional. This section replaces steps 10 and 11 when the owner files with the Taxfix app. Lessons about the app are
+in A.
+
+### T.1 Entry sheet
+
+- Write `work/<Y>/taxfix-entry.md`. Start from the generated sheet
+  (`python -m steuerkit package work/<Y>/return.yaml --target taxfix` writes `work/<Y>/package/taxfix/entry-sheet.md`)
+  or from `templates/taxfix-entry.md`, and add what the audit settled. It follows the order of Taxfix's screens and
+  says what to answer, which carried-over answers to untick, the exact amounts in Taxfix's format, and the expected
+  result.
+- The expected result covers Werbungskosten, the loss or income, tax, and the refund as the Finanzamt will compute it
+  (step 9). It also explains where Taxfix's displayed figure will differ (A.9).
 - List the identifiers the owner types themself, but never write them in the sheet.
-- The entry sheet is the only source of what gets typed. Nothing goes into Taxfix that is not on it.
+- `work/<Y>/taxfix-entry.md` is the only source of what gets typed. Nothing goes into Taxfix that is not on it.
 
-## 9. Enter it in Taxfix
+### T.2 Enter it in Taxfix
 
 - **Preconditions.** The app is logged in to the owner's own account, checked on screen. The owner
   has unlocked it and handles Face ID and logins. The year's draft is open.
@@ -208,7 +317,7 @@ Everything below works with or without an assistant; "you" means whoever does th
   - `-c/--config PATH` selects the config (default `config.yaml` in the current directory). State
     (last screen, session, screenshots) lives in `work/phone/` (the `phone` folder under
     `paths.work`). Run `python scripts/phone.py` without arguments for the command list.
-  - It needs Appium running and a signed WebDriverAgent (README, "Mac and iPhone"); check with
+  - It needs a Mac, Appium running and a signed WebDriverAgent (README, "Mac and iPhone setup"); check with
     `python -m steuerkit doctor`.
   - **Guardrails (code).** Every tap, typing, blind tap, drag and alert is checked before it reaches
     the phone; `scroll`, `back` and `hidekb` press no control and are not checked.
@@ -250,7 +359,7 @@ Everything below works with or without an assistant; "you" means whoever does th
   - **A refusal stops the batch.** The rest of the batch is not run and the refusal is printed first.
     Nothing pauses or waits: the owner does that step on the phone, then the work continues.
   - **Read back after every typed value**: `screen`, compare with the entry sheet, retype if it did
-    not stick. This is procedure; the code does not check typed numbers against the ledger.
+    not stick. This is procedure; the code does not check typed numbers against the ledger or the return file.
 - Log every screen and decision in `work/<Y>/taxfix-run.md` (template), including anything Taxfix
   carried over and what you changed.
 - Stop at the result screen. Never tap "Prepare for submission": it leads straight to the plan and
@@ -259,47 +368,19 @@ Everything below works with or without an assistant; "you" means whoever does th
 - On a guard refusal, a crash or a login screen, log a HANDOFF block and stop. It says what state the
   app is in, what is left and what the owner must do. Never work around a guard.
 - Compare the result screen with the expected result and explain every difference (A.9).
-
-## 10. Review 1 and review 2 (read-only)
-
-- **Review 1.** Open every section summary in Taxfix and compare each value with the entry sheet and
-  the certificates (checklist C.1). Then compare the result breakdown with the expected result. Fix
-  mismatches and log them.
-- **Review 2.** An independent reviewer (a person, or an assistant that did not write the entry
-  sheet) runs a compliance check (checklist C.2): every claim against its evidence, the payer rule,
-  the payment year and the legal basis. It asks whether anything is overstated, not the owner's,
-  reimbursed or double-counted, and whether anything that must be declared is missing.
-- Then give the owner a short status file, for example `work/STATUS.md`. It lists, per year:
-  - what Taxfix shows next to what the Finanzamt will actually compute;
-  - open choices and their effect;
-  - questions only the owner can answer;
-  - what was decided without them;
-  - the identifiers still to type.
-
-## 11. The owner submits
-
-- The owner reviews Taxfix's summary and submits and pays themself.
-- Add a FILED section to `work/<Y>/taxfix-run.md` with the date and the Finanzamt, and keep the
-  Taxfix confirmation mails.
-
-## 12. After submission (details in D)
-
-- **Bescheid.** When it arrives, compare it line by line with `work/<Y>/` (expected result,
-  entry sheet). An Einspruch must be filed within one month of receipt.
-- **Finanzamt note.** If something needs explaining (a loss, a carry-forward, an unusual item), send
-  a short note. Draft it in `work/<Y>/`.
-- **Receipts bundle.** Keep it ready in case the Finanzamt asks: invoices and proofs of payment per
-  claimed item, plus Eigenbelege (self-made receipts) for flat-rate and estimated claims such as home
-  office days, the phone and internet share and commutes.
-- **Next year.** Carry the profile, the answers and the lessons forward.
+- Then continue with step 12 (reviews; C.1 has the Taxfix specifics) and step 13. In Taxfix the owner also chooses
+  the plan and pays; add a FILED section to `work/<Y>/taxfix-run.md` with the date and the Finanzamt.
 
 # Part 2: Lessons from real returns
 
-These are lessons from filing real returns with this workflow. Statutory figures and limits are
-year-specific, so check them for the year you file. Taxfix changes its screens over time. None of
-this is tax advice.
+These are lessons from filing real returns with this workflow. Section A applies to the Taxfix app only;
+sections B to E apply whichever frontend you use. Statutory figures and limits are year-specific, so check them
+for the year you file. None of this is tax advice.
 
-## A. Taxfix app behaviour and pitfalls
+## A. Taxfix app behaviour and pitfalls (Taxfix app only)
+
+This section applies only when the return is entered in the Taxfix app (see [Taxfix adapter](#taxfix-adapter)).
+Taxfix changes its screens over time; Mein ELSTER and other frontends behave differently.
 
 ### A.1 Account, login, start
 - The owner logs in. The app locks with Face ID after a relaunch or crash, which automation cannot pass. If login appears, stop and hand over. Entered data was preserved after re-login.
@@ -394,17 +475,17 @@ ruling was found.
 1. **Payer rule.** An expense is deductible only for the person who bore it. The payment instrument decides (card or account in the owner's name, billing name on the invoice). Check card numbers in shop exports. Items paid with a partner's card or account are the partner's and stay out, even if the owner used them. Orders the owner placed through someone else's shop account but paid from their own card are the owner's.
 2. **Reimbursed costs are not deductions** (employer, insurer, partner). If someone refunded part of a bill, deduct only the net share the owner bore. If the net share is unclear, leave the item out (rule B.5).
 3. **Shared households.**
-   - If you share a flat with an unmarried partner, their payments towards rent and costs are a contribution to shared costs, not rent. They are not income from letting (BFH IX R 100/93: no recognised tenancy between partners of a non-marital partnership; R/H 21.4 EStH follows it; read the full decision before relying on it). "Renting: No".
+   - If you share a flat with an unmarried partner, their payments towards rent and costs are a contribution to shared costs, not rent. They are not income from letting (BFH IX R 100/93: no recognised tenancy between partners of a non-marital partnership; R/H 21.4 EStH follows it; read the full decision before relying on it). No rental income is declared (in Taxfix: "Renting: No").
    - Rent and utilities stay private beyond the flat home-office and phone allowances.
    - Shared internet: deduct only the owner's own share. A 20 % flat rate on own costs applies to phone/internet (cap per month, check your year).
    - Household purchases (groceries, furniture for common use) are never claimed.
-4. **Mixed-use items.** Claim only with an accepted split convention (for example 50 % for a private computer or accessory). Leave out consumer electronics with mainly private use (phones, headphones, subscriptions without a clear study or work purpose). Work equipment up to the statutory limit per item is deducted at once, above it is depreciated. A work-only claim at 100 % needs a plausible reason. Note the receipts, because the Finanzamt may ask (Taxfix itself says 50 % is accepted without proof).
+4. **Mixed-use items.** Claim only with an accepted split convention (for example 50 % for a private computer or accessory). Leave out consumer electronics with mainly private use (phones, headphones, subscriptions without a clear study or work purpose). Work equipment up to the statutory limit per item is deducted at once, above it is depreciated. A work-only claim at 100 % needs a plausible reason. Note the receipts, because the Finanzamt may ask (Taxfix, for one, says 50 % is accepted without proof).
 5. **Careful with disputed costs.** Anything arguable or with an unclear net cost is left out unless the owner explicitly wants it and accepts the risk. If it is claimed, label it openly in the return or the note. Typical candidates to leave out: items with partial reimbursement and unclear settlement, permit/visa fees, small foreign-account subscriptions, a second identical purchase, mixed-use subscriptions without a split rule.
 6. **Payment-year rule (§11 EStG).** A cost counts in the year it was paid (an irrevocable card payment counts on the card date, a bank booking date can be later). Regular recurring payments within ten days of year end belong to the year they are due (for example insurance premiums). A refund (parts credit, insurer refund) reduces the cost in the year it arrives.
 7. **Items of other people** (partner, parents, siblings, friends) never go into the owner's return. A partner claims their own items in their own return.
 8. **Family transfers and gifts are not income.** Money from parents or siblings for tuition and living, own transfers between own accounts, payouts from the own blocked account, shared-cost settlements with friends are not income. Support for living costs is exempt from gift tax (§13 Abs. 1 Nr. 12 ErbStG). Document each class once and keep the classification. If payments from a person who is also a client appear, ask whether they were pay for work. If yes they are income.
-9. **Second degree costs.** After a completed first degree, the costs of a full-time second degree are deductible work-related expenses (§9 Abs. 6 EStG, a loss carry-forward arises). Fees, semester contribution and study materials count. Not the first degree. Check "completed another initial training before?" = Yes.
-10. **Commute and semester ticket.** The distance allowance covers all travel costs (§9 Abs. 2 S. 1 EStG). A semester ticket inside a semester contribution that is claimed in full is already such a cost. Claiming a distance allowance for the same trips counts it twice. Claim the semester ticket (inside a semester contribution claimed in full) **or** a distance allowance for the same trips, never both. Compare the two and keep the larger deduction. For the commute to an employer use the **shortest road route**, not the fastest and not the app's default distance.
+9. **Second degree costs.** After a completed first degree, the costs of a full-time second degree are deductible work-related expenses (§9 Abs. 6 EStG, a loss carry-forward arises). Fees, semester contribution and study materials count. Not the first degree. Declare the completed first degree where the frontend asks (in Taxfix: "completed another initial training before?" = Yes).
+10. **Commute and semester ticket.** The distance allowance covers all travel costs (§9 Abs. 2 S. 1 EStG). A semester ticket inside a semester contribution that is claimed in full is already such a cost. Claiming a distance allowance for the same trips counts it twice. Claim the semester ticket (inside a semester contribution claimed in full) **or** a distance allowance for the same trips, never both. Compare the two and keep the larger deduction. For the commute to an employer use the **shortest road route**, not the fastest and not a route planner's or an app's default distance.
 11. **Home office flat rate.** A flat amount per day on which the work was done mainly at home (maximum days per year, check your year). Count days at home only, not campus, office, trip, leave or sick days. Keep a day record and note the method. Days with neither job nor study work do not count. An estimate is acceptable if the method is written down and conservative.
 12. **Filing duty and timing (§46 EStG, §152 AO).**
     - A return is mandatory in several cases. Common ones: income subject to the progression proviso above the threshold (including foreign income before arrival in the arrival year, §32b Abs. 1 S. 1 Nr. 2 EStG), several employers at once, a wage-tax deduction from a wage as printed (even 0), and when a loss determination from the previous year exists (§56 S. 2 EStDV).
@@ -423,25 +504,28 @@ ruling was found.
 
 ## C. Review checklists
 
-### C.1 Review 1 (read-back in Taxfix, per category)
-Read-only. Compare each stored value with the entry sheet and the certificate. Log "OK" or the mismatch. Do not log identifiers.
-- **About you:** married; special attributes (move / residency abroad / foreign income); main activities (employed, studied, freelance); other income (pension, renting, PV, agriculture); children.
-- **Job:** job group; each topic present (payslip, route to work and trips, home office, phone and internet, applications, work items) and **no extra topic**; trips yes/no.
-- **Payslips:** count equals the number of certificates; for each: class, period, every non-zero line, line 28 vs 26, "another payslip?"; health type, reimbursement, student-insurance yes/no, premium total, sickness-benefit share, long-term care, supplementary insurance. Periods do not overlap.
-- **Home office:** days, room costs No. **Phone/internet:** amount, 20 % claim.
-- **Applications / work items:** each item text, amount, share, flat-rate answer.
-- **Route and trips:** workplace, home, distance (shortest), period, days, transport and cost, trip dates, meal-allowance counts, accommodation, reimbursements No.
-- **Income:** wage replacement, investments (certificates, one per bank), crypto, foreign income (move date, amounts, address and period), other income.
-- **Self-employed:** description, Kleinunternehmer, receipts, expenses, start date, "registered".
-- **Education:** type, prior degree, cost types (trips None), fees, miscellaneous items (whole euros), reimbursement No, "further education".
-- **Expenses:** all answers, with the reason for each No.
-- **Personal details:** name, birth date, Steuer-ID present, current address, main residence, tax office, Steuernummer, IBAN present (not logged), loss offset.
-- **Result breakdown:** every line vs. the sheet (rounding explained), total income, taxable income, tax, withheld, refund. Also the "legally required" label and its reason text.
-- **Cross-checks:** pension deduction = employee plus employer shares minus the employer's untaxed share; health and care total = own premiums plus premiums on the certificate, each rounded up; commute allowance = days x km x rate; wage tax withheld = sum of certificates.
-- **Outcome line:** "no mismatches, nothing changed" or the list of fixes. State the screen the device was left on and that "Prepare for submission" was not tapped.
+### C.1 Review 1 (read-back in the frontend, per section)
+Read-only. Compare each stored value with the package (or entry sheet) and the certificate. Log "OK" or the mismatch. Do not log identifiers. In Mein ELSTER go Anlage by Anlage; in other software, section by section.
+- **Personal details and filing:** filing (single or joint), religion, Bundesland and address, the responsible Finanzamt, Steuernummer if one exists, Steuer-ID and IBAN present (not logged), loss offset or carry-back choice in a loss year.
+  - Taxfix: "About you" (married; special attributes such as move, residency abroad, foreign income; main activities employed / studied / freelance; other income such as pension, renting, PV, agriculture; children) and "Personal details" (name, birth date, current address, main residence, tax office, Steuernummer, loss offset).
+- **Each wage-tax certificate** (Anlage N, Vorsorgeaufwand): count equals the number of certificates; for each: tax class, period, every non-zero line, the pension, health, care and unemployment lines in the right fields; periods do not overlap.
+  - Taxfix: one payslip entry per certificate; line 28 vs. 26 (A.4); "another payslip?"; health type, reimbursement, student insurance yes/no, premium total, sickness-benefit share, long-term care, supplementary insurance.
+- **Work expenses** (Anlage N): each line present that the package lists and **no extra line**; home-office days on the right line; work items, applications, phone and internet with text, amount and share; commute: first place of work, distance (shortest road route), days, transport; trips: dates, meal allowances, accommodation, reimbursements.
+  - Taxfix: job group; each topic present (payslip, route to work and trips, home office, phone and internet, applications, work items) and no extra topic; room costs No; 20 % phone/internet claim; flat-rate answers.
+- **Other income:** wage replacement, capital income (one entry per bank certificate, Günstigerprüfung if wanted), crypto, foreign income, renting, other income.
+- **Self-employment:** Anlage EÜR receipts and expenses, profit on Anlage S/G, Kleinunternehmer, start date.
+  - Taxfix: description, Kleinunternehmer, receipts, expenses, start date, "registered".
+- **Study and training costs:** type, prior degree, fees, materials, reimbursements, "further education".
+  - Taxfix: education cost types (trips None), miscellaneous items (whole euros).
+- **Sonderausgaben, insurance, extraordinary costs, household services, children:** every value against the package; every No has a reason.
+- **Result:** the frontend's calculation (Mein ELSTER's preview, the software's result, Taxfix's result breakdown) line by line against the expected result (rounding explained): total income, taxable income, tax, withheld, refund.
+  - Taxfix: also the "legally required" label and its reason text (A.8).
+- **Cross-checks:** pension deduction = employee plus employer shares minus the employer's untaxed share; health and care total = own premiums plus premiums on the certificate; commute allowance = days x km x rate; wage tax withheld = sum of certificates.
+- **Outcome line:** "no mismatches, nothing changed" or the list of fixes. State where the return was left and that nothing was sent.
+  - Taxfix: the screen the device was left on and that "Prepare for submission" was not tapped.
 
 ### C.2 Review 2 (independent compliance and risk check)
-Written by a reviewer who did not fill the sheet (a person, or an assistant given only the evidence). It reads the primary evidence. File: `work/<Y>/review2.md`.
+Written by a reviewer who did not write the return file or the package, given only the evidence. It reads the primary evidence. File: `work/<Y>/review2.md`.
 - **Verdict** (submit as is / after answers) and realistic exposure (tax, surcharge, correction).
 - **A. Income completeness.**
   - Every certificate re-read line by line.
@@ -450,7 +534,7 @@ Written by a reviewer who did not fill the sheet (a person, or an assistant give
   - Rental, sublet and sale of household items.
   - Capital income: certificates, exemption order, crypto, foreign interest.
   - Gifts and family transfers.
-- **B. Deductions.** One row per Taxfix line: evidence, risk (none / low / medium), fix. Home-office days (plausibility against contract hours), equipment share, commute distance and days, trips, application costs, study costs, phone share, "who paid".
+- **B. Deductions.** One row per entered line (Anlage and Zeile, or the frontend's field): evidence, risk (none / low / medium), fix. Home-office days (plausibility against contract hours), equipment share, commute distance and days, trips, application costs, study costs, phone share, "who paid".
 - **C. Formal points.**
   - Filing duty and deadline.
   - Responsible Finanzamt (§19 AO).
@@ -458,7 +542,7 @@ Written by a reviewer who did not fill the sheet (a person, or an assistant give
   - Identifiers prefilled.
   - Free-text note: needed? how to send?
   - Registration of a new activity.
-  - The "mandatory filing" label.
+  - Taxfix: the "mandatory filing" label (A.8).
 - **D. Risk ranking** through the §370 / §378 AO lens: any entry that lowers tax or inflates a loss? Omissions and their effect. Voluntary correction (§153 AO) is penalty-free.
 - **Fixes for whoever enters the data:** conditional ("only if the owner says X"), each with the exact screen path and the expected change in the result.
 - **Questions only the owner can answer**, at most five, each with the money effect.
@@ -467,12 +551,12 @@ Written by a reviewer who did not fill the sheet (a person, or an assistant give
 
 ## D. After submission
 
-1. **Save Taxfix mails** (received, sent to the Finanzamt on <date>, payment notices) into the documents folder and add them to the index.
-2. **Final check against the transmitted printout** ("Für Ihre Unterlagen" from the ELSTER transmission). Read it page by page, form by form (employee, special-expenses, capital, foreign, self-employed, other). Compare each line with the certificates and evidence. Check that the identifier and the bank account match across years. The printout says "no changes were made in the machine-generated declaration" when what was sent is what Taxfix showed. Record the result per line (`final-check.md`). Check whether the loss determination box is set. Note which forms are missing in the printout (for example the EÜR).
+1. **Save the confirmations** into the documents folder and add them to the index: the confirmation and copy of the return that Mein ELSTER or your software offers after sending; for Taxfix, its mails (received, sent to the Finanzamt on <date>, payment notices).
+2. **Final check against the transmitted printout** ("Für Ihre Unterlagen" from the ELSTER transmission). Read it page by page, form by form (employee, special-expenses, capital, foreign, self-employed, other). Compare each line with the certificates and evidence. Check that the identifier and the bank account match across years. With Taxfix, the printout says "no changes were made in the machine-generated declaration" when what was sent is what the app showed. Record the result per line (`final-check.md`). Check whether the loss determination box is set. Note which forms are missing in the printout (for example the EÜR).
 3. **Note / letter to the Finanzamt.**
    - Why: the declared position needs the facts (for example a late-filing excuse, costs paid before moving, small foreign income, side-income receipts and expenses).
-   - Channel: Taxfix has no field. An ELSTER "Sonstige Nachricht" needs a Steuernummer, which a first-time filer normally gets only with the first Bescheid. Waiting for it can make the note too late. A practical option: **post a signed one-page letter at once** (all years in one envelope, the year with a late-filing request on top).
-   - Content skeleton (German, §87 AO): subject (name, birth date, address, Steuer-ID, "Steuernummer: noch nicht vergeben" if none yet, year, Finanzamt, "elektronisch übermittelt über Taxfix am <date>"), short numbered points, signature. Each sentence is the owner's statement. If the owner does not read German well, they read a translation and sign only what is true. Keep facts, not arguments.
+   - Channel: Taxfix has no field for it (A.8). An ELSTER "Sonstige Nachricht" needs a Steuernummer, which a first-time filer normally gets only with the first Bescheid. Waiting for it can make the note too late. A practical option: **post a signed one-page letter at once** (all years in one envelope, the year with a late-filing request on top).
+   - Content skeleton (German, §87 AO): subject (name, birth date, address, Steuer-ID, "Steuernummer: noch nicht vergeben" if none yet, year, Finanzamt, "elektronisch übermittelt über <Mein ELSTER / frontend> am <date>"), short numbered points, signature. Each sentence is the owner's statement. If the owner does not read German well, they read a translation and sign only what is true. Keep facts, not arguments.
    - Form: DIN 5008 letter, print at 100 %, fill Steuer-ID, birth date and date by hand, sign by hand, keep a scan.
    - Do not repeat a sentence that only restates a form line.
 4. **Receipt bundle (Belege).**
@@ -485,19 +569,22 @@ Written by a reviewer who did not fill the sheet (a person, or an assistant give
    - Expect one assessment per year and a loss-determination notice per loss year. All need checking on arrival.
    - One month for an objection (Einspruch, §347 AO). Use it if a late-filing surcharge is set (reason: excusable delay, discretion). Use it if the Finanzamt did not apply a loss that was determined. Normally this corrects itself (§10d Abs. 4 S. 4 EStG, §175 AO).
    - Do not object if the only effect is a loss with no tax value that cost more to defend.
-   - Update the Steuernummer in the app for the next year.
+   - Use the new Steuernummer in your frontend for the next year.
 7. **Keep ready** for a query: the documents named in the final check under "questions the Finanzamt may ask" (invoices and payment confirmations for the larger claims, degree certificates, arrival proofs, receipts for the disputed lines, day records, platform and payment-service statements, bank tax certificates). Download missing bank tax certificates.
 8. **Next return:** if you have small foreign income, declare it each year; if a side activity continues, file the registration questionnaire; renew the Freistellungsauftrag where needed; and run the toolkit again for the new year.
 
 
 ## E. What the owner does personally
 
-- Logs in to Taxfix (and Face ID). Logs in again after any crash or relaunch.
-- Starts Appium and the Mac side. Keeps the phone unlocked and plugged in.
-- Types the **Steuer-ID** and the **IBAN** once. Confirms the prefilled ones later. Nobody else types or logs them.
+- Logs in to Mein ELSTER (or the frontend). Logs in again after any timeout, crash or relaunch.
+- Types the **Steuer-ID** and the **IBAN**. Confirms prefilled ones in later years. Nobody else types or logs them.
 - Types or confirms the Steuernummer (once it exists).
 - Answers questions only the owner can answer (facts, intent, who paid).
-- Chooses the plan, accepts terms and the direct-debit mandate, **submits**, **pays**. Cancels the subscription if it is not wanted.
+- Decides every open choice (for example joint vs. separate assessment, a loss carry-back, a disputed cost).
+- **Submits.** With a paid frontend, also chooses the plan, accepts terms and any direct-debit mandate, **pays**, and
+  cancels a subscription that is not wanted.
 - Signs the letter to the Finanzamt and posts it. Signs any Eigenbeleg.
-- Logs in to ELSTER and does the Belegabruf activation. Downloads certificates from banks and platforms.
+- Does the Belegabruf activation in Mein ELSTER. Downloads certificates from banks and platforms.
 - Checks each Bescheid and decides on an Einspruch within one month.
+- With the Taxfix phone runner: handles Face ID and logins in the app, starts Appium and the Mac side, and keeps the
+  phone unlocked and plugged in.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# One-time Mac setup: Xcode check, Appium + XCUITest driver, Python env, tests, device discovery.
-# Only needed for the iPhone part; `pip install -e .` alone is enough for the offline demo,
-# advise, ingest and review.
+# One-time Mac setup for the optional Taxfix adapter's phone runner: Xcode check, Appium + XCUITest driver,
+# Python env, tests, device discovery. Everything else (demo, advise, ingest, review, intake, estimate,
+# package) needs only `pip install -e .`.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -38,14 +38,17 @@ xcrun xctrace list devices 2>/dev/null | sed -n '/== Devices ==/,/== Simulators 
 
 cat <<'EOF'
 
+This sets up the optional Taxfix phone runner. The core of steuerkit (advise, ingest,
+review, intake, estimate, package for Mein ELSTER) needs only Python: pip install -e .
+
 Try it offline first (no phone, no Appium, no API key):
   source .venv/bin/activate && python -m steuerkit demo
 
-Next, for the iPhone:
+Next, for the iPhone (Taxfix adapter):
   1. iPhone: connect by USB, tap "Trust", then Settings > Privacy & Security > Developer Mode > On (restart).
   2. Put the UDID above into config.yaml (device.udid), plus your Team ID and a unique wda_bundle_id.
   3. scripts/find_bundle_id.sh <UDID>   # confirm Taxfix's bundle id
   4. In another terminal:  appium
   5. source .venv/bin/activate && python -m steuerkit doctor
-  6. Then drive Taxfix one step at a time with:  python scripts/phone.py screen   (see PLAYBOOK.md, step 9)
+  6. Then drive Taxfix one step at a time with:  python scripts/phone.py screen   (see PLAYBOOK.md, "Taxfix adapter")
 EOF

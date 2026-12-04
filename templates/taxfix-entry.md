@@ -1,5 +1,7 @@
 # Taxfix entry sheet, tax year <year> (audit <date>)
 
+Part of the optional Taxfix adapter; for Mein ELSTER or other software use the package from `python -m steuerkit package` instead. `python -m steuerkit package work/<year>/return.yaml --target taxfix` writes a draft of this sheet to `work/<year>/package/taxfix/entry-sheet.md`.
+
 Copy to `work/<year>/taxfix-entry.md`. This is the **source of truth** for whoever enters the return in Taxfix (you by hand, or your assistant through `scripts/phone.py`). It follows the order of the Taxfix screens (About you, Job, Income, Self-employed if any, Education, Expenses, Personal details). Amounts are in German format (comma for decimals). Placeholders like `<amount>` and `<date>` are filled from `audit.md`. Delete rows that do not apply.
 
 ## Field rules (apply on every screen)

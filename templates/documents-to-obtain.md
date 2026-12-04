@@ -82,6 +82,6 @@ Status: <date>. Obtained: <list>. Open: <list>.
 |---|---|---|---|
 | 36 | December payslip and the wage-tax certificate | January to March | Final wage |
 | 37 | Bank tax certificates (annual tax statement of each bank) | Early in the new year | Back up the capital-income lines |
-| 38 | Taxfix mails (received, sent, payment) | After filing | Proof of filing date |
+| 38 | Confirmation of the filing (from Mein ELSTER or your software; Taxfix sends mails) | After filing | Proof of filing date |
 | 39 | Transmitted printout "Fuer Ihre Unterlagen" | After filing | Final check |
 | 40 | Assessment (Bescheid) and loss notice | Weeks to months | Check, one month to object |

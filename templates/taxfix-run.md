@@ -1,5 +1,7 @@
 # Taxfix <year> run log (<date>)
 
+Part of the optional Taxfix adapter (see PLAYBOOK.md, "Taxfix adapter").
+
 Copy to `work/<year>/taxfix-run.md`. One bullet per screen or topic, written by whoever enters the data (you or your assistant) while working. Source of truth for what to enter: `work/<year>/taxfix-entry.md`. No identifiers, no IBAN, no account numbers. Device: <iPhone / iPad>. Rows marked EXAMPLE are placeholders; delete them.
 
 Start: <where the app was: Taxes tab, "<year> - Continue" or "Start", overview, progress %>.

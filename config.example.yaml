@@ -1,4 +1,6 @@
 # Copy to config.yaml (or run `python -m steuerkit init`) and fill in. config.yaml is gitignored.
+# Used by init, advise, ingest, review and intake (and the Taxfix adapter's doctor and scripts/phone.py).
+# estimate, package and demo need no config.yaml.
 tax_year: 2025                       # default year; override per command with --year 2024
 
 llm:
@@ -29,9 +31,11 @@ paths:
   # {year} is replaced by tax_year (or --year). `advise` reads the statements of every year folder.
   documents: input/{year}/documents   # PDFs, photos (jpg/png/heic), txt, eml
   statements: input/{year}/statements # bank exports: CSV, XLSX or PDF
-  work: work                          # ledgers, review files, advice.md, extraction cache, phone state
+  work: work                          # ledgers, review files, return.yaml, advice.md, extraction cache, phone state
 
-device:                             # only needed for the iPhone (doctor, scripts/phone.py)
+# device: and guardrails: are only for the Taxfix adapter's optional phone runner (doctor, scripts/phone.py).
+# Leave them as they are if you file in Mein ELSTER or other software.
+device:                             # Taxfix adapter only: the iPhone (doctor, scripts/phone.py)
   appium_url: http://127.0.0.1:4723
   udid: ""                          # xcrun xctrace list devices
   bundle_id: de.taxfix.Taxfix       # confirm with scripts/find_bundle_id.sh
@@ -40,7 +44,7 @@ device:                             # only needed for the iPhone (doctor, script
   wda_bundle_id: ""                 # unique, e.g. com.<yourname>.WebDriverAgentRunner
   screenshot_width: 640             # screenshots (phone.py shot / screen --shot) are downscaled to this width
 
-# guardrails:                      # defaults live in steuerkit/config.py
+# guardrails:                      # Taxfix adapter only: checks of scripts/phone.py; defaults live in steuerkit/config.py
 #   extra_stop_terms: []            # ADD to the default stop terms: visible labels that are never tapped (use this)
 #   extra_sensitive_field_terms: [] # ADD field labels that are never typed into (on top of IBAN, Steuer-ID, ...)
 #   extra_sensitive_value_patterns: []  # ADD regexes for values that are never typed
@@ -78,4 +82,4 @@ user_facts:
     category: personal
     value: null
     year: null
-    note: ledig | verheiratet | ...  (Taxfix asks this first)
+    note: ledig | verheiratet | ...  (asked first in every filing frontend)
