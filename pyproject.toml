@@ -43,6 +43,7 @@ include = ["steuerkit*"]
 
 [tool.setuptools.package-data]
 "steuerkit.demo" = ["fixtures/*", "fixtures/**/*"]
+"steuerkit.law" = ["data/*.json", "data/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

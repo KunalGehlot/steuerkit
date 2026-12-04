@@ -1,0 +1,296 @@
+{
+ "description": "§ 32a Abs. 1 EStG tariff per Veranlagungszeitraum (final law version for each year). Computation uses 'coefficients' and zones[].from/to only. zones[].formula strings are verbatim from the year's source_url (source typography kept: buzer '·'/'1.400', BGBl/GII '•'/'1 400'); 'quote' is a verbatim excerpt of the same source. 'superseded_same_year' records a pre-retroactive version of the same year for documentation only.",
+ "years": {
+  "2022": {
+   "basis": "§ 32a Abs. 1 EStG i.d.F. Art. 1 Steuerentlastungsgesetz 2022 v. 23.05.2022 (BGBl. I S. 749), mWv 01.01.2022",
+   "source_url": "https://www.buzer.de/gesetz/4499/al164545-0.htm",
+   "retrieved": "2026-12-04",
+   "quote": "2. von 10.348 Euro bis 14.926 Euro: (1.088,67 · y + 1.400) · y;",
+   "rounding": "zvE is rounded down to full euro before applying the formula (§ 32a Abs. 1 Satz 1 from 2023; in the 2022 text via the definitions of y, z, x 'auf einen vollen Euro-Betrag abgerundeten'); the resulting tax is rounded down to the next full euro (§ 32a Abs. 1 Satz 6 / letzter Satz: 'Der sich ergebende Steuerbetrag ist auf den nächsten vollen Euro-Betrag abzurunden'). BMF: 'Die Steuerberechnung erfolgt ohne Rundung mit Gleitkommarechnung' (no intermediate rounding).",
+   "splitting": "§ 32a Abs. 5 EStG: for jointly assessed spouses the tariff tax is twice the tax on half of the joint zvE (Splitting-Verfahren); Abs. 6 extends it to the widowed person in the year after the spouse's death and certain divorce/remarriage cases. Wording unchanged 2022-2026.",
+   "zones": [
+    {
+     "from": 0,
+     "to": 10347,
+     "formula": "0",
+     "variable": null
+    },
+    {
+     "from": 10348,
+     "to": 14926,
+     "formula": "(1.088,67 · y + 1.400) · y",
+     "variable": "y = (zvE - 10347) / 10000  ('ein Zehntausendstel des den Grundfreibetrag übersteigenden Teils des auf einen vollen Euro-Betrag abgerundeten zu versteuernden Einkommens')"
+    },
+    {
+     "from": 14927,
+     "to": 58596,
+     "formula": "(206,43 · z + 2.397) · z + 869,32",
+     "variable": "z = (zvE - 14926) / 10000  ('ein Zehntausendstel des 14926 Euro übersteigenden Teils ...')"
+    },
+    {
+     "from": 58597,
+     "to": 277825,
+     "formula": "0,42 · x - 9.336,45",
+     "variable": "x = zvE rounded down to full euro"
+    },
+    {
+     "from": 277826,
+     "to": null,
+     "formula": "0,45 · x - 17.671,20",
+     "variable": "x = zvE rounded down to full euro"
+    }
+   ],
+   "coefficients": {
+    "zone2_a": 1088.67,
+    "zone2_b": 1400,
+    "zone3_a": 206.43,
+    "zone3_b": 2397,
+    "zone3_c": 869.32,
+    "zone4_rate": 0.42,
+    "zone4_sub": 9336.45,
+    "zone5_rate": 0.45,
+    "zone5_sub": 17671.2
+   },
+   "corroborating_source": {
+    "url": "https://www.bmf-steuerrechner.de/jakarta.faces.resource/2025_10_14_Tarifhistorie_Steuerrechner.pdf.xhtml",
+    "quote": "c) 14.927 € bis 58.596 €: ESt = (206,43 * z + 2.397) * z + 869,32;",
+    "note": "BMF Tarifhistorie (Stand 14.10.2025) shows identical zones/coefficients"
+   },
+   "superseded_same_year": {
+    "status": "SUPERSEDED - documentation only, never used by steuerkit",
+    "text": "Superseded (pre-retroactive) 2022 version by Art. 2 2. FamEntlastG (BGBl. I 2020 S. 2616): GFB 9.984; 9.985-14.926: (1.008,70·y+1.400)·y; 14.927-58.596: (206,43·z+2.397)·z+938,24; 58.597-277.825: 0,42·x-9.267,53; from 277.826: 0,45·x-17.602,28. Do not use for assessments."
+   }
+  },
+  "2023": {
+   "basis": "§ 32a Abs. 1 EStG i.d.F. Art. 2 Inflationsausgleichsgesetz v. 08.12.2022 (BGBl. I S. 2230), mWv 01.01.2023",
+   "source_url": "https://www.buzer.de/gesetz/4499/al170565-0.htm",
+   "retrieved": "2026-12-04",
+   "quote": "1. bis 10.908 Euro (Grundfreibetrag):",
+   "rounding": "zvE is rounded down to full euro before applying the formula (§ 32a Abs. 1 Satz 1 from 2023; in the 2022 text via the definitions of y, z, x 'auf einen vollen Euro-Betrag abgerundeten'); the resulting tax is rounded down to the next full euro (§ 32a Abs. 1 Satz 6 / letzter Satz: 'Der sich ergebende Steuerbetrag ist auf den nächsten vollen Euro-Betrag abzurunden'). BMF: 'Die Steuerberechnung erfolgt ohne Rundung mit Gleitkommarechnung' (no intermediate rounding).",
+   "splitting": "§ 32a Abs. 5 EStG: for jointly assessed spouses the tariff tax is twice the tax on half of the joint zvE (Splitting-Verfahren); Abs. 6 extends it to the widowed person in the year after the spouse's death and certain divorce/remarriage cases. Wording unchanged 2022-2026.",
+   "zones": [
+    {
+     "from": 0,
+     "to": 10908,
+     "formula": "0",
+     "variable": null
+    },
+    {
+     "from": 10909,
+     "to": 15999,
+     "formula": "(979,18 · y + 1.400) · y",
+     "variable": "y = (zvE - 10908) / 10000  ('ein Zehntausendstel des den Grundfreibetrag übersteigenden Teils des auf einen vollen Euro-Betrag abgerundeten zu versteuernden Einkommens')"
+    },
+    {
+     "from": 16000,
+     "to": 62809,
+     "formula": "(192,59 · z + 2.397) · z + 966,53",
+     "variable": "z = (zvE - 15999) / 10000  ('ein Zehntausendstel des 15999 Euro übersteigenden Teils ...')"
+    },
+    {
+     "from": 62810,
+     "to": 277825,
+     "formula": "0,42 · x - 9.972,98",
+     "variable": "x = zvE rounded down to full euro"
+    },
+    {
+     "from": 277826,
+     "to": null,
+     "formula": "0,45 · x - 18.307,73",
+     "variable": "x = zvE rounded down to full euro"
+    }
+   ],
+   "coefficients": {
+    "zone2_a": 979.18,
+    "zone2_b": 1400,
+    "zone3_a": 192.59,
+    "zone3_b": 2397,
+    "zone3_c": 966.53,
+    "zone4_rate": 0.42,
+    "zone4_sub": 9972.98,
+    "zone5_rate": 0.45,
+    "zone5_sub": 18307.73
+   },
+   "corroborating_source": {
+    "url": "https://www.bmf-steuerrechner.de/jakarta.faces.resource/2025_10_14_Tarifhistorie_Steuerrechner.pdf.xhtml",
+    "quote": "c) 16.000 € bis 62.809 €: ESt = (192,59 * z + 2.397) * z + 966,53;",
+    "note": "BMF Tarifhistorie (Stand 14.10.2025) shows identical zones/coefficients"
+   },
+   "superseded_same_year": null
+  },
+  "2024": {
+   "basis": "§ 32a Abs. 1 EStG i.d.F. Art. 1 Gesetz zur steuerlichen Freistellung des Existenzminimums 2024 v. 02.12.2024 (BGBl. 2024 I Nr. 386), in Kraft mWv 01.01.2024",
+   "source_url": "https://www.recht.bund.de/bgbl/1/2024/386/regelungstext.pdf?__blob=publicationFile&v=1",
+   "retrieved": "2026-12-04",
+   "quote": "1. bis 11 784 Euro (Grundfreibetrag): 0; 2. von 11 785 Euro bis 17 005 Euro: (954,80 • y + 1 400) • y; 3. von 17 006 Euro bis 66 760 Euro: (181,19 • z + 2 397) • z + 991,21; 4. von 66 761 Euro bis 277 825 Euro: 0,42 • x – 10 636,31; 5. von 277 826 Euro an: 0,45 • x – 18 971,06.",
+   "rounding": "zvE is rounded down to full euro before applying the formula (§ 32a Abs. 1 Satz 1 from 2023; in the 2022 text via the definitions of y, z, x 'auf einen vollen Euro-Betrag abgerundeten'); the resulting tax is rounded down to the next full euro (§ 32a Abs. 1 Satz 6 / letzter Satz: 'Der sich ergebende Steuerbetrag ist auf den nächsten vollen Euro-Betrag abzurunden'). BMF: 'Die Steuerberechnung erfolgt ohne Rundung mit Gleitkommarechnung' (no intermediate rounding).",
+   "splitting": "§ 32a Abs. 5 EStG: for jointly assessed spouses the tariff tax is twice the tax on half of the joint zvE (Splitting-Verfahren); Abs. 6 extends it to the widowed person in the year after the spouse's death and certain divorce/remarriage cases. Wording unchanged 2022-2026.",
+   "zones": [
+    {
+     "from": 0,
+     "to": 11784,
+     "formula": "0",
+     "variable": null
+    },
+    {
+     "from": 11785,
+     "to": 17005,
+     "formula": "(954,80 • y + 1 400) • y",
+     "variable": "y = (zvE - 11784) / 10000  ('ein Zehntausendstel des den Grundfreibetrag übersteigenden Teils des auf einen vollen Euro-Betrag abgerundeten zu versteuernden Einkommens')"
+    },
+    {
+     "from": 17006,
+     "to": 66760,
+     "formula": "(181,19 • z + 2 397) • z + 991,21",
+     "variable": "z = (zvE - 17005) / 10000  ('ein Zehntausendstel des 17005 Euro übersteigenden Teils ...')"
+    },
+    {
+     "from": 66761,
+     "to": 277825,
+     "formula": "0,42 • x – 10 636,31",
+     "variable": "x = zvE rounded down to full euro"
+    },
+    {
+     "from": 277826,
+     "to": null,
+     "formula": "0,45 • x – 18 971,06",
+     "variable": "x = zvE rounded down to full euro"
+    }
+   ],
+   "coefficients": {
+    "zone2_a": 954.8,
+    "zone2_b": 1400,
+    "zone3_a": 181.19,
+    "zone3_b": 2397,
+    "zone3_c": 991.21,
+    "zone4_rate": 0.42,
+    "zone4_sub": 10636.31,
+    "zone5_rate": 0.45,
+    "zone5_sub": 18971.06
+   },
+   "corroborating_source": {
+    "url": "https://www.bmf-steuerrechner.de/jakarta.faces.resource/2025_10_14_Tarifhistorie_Steuerrechner.pdf.xhtml",
+    "quote": "c) 17.006 € bis 66.760 €: ESt = (181,19 * z + 2.397) * z + 991,21;",
+    "note": "BMF Tarifhistorie (Stand 14.10.2025) shows identical zones/coefficients"
+   },
+   "superseded_same_year": {
+    "status": "SUPERSEDED - documentation only, never used by steuerkit",
+    "text": "Superseded (pre-retroactive) 2024 version by Art. 3 InflAusG (BGBl. I 2022 S. 2230): GFB 11.604; 11.605-17.005: (922,98·y+1.400)·y; 17.006-66.760: (181,19·z+2.397)·z+1.025,38; 66.761-277.825: 0,42·x-10.602,13; from 277.826: 0,45·x-18.936,88. Was the basis of wage-tax withholding until Nov 2024 (§ 52 Abs. 32a EStG: Nachholung in Dec 2024). Do not use for assessments."
+   }
+  },
+  "2025": {
+   "basis": "§ 32a Abs. 1 EStG i.d.F. Art. 1 Steuerfortentwicklungsgesetz v. 23.12.2024 (BGBl. 2024 I Nr. 449), mWv 01.01.2025",
+   "source_url": "https://www.recht.bund.de/bgbl/1/2024/449/regelungstext.pdf?__blob=publicationFile&v=1",
+   "retrieved": "2026-12-04",
+   "quote": "1. bis 12 096 Euro (Grundfreibetrag): 0; 2. von 12 097 Euro bis 17 443 Euro: (932,30 • y + 1 400) • y;",
+   "rounding": "zvE is rounded down to full euro before applying the formula (§ 32a Abs. 1 Satz 1 from 2023; in the 2022 text via the definitions of y, z, x 'auf einen vollen Euro-Betrag abgerundeten'); the resulting tax is rounded down to the next full euro (§ 32a Abs. 1 Satz 6 / letzter Satz: 'Der sich ergebende Steuerbetrag ist auf den nächsten vollen Euro-Betrag abzurunden'). BMF: 'Die Steuerberechnung erfolgt ohne Rundung mit Gleitkommarechnung' (no intermediate rounding).",
+   "splitting": "§ 32a Abs. 5 EStG: for jointly assessed spouses the tariff tax is twice the tax on half of the joint zvE (Splitting-Verfahren); Abs. 6 extends it to the widowed person in the year after the spouse's death and certain divorce/remarriage cases. Wording unchanged 2022-2026.",
+   "zones": [
+    {
+     "from": 0,
+     "to": 12096,
+     "formula": "0",
+     "variable": null
+    },
+    {
+     "from": 12097,
+     "to": 17443,
+     "formula": "(932,30 • y + 1 400) • y",
+     "variable": "y = (zvE - 12096) / 10000  ('ein Zehntausendstel des den Grundfreibetrag übersteigenden Teils des auf einen vollen Euro-Betrag abgerundeten zu versteuernden Einkommens')"
+    },
+    {
+     "from": 17444,
+     "to": 68480,
+     "formula": "(176,64 • z + 2 397) • z + 1 015,13",
+     "variable": "z = (zvE - 17443) / 10000  ('ein Zehntausendstel des 17443 Euro übersteigenden Teils ...')"
+    },
+    {
+     "from": 68481,
+     "to": 277825,
+     "formula": "0,42 • x – 10 911,92",
+     "variable": "x = zvE rounded down to full euro"
+    },
+    {
+     "from": 277826,
+     "to": null,
+     "formula": "0,45 • x – 19 246,67",
+     "variable": "x = zvE rounded down to full euro"
+    }
+   ],
+   "coefficients": {
+    "zone2_a": 932.3,
+    "zone2_b": 1400,
+    "zone3_a": 176.64,
+    "zone3_b": 2397,
+    "zone3_c": 1015.13,
+    "zone4_rate": 0.42,
+    "zone4_sub": 10911.92,
+    "zone5_rate": 0.45,
+    "zone5_sub": 19246.67
+   },
+   "corroborating_source": {
+    "url": "https://www.bmf-steuerrechner.de/jakarta.faces.resource/2025_10_14_Tarifhistorie_Steuerrechner.pdf.xhtml",
+    "quote": "c) 17.444 € bis 68.480 €: ESt = (176,64 * z + 2.397) * z + 1.015,13;",
+    "note": "BMF Tarifhistorie (Stand 14.10.2025) shows identical zones/coefficients"
+   },
+   "superseded_same_year": null
+  },
+  "2026": {
+   "basis": "§ 32a Abs. 1 EStG i.d.F. Art. 2 Steuerfortentwicklungsgesetz v. 23.12.2024 (BGBl. 2024 I Nr. 449), mWv 01.01.2026 (current GII text)",
+   "source_url": "https://www.gesetze-im-internet.de/estg/__32a.html",
+   "retrieved": "2026-12-04",
+   "quote": "bis 12 348 Euro (Grundfreibetrag): 0; 2. von 12 349 Euro bis 17 799 Euro: (914,51 • y + 1 400) • y; 3. von 17 800 Euro bis 69 878 Euro: (173,10 • z + 2 397) • z + 1 034,87; 4. von 69 879 Euro bis 277 825 Euro: 0,42 • x – 11 135,63; 5. von 277 826 Euro an: 0,45 • x – 19 470,38.",
+   "rounding": "zvE is rounded down to full euro before applying the formula (§ 32a Abs. 1 Satz 1 from 2023; in the 2022 text via the definitions of y, z, x 'auf einen vollen Euro-Betrag abgerundeten'); the resulting tax is rounded down to the next full euro (§ 32a Abs. 1 Satz 6 / letzter Satz: 'Der sich ergebende Steuerbetrag ist auf den nächsten vollen Euro-Betrag abzurunden'). BMF: 'Die Steuerberechnung erfolgt ohne Rundung mit Gleitkommarechnung' (no intermediate rounding).",
+   "splitting": "§ 32a Abs. 5 EStG: for jointly assessed spouses the tariff tax is twice the tax on half of the joint zvE (Splitting-Verfahren); Abs. 6 extends it to the widowed person in the year after the spouse's death and certain divorce/remarriage cases. Wording unchanged 2022-2026.",
+   "zones": [
+    {
+     "from": 0,
+     "to": 12348,
+     "formula": "0",
+     "variable": null
+    },
+    {
+     "from": 12349,
+     "to": 17799,
+     "formula": "(914,51 • y + 1 400) • y",
+     "variable": "y = (zvE - 12348) / 10000  ('ein Zehntausendstel des den Grundfreibetrag übersteigenden Teils des auf einen vollen Euro-Betrag abgerundeten zu versteuernden Einkommens')"
+    },
+    {
+     "from": 17800,
+     "to": 69878,
+     "formula": "(173,10 • z + 2 397) • z + 1 034,87",
+     "variable": "z = (zvE - 17799) / 10000  ('ein Zehntausendstel des 17799 Euro übersteigenden Teils ...')"
+    },
+    {
+     "from": 69879,
+     "to": 277825,
+     "formula": "0,42 • x – 11 135,63",
+     "variable": "x = zvE rounded down to full euro"
+    },
+    {
+     "from": 277826,
+     "to": null,
+     "formula": "0,45 • x – 19 470,38",
+     "variable": "x = zvE rounded down to full euro"
+    }
+   ],
+   "coefficients": {
+    "zone2_a": 914.51,
+    "zone2_b": 1400,
+    "zone3_a": 173.1,
+    "zone3_b": 2397,
+    "zone3_c": 1034.87,
+    "zone4_rate": 0.42,
+    "zone4_sub": 11135.63,
+    "zone5_rate": 0.45,
+    "zone5_sub": 19470.38
+   },
+   "corroborating_source": {
+    "url": "https://www.bmf-steuerrechner.de/jakarta.faces.resource/2025_10_14_Tarifhistorie_Steuerrechner.pdf.xhtml",
+    "quote": "c) 17.800 € bis 69.878 €: ESt = (173,10 * z + 2.397) * z + 1.034,87;",
+    "note": "BMF Tarifhistorie (Stand 14.10.2025) shows identical zones/coefficients"
+   },
+   "superseded_same_year": null
+  }
+ }
+}

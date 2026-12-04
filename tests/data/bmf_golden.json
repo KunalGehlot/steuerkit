@@ -1,0 +1,1549 @@
+{
+ "source": "BMF Lohn- und Einkommensteuerrechner, module 'Berechnung der Einkommensteuer' (tarifliche Einkommensteuer nach § 32a EStG aus dem zvE)",
+ "source_url": "https://www.bmf-steuerrechner.de/ekst/eingabeformekst.xhtml",
+ "retrieved": "2026-12-04",
+ "method": "Scripted HTTP form submission: GET the form to obtain the JSF session cookie and jakarta.faces.ViewState of form 'bmf_form_ekst', then POST fields bmf_form_ekst:ekst_zve (German format, e.g. '60.000,00'), bmf_form_ekst:ekst_pv ('false' = alleinstehend/Grundtarif, 'true' = verheiratet/verpartnert/Splitting), bmf_form_ekst:ekst_bj (year) and bmf_form_ekst:income_ekst='Berechnen'. The result page echoes the inputs ('Ihre Eingabedaten'), which were checked for every case, and lists 'Einkommensteuer' and 'Solidaritätszuschlag'. One fresh session per query.",
+ "caveats": "Calculator computes only the tariff tax from zvE (no Kinderfreibeträge, no § 32d, no Progressionsvorbehalt). Its Soli figure is 5.5 % of the tariff tax with the year's Freigrenze and 11.9 % Milderungszone (consistent with SolZG).",
+ "cases": [
+  {
+   "year": 2022,
+   "zve": 10000,
+   "tarif": "grund",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 15000,
+   "tarif": "grund",
+   "income_tax": 887.0,
+   "soli": 0.0,
+   "average_rate_shown": "5,91 %",
+   "marginal_rate_shown": "24,00 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 20000,
+   "tarif": "grund",
+   "income_tax": 2138.0,
+   "soli": 0.0,
+   "average_rate_shown": "10,69 %",
+   "marginal_rate_shown": "26,06 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 30000,
+   "tarif": "grund",
+   "income_tax": 4951.0,
+   "soli": 0.0,
+   "average_rate_shown": "16,50 %",
+   "marginal_rate_shown": "30,19 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 45000,
+   "tarif": "grund",
+   "income_tax": 9945.0,
+   "soli": 0.0,
+   "average_rate_shown": "22,10 %",
+   "marginal_rate_shown": "36,38 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 60000,
+   "tarif": "grund",
+   "income_tax": 15863.0,
+   "soli": 0.0,
+   "average_rate_shown": "26,44 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 80000,
+   "tarif": "grund",
+   "income_tax": 24263.0,
+   "soli": 869.53,
+   "average_rate_shown": "30,33 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 120000,
+   "tarif": "grund",
+   "income_tax": 41063.0,
+   "soli": 2258.46,
+   "average_rate_shown": "34,22 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 250000,
+   "tarif": "grund",
+   "income_tax": 95663.0,
+   "soli": 5261.46,
+   "average_rate_shown": "38,27 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 300000,
+   "tarif": "grund",
+   "income_tax": 117328.0,
+   "soli": 6453.04,
+   "average_rate_shown": "39,11 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 600000,
+   "tarif": "grund",
+   "income_tax": 252328.0,
+   "soli": 13878.04,
+   "average_rate_shown": "42,05 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "alleinstehend",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 10000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 15000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 20000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 30000,
+   "tarif": "splitting",
+   "income_tax": 1774.0,
+   "soli": 0.0,
+   "average_rate_shown": "5,91 %",
+   "marginal_rate_shown": "24,00 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 45000,
+   "tarif": "splitting",
+   "income_tax": 5606.0,
+   "soli": 0.0,
+   "average_rate_shown": "12,46 %",
+   "marginal_rate_shown": "27,09 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 60000,
+   "tarif": "splitting",
+   "income_tax": 9902.0,
+   "soli": 0.0,
+   "average_rate_shown": "16,50 %",
+   "marginal_rate_shown": "30,19 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 80000,
+   "tarif": "splitting",
+   "income_tax": 16354.0,
+   "soli": 0.0,
+   "average_rate_shown": "20,44 %",
+   "marginal_rate_shown": "34,32 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 120000,
+   "tarif": "splitting",
+   "income_tax": 31726.0,
+   "soli": 0.0,
+   "average_rate_shown": "26,44 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 250000,
+   "tarif": "splitting",
+   "income_tax": 86326.0,
+   "soli": 4747.93,
+   "average_rate_shown": "34,53 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 300000,
+   "tarif": "splitting",
+   "income_tax": 107326.0,
+   "soli": 5902.93,
+   "average_rate_shown": "35,78 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2022,
+   "zve": 600000,
+   "tarif": "splitting",
+   "income_tax": 234656.0,
+   "soli": 12906.08,
+   "average_rate_shown": "39,11 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2022"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 10000,
+   "tarif": "grund",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 15000,
+   "tarif": "grund",
+   "income_tax": 736.0,
+   "soli": 0.0,
+   "average_rate_shown": "4,91 %",
+   "marginal_rate_shown": "22,01 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 20000,
+   "tarif": "grund",
+   "income_tax": 1956.0,
+   "soli": 0.0,
+   "average_rate_shown": "9,78 %",
+   "marginal_rate_shown": "25,51 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 30000,
+   "tarif": "grund",
+   "income_tax": 4700.0,
+   "soli": 0.0,
+   "average_rate_shown": "15,67 %",
+   "marginal_rate_shown": "29,36 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 45000,
+   "tarif": "grund",
+   "income_tax": 9537.0,
+   "soli": 0.0,
+   "average_rate_shown": "21,19 %",
+   "marginal_rate_shown": "35,14 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 60000,
+   "tarif": "grund",
+   "income_tax": 15242.0,
+   "soli": 0.0,
+   "average_rate_shown": "25,40 %",
+   "marginal_rate_shown": "40,91 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 80000,
+   "tarif": "grund",
+   "income_tax": 23627.0,
+   "soli": 723.99,
+   "average_rate_shown": "29,53 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 120000,
+   "tarif": "grund",
+   "income_tax": 40427.0,
+   "soli": 2223.48,
+   "average_rate_shown": "33,69 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 250000,
+   "tarif": "grund",
+   "income_tax": 95027.0,
+   "soli": 5226.48,
+   "average_rate_shown": "38,01 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 300000,
+   "tarif": "grund",
+   "income_tax": 116692.0,
+   "soli": 6418.06,
+   "average_rate_shown": "38,90 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 600000,
+   "tarif": "grund",
+   "income_tax": 251692.0,
+   "soli": 13843.06,
+   "average_rate_shown": "41,95 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "alleinstehend",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 10000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 15000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 20000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 30000,
+   "tarif": "splitting",
+   "income_tax": 1472.0,
+   "soli": 0.0,
+   "average_rate_shown": "4,91 %",
+   "marginal_rate_shown": "22,01 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 45000,
+   "tarif": "splitting",
+   "income_tax": 5212.0,
+   "soli": 0.0,
+   "average_rate_shown": "11,58 %",
+   "marginal_rate_shown": "26,47 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 60000,
+   "tarif": "splitting",
+   "income_tax": 9400.0,
+   "soli": 0.0,
+   "average_rate_shown": "15,67 %",
+   "marginal_rate_shown": "29,36 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 80000,
+   "tarif": "splitting",
+   "income_tax": 15656.0,
+   "soli": 0.0,
+   "average_rate_shown": "19,57 %",
+   "marginal_rate_shown": "33,21 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 120000,
+   "tarif": "splitting",
+   "income_tax": 30484.0,
+   "soli": 0.0,
+   "average_rate_shown": "25,40 %",
+   "marginal_rate_shown": "40,91 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 250000,
+   "tarif": "splitting",
+   "income_tax": 85054.0,
+   "soli": 4677.97,
+   "average_rate_shown": "34,02 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 300000,
+   "tarif": "splitting",
+   "income_tax": 106054.0,
+   "soli": 5832.97,
+   "average_rate_shown": "35,35 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2023,
+   "zve": 600000,
+   "tarif": "splitting",
+   "income_tax": 233384.0,
+   "soli": 12836.12,
+   "average_rate_shown": "38,90 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2023"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 10000,
+   "tarif": "grund",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 15000,
+   "tarif": "grund",
+   "income_tax": 548.0,
+   "soli": 0.0,
+   "average_rate_shown": "3,65 %",
+   "marginal_rate_shown": "20,14 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 20000,
+   "tarif": "grund",
+   "income_tax": 1725.0,
+   "soli": 0.0,
+   "average_rate_shown": "8,62 %",
+   "marginal_rate_shown": "25,05 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 30000,
+   "tarif": "grund",
+   "income_tax": 4412.0,
+   "soli": 0.0,
+   "average_rate_shown": "14,71 %",
+   "marginal_rate_shown": "28,67 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 45000,
+   "tarif": "grund",
+   "income_tax": 9121.0,
+   "soli": 0.0,
+   "average_rate_shown": "20,27 %",
+   "marginal_rate_shown": "34,11 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 60000,
+   "tarif": "grund",
+   "income_tax": 14646.0,
+   "soli": 0.0,
+   "average_rate_shown": "24,41 %",
+   "marginal_rate_shown": "39,55 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 80000,
+   "tarif": "grund",
+   "income_tax": 22963.0,
+   "soli": 575.12,
+   "average_rate_shown": "28,70 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 120000,
+   "tarif": "grund",
+   "income_tax": 39763.0,
+   "soli": 2186.96,
+   "average_rate_shown": "33,14 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 250000,
+   "tarif": "grund",
+   "income_tax": 94363.0,
+   "soli": 5189.96,
+   "average_rate_shown": "37,75 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 300000,
+   "tarif": "grund",
+   "income_tax": 116028.0,
+   "soli": 6381.54,
+   "average_rate_shown": "38,68 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 600000,
+   "tarif": "grund",
+   "income_tax": 251028.0,
+   "soli": 13806.54,
+   "average_rate_shown": "41,84 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "alleinstehend",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 10000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 15000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 20000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 30000,
+   "tarif": "splitting",
+   "income_tax": 1096.0,
+   "soli": 0.0,
+   "average_rate_shown": "3,65 %",
+   "marginal_rate_shown": "20,14 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 45000,
+   "tarif": "splitting",
+   "income_tax": 4726.0,
+   "soli": 0.0,
+   "average_rate_shown": "10,50 %",
+   "marginal_rate_shown": "25,96 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 60000,
+   "tarif": "splitting",
+   "income_tax": 8824.0,
+   "soli": 0.0,
+   "average_rate_shown": "14,71 %",
+   "marginal_rate_shown": "28,67 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 80000,
+   "tarif": "splitting",
+   "income_tax": 14922.0,
+   "soli": 0.0,
+   "average_rate_shown": "18,65 %",
+   "marginal_rate_shown": "32,30 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 120000,
+   "tarif": "splitting",
+   "income_tax": 29292.0,
+   "soli": 0.0,
+   "average_rate_shown": "24,41 %",
+   "marginal_rate_shown": "39,55 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 250000,
+   "tarif": "splitting",
+   "income_tax": 83726.0,
+   "soli": 4604.93,
+   "average_rate_shown": "33,49 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 300000,
+   "tarif": "splitting",
+   "income_tax": 104726.0,
+   "soli": 5759.93,
+   "average_rate_shown": "34,91 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2024,
+   "zve": 600000,
+   "tarif": "splitting",
+   "income_tax": 232056.0,
+   "soli": 12763.08,
+   "average_rate_shown": "38,68 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2024"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 10000,
+   "tarif": "grund",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 15000,
+   "tarif": "grund",
+   "income_tax": 485.0,
+   "soli": 0.0,
+   "average_rate_shown": "3,23 %",
+   "marginal_rate_shown": "19,41 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 20000,
+   "tarif": "grund",
+   "income_tax": 1639.0,
+   "soli": 0.0,
+   "average_rate_shown": "8,20 %",
+   "marginal_rate_shown": "24,87 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 30000,
+   "tarif": "grund",
+   "income_tax": 4303.0,
+   "soli": 0.0,
+   "average_rate_shown": "14,34 %",
+   "marginal_rate_shown": "28,40 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 45000,
+   "tarif": "grund",
+   "income_tax": 8961.0,
+   "soli": 0.0,
+   "average_rate_shown": "19,91 %",
+   "marginal_rate_shown": "33,70 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 60000,
+   "tarif": "grund",
+   "income_tax": 14415.0,
+   "soli": 0.0,
+   "average_rate_shown": "24,03 %",
+   "marginal_rate_shown": "39,00 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 80000,
+   "tarif": "grund",
+   "income_tax": 22688.0,
+   "soli": 325.82,
+   "average_rate_shown": "28,36 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 120000,
+   "tarif": "grund",
+   "income_tax": 39488.0,
+   "soli": 2171.84,
+   "average_rate_shown": "32,91 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 250000,
+   "tarif": "grund",
+   "income_tax": 94088.0,
+   "soli": 5174.84,
+   "average_rate_shown": "37,64 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 300000,
+   "tarif": "grund",
+   "income_tax": 115753.0,
+   "soli": 6366.41,
+   "average_rate_shown": "38,58 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 600000,
+   "tarif": "grund",
+   "income_tax": 250753.0,
+   "soli": 13791.41,
+   "average_rate_shown": "41,79 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "alleinstehend",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 10000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 15000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 20000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 30000,
+   "tarif": "splitting",
+   "income_tax": 970.0,
+   "soli": 0.0,
+   "average_rate_shown": "3,23 %",
+   "marginal_rate_shown": "19,41 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 45000,
+   "tarif": "splitting",
+   "income_tax": 4544.0,
+   "soli": 0.0,
+   "average_rate_shown": "10,10 %",
+   "marginal_rate_shown": "25,75 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 60000,
+   "tarif": "splitting",
+   "income_tax": 8606.0,
+   "soli": 0.0,
+   "average_rate_shown": "14,34 %",
+   "marginal_rate_shown": "28,40 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 80000,
+   "tarif": "splitting",
+   "income_tax": 14640.0,
+   "soli": 0.0,
+   "average_rate_shown": "18,30 %",
+   "marginal_rate_shown": "31,93 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 120000,
+   "tarif": "splitting",
+   "income_tax": 28830.0,
+   "soli": 0.0,
+   "average_rate_shown": "24,03 %",
+   "marginal_rate_shown": "39,00 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 250000,
+   "tarif": "splitting",
+   "income_tax": 83176.0,
+   "soli": 4574.68,
+   "average_rate_shown": "33,27 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 300000,
+   "tarif": "splitting",
+   "income_tax": 104176.0,
+   "soli": 5729.68,
+   "average_rate_shown": "34,73 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2025,
+   "zve": 600000,
+   "tarif": "splitting",
+   "income_tax": 231506.0,
+   "soli": 12732.83,
+   "average_rate_shown": "38,58 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2025"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 10000,
+   "tarif": "grund",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 15000,
+   "tarif": "grund",
+   "income_tax": 435.0,
+   "soli": 0.0,
+   "average_rate_shown": "2,90 %",
+   "marginal_rate_shown": "18,85 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 20000,
+   "tarif": "grund",
+   "income_tax": 1570.0,
+   "soli": 0.0,
+   "average_rate_shown": "7,85 %",
+   "marginal_rate_shown": "24,73 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 30000,
+   "tarif": "grund",
+   "income_tax": 4217.0,
+   "soli": 0.0,
+   "average_rate_shown": "14,06 %",
+   "marginal_rate_shown": "28,19 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 45000,
+   "tarif": "grund",
+   "income_tax": 8835.0,
+   "soli": 0.0,
+   "average_rate_shown": "19,63 %",
+   "marginal_rate_shown": "33,38 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 60000,
+   "tarif": "grund",
+   "income_tax": 14233.0,
+   "soli": 0.0,
+   "average_rate_shown": "23,72 %",
+   "marginal_rate_shown": "38,57 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 80000,
+   "tarif": "grund",
+   "income_tax": 22464.0,
+   "soli": 251.56,
+   "average_rate_shown": "28,08 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 120000,
+   "tarif": "grund",
+   "income_tax": 39264.0,
+   "soli": 2159.52,
+   "average_rate_shown": "32,72 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 250000,
+   "tarif": "grund",
+   "income_tax": 93864.0,
+   "soli": 5162.52,
+   "average_rate_shown": "37,55 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 300000,
+   "tarif": "grund",
+   "income_tax": 115529.0,
+   "soli": 6354.09,
+   "average_rate_shown": "38,51 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 600000,
+   "tarif": "grund",
+   "income_tax": 250529.0,
+   "soli": 13779.09,
+   "average_rate_shown": "41,75 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "alleinstehend",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 10000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "10.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 15000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "15.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 20000,
+   "tarif": "splitting",
+   "income_tax": 0.0,
+   "soli": 0.0,
+   "average_rate_shown": "0,00 %",
+   "marginal_rate_shown": "0,00 %",
+   "calculator_echo": {
+    "zve": "20.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 30000,
+   "tarif": "splitting",
+   "income_tax": 870.0,
+   "soli": 0.0,
+   "average_rate_shown": "2,90 %",
+   "marginal_rate_shown": "18,85 %",
+   "calculator_echo": {
+    "zve": "30.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 45000,
+   "tarif": "splitting",
+   "income_tax": 4398.0,
+   "soli": 0.0,
+   "average_rate_shown": "9,77 %",
+   "marginal_rate_shown": "25,59 %",
+   "calculator_echo": {
+    "zve": "45.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 60000,
+   "tarif": "splitting",
+   "income_tax": 8434.0,
+   "soli": 0.0,
+   "average_rate_shown": "14,06 %",
+   "marginal_rate_shown": "28,19 %",
+   "calculator_echo": {
+    "zve": "60.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 80000,
+   "tarif": "splitting",
+   "income_tax": 14418.0,
+   "soli": 0.0,
+   "average_rate_shown": "18,02 %",
+   "marginal_rate_shown": "31,65 %",
+   "calculator_echo": {
+    "zve": "80.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 120000,
+   "tarif": "splitting",
+   "income_tax": 28466.0,
+   "soli": 0.0,
+   "average_rate_shown": "23,72 %",
+   "marginal_rate_shown": "38,57 %",
+   "calculator_echo": {
+    "zve": "120.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 250000,
+   "tarif": "splitting",
+   "income_tax": 82728.0,
+   "soli": 4550.04,
+   "average_rate_shown": "33,09 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "250.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 300000,
+   "tarif": "splitting",
+   "income_tax": 103728.0,
+   "soli": 5705.04,
+   "average_rate_shown": "34,58 %",
+   "marginal_rate_shown": "42,00 %",
+   "calculator_echo": {
+    "zve": "300.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  },
+  {
+   "year": 2026,
+   "zve": 600000,
+   "tarif": "splitting",
+   "income_tax": 231058.0,
+   "soli": 12708.19,
+   "average_rate_shown": "38,51 %",
+   "marginal_rate_shown": "45,00 %",
+   "calculator_echo": {
+    "zve": "600.000,00",
+    "status": "verheiratet / verpartnert",
+    "year": "2026"
+   }
+  }
+ ]
+}
