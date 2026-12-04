@@ -56,7 +56,12 @@ HELP: dict[str, str] = {
     "rent_income": "Rent received in the year (cold rent).",
     "allocations": "Utility costs (Nebenkosten) the tenant paid you.",
     "rexpenses": "All costs of the property together: depreciation, interest, maintenance, other.",
-    "minijob": "Labour costs for a household Minijob (Haushaltshilfe) you employ, paid by transfer.",
+    "minijob": "Labour costs for a household Minijob (Haushaltshilfe) you employ (§ 35a Abs. 1). The bank-transfer "
+               "rule applies only to household services and craftsmen (Abs. 2 and 3), not to the Minijob.",
+    "disability_marks": "Merkzeichen in your Schwerbehindertenausweis, as a comma list from G, aG, Bl, TBl, H "
+                        "(for example 'G, H'); blank for none. They can raise the allowance or the commute rules.",
+    "employer_subsidy": "Tax-free employer subsidy to your private health and care insurance "
+                        "(Lohnsteuerbescheinigung Nr. 24); 0 if none. It reduces the premiums you can deduct.",
     "services": "Household services (cleaning, gardening, caretaker): labour only, paid by bank transfer (§ 35a).",
     "craftsmen": "Craftsmen (Handwerkerleistungen): labour, machine and travel costs only, not material; paid by transfer.",
     "donations": "Donations to recognised charities (Spenden), proof by receipt or bank statement.",
@@ -102,6 +107,19 @@ class _Asker:
                 return int(round(n)) if integer else n
             self.out("  Please enter a number" + (f" between {lo:g} and {hi:g}" if hi is not None else "") + ".")
 
+    def marks(self, prompt: str, help_key: str, current: list[str]) -> list[str]:
+        allowed = {m.lower(): m for m in ("G", "aG", "Bl", "TBl", "H")}
+        while True:
+            s = self._raw(f"{prompt} [{', '.join(current) or '-'}]: ", help_key)
+            if not s:
+                return current
+            if s in ("-", "0"):
+                return []
+            got = [allowed.get(x.strip().lower()) for x in s.replace(";", ",").split(",") if x.strip()]
+            if got and all(got):
+                return list(dict.fromkeys(m for m in got if m))
+            self.out("  Allowed marks: G, aG, Bl, TBl, H (comma-separated); try again or ? for help.")
+
     def yes_no(self, prompt: str, help_key: str, current: bool) -> bool:
         while True:
             s = self._raw(f"{prompt} (y/n) [{'y' if current else 'n'}]: ", help_key).lower()
@@ -112,10 +130,6 @@ class _Asker:
             if s in ("n", "no", "nein"):
                 return False
             self.out("  Please answer y or n.")
-
-
-def _blank_return(year: int) -> TaxReturn:
-    return TaxReturn(year=year, persons=[Person(id="A")])
 
 
 def _set_filing(ret: TaxReturn, filing: str) -> TaxReturn:
@@ -169,10 +183,18 @@ def _ask_person(a: _Asker, p: Person, ret: TaxReturn) -> Person:
     p.church_member = a.yes_no(f"{who}Church member, pays church tax (Kirchenmitglied)", "church", p.church_member)
     p.disability_degree = int(a.number(f"{who}Degree of disability, 0 if none (GdB)", "disability",
                                        p.disability_degree, integer=True, hi=100))
+    if p.disability_degree > 0:
+        p.disability_marks = a.marks(f"{who}Merkzeichen (G, aG, Bl, TBl, H; comma-separated)", "disability_marks",
+                                     list(p.disability_marks))  # type: ignore[arg-type]
     p.care_for_pflegegrad = int(a.number(f"{who}Pflegegrad of a person you care for at home, 0 if none", "pflegegrad",
                                          p.care_for_pflegegrad, integer=True, hi=5))
     p.work_expenses.commute_by_car = a.yes_no(f"{who}Commute by car (mit dem Auto zur Arbeit)", "car",
                                               p.work_expenses.commute_by_car)
+    if p.private_health > 0:
+        for i, emp in enumerate(p.employments, 1):
+            emp.private_health_employer_subsidy = a.number(
+                f"{who}Tax-free employer subsidy to private health insurance in EUR, employer {i} (Nr. 24)",
+                "employer_subsidy", emp.private_health_employer_subsidy)
     p.health_with_sick_pay = a.yes_no(f"{who}Statutory health insurance with Krankengeld", "krankengeld",
                                       p.health_with_sick_pay)
     p.loss_carryforward = a.number(f"{who}Loss carryforward from the last Verlustfeststellungsbescheid in EUR "
@@ -268,7 +290,13 @@ def run_intake(cfg: Config, year: int, *, inp: Callable[[str], str] | None = Non
 
 
 def cmd_intake(args: argparse.Namespace) -> int:
-    cfg = load_config(args.config)
+    path = Path(args.config)
+    if path.exists():
+        cfg = load_config(path)
+    else:
+        print(f"{path} not found; continuing with defaults (work/ under {Path.cwd()}). Run `steuerkit init` in a "
+              "checkout of the repository, or pass -c PATH, to use your own settings.")
+        cfg = Config(base_dir=Path.cwd())
     year = getattr(args, "year", None) or cfg.tax_year
     cfg = cfg.model_copy(update={"tax_year": year})
     run_intake(cfg, year, path=getattr(args, "out", None))

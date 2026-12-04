@@ -57,7 +57,7 @@ def test_rerun_keeps_previous_answers(tmp_path):
     first = load_return(p)
     assert first.filing == "joint" and len(first.persons) == 2
     s2 = Script([])  # all blank: keep everything
-    run_intake(cfg, 2025, inp=s2, out=s2.say)
+    run_intake(cfg, 2025, inp=s2, out=lambda _: None)
     again = load_return(p)
     assert again.model_dump() == first.model_dump()
 
@@ -110,3 +110,44 @@ def test_cmd_intake_uses_config_and_out(tmp_path, monkeypatch):
     assert mod.cmd_intake(argparse.Namespace(config=str(cfg_path), year=2025, out=str(target))) == 0
     assert load_return(target).year == 2025
     assert cmd_intake  # exported
+
+
+def test_intake_without_config_uses_defaults(tmp_path, monkeypatch, capsys):
+    import argparse
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("builtins.input", lambda prompt="": "")
+    args = argparse.Namespace(config="config.yaml", year=2025, out=None)
+    assert cmd_intake(args) == 0
+    assert "not found; continuing with defaults" in capsys.readouterr().out
+    assert (tmp_path / "work/2025/return.yaml").exists()
+
+
+def test_intake_help_minijob_has_no_transfer_rule_and_new_questions():
+    from steuerkit.intake import HELP
+    assert "not to the Minijob" in HELP["minijob"]
+    assert "Nr. 24" in HELP["employer_subsidy"]
+
+
+def test_intake_asks_marks_only_with_disability_and_subsidy_only_with_private_health(tmp_path):
+    from steuerkit.model import Employment
+    cfg = cfg_for(tmp_path)
+    s = Script(["single", "be", "0", "y", "50", "G, aG"])
+    run_intake(cfg, 2025, inp=s, out=s.say)
+    assert any("Merkzeichen" in p for p in s.prompts)
+    assert not any("employer subsidy" in p for p in s.prompts)
+    assert not any(w in p.lower() for p in s.prompts for w in FORBIDDEN)
+    ret = load_return(tmp_path / "work/2025/return.yaml")
+    assert ret.persons[0].disability_marks == ["G", "aG"]
+    # private health + an employment: the subsidy is asked, stored per employment
+    ret.persons[0].private_health = 2000
+    ret.persons[0].employments = [Employment()]
+    from steuerkit.model import dump_return
+    dump_return(ret, tmp_path / "work/2025/return.yaml")
+    prompts = []
+
+    def inp(prompt):
+        prompts.append(prompt)
+        return "1.200,50" if "employer subsidy" in prompt else ""
+    run_intake(cfg, 2025, inp=inp, out=lambda _: None)
+    assert any("employer subsidy" in p for p in prompts)
+    assert load_return(tmp_path / "work/2025/return.yaml").persons[0].employments[0].private_health_employer_subsidy == 1200.5
