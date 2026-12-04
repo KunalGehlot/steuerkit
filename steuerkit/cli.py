@@ -1,4 +1,4 @@
-"""Command line: init -> advise -> ingest -> review, per tax year with --year.
+"""Command line: init -> advise -> ingest -> review -> intake, per tax year with --year.
 
 doctor checks the Appium/WebDriverAgent connection to the iPhone. Filling in Taxfix then happens from the
 entry sheet with scripts/phone.py, one guarded command at a time; submitting stays with you.
@@ -99,6 +99,12 @@ def cmd_advise(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_intake(args: argparse.Namespace) -> int:
+    from steuerkit.intake import cmd_intake as run
+
+    return run(args)
+
+
 def cmd_demo(args: argparse.Namespace) -> int:
     from steuerkit.demo import run_demo
 
@@ -153,12 +159,15 @@ def main(argv: list[str] | None = None) -> int:
     r = sub.add_parser("review", help="confirm/reject/edit facts and answer open questions")
     r.add_argument("--threshold", type=float, default=0.9, help="confidence for bulk-confirming document facts")
     r.add_argument("--plan", metavar="FILE", help="markdown guide with decision rows to apply first (one y/N)")
+    n = sub.add_parser("intake", help="build the tool-neutral return work/<year>/return.yaml (asks only what the "
+                                      "ledger, an existing return and your profile can't answer)")
+    n.add_argument("--out", metavar="FILE", help="write the return here instead of work/<year>/return.yaml")
     d = sub.add_parser("demo", help="offline demo on synthetic data (no phone, model or config needed)")
     d.add_argument("--out", default="work/demo", help="output folder, recreated on every run (default work/demo)")
     sub.add_parser("doctor", help="check the Appium/WebDriverAgent connection and show the current screen")
     args = p.parse_args(argv)
     return {"init": cmd_init, "advise": cmd_advise, "ingest": cmd_ingest, "review": cmd_review,
-            "doctor": cmd_doctor, "demo": cmd_demo}[args.cmd](args)
+            "intake": cmd_intake, "doctor": cmd_doctor, "demo": cmd_demo}[args.cmd](args)
 
 
 if __name__ == "__main__":
