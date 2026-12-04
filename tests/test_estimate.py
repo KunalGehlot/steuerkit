@@ -123,7 +123,7 @@ def test_top_zone_and_loss_flags():
     assert any(f.topic == "Top tax rate" for f in rich.flags)
     loss = estimate(_single(businesses=[{"receipts": 1000, "expenses": 5000}]))
     assert loss.loss_carryforward == 4000
-    assert any(f.level == "steuerberater" and f.topic == "Loss carry-back" for f in loss.flags)
+    assert any(f.level == "info" and f.topic == "Loss carry-back" for f in loss.flags)   # a choice, not a risk
     assert any(f.level == "info" and f.topic == "Loss year" for f in loss.flags)
 
 

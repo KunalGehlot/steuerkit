@@ -147,9 +147,10 @@ def assess(unit: Unit, *, capital_in_tariff: bool = False) -> Estimate:
         ctx.flag("info", "Loss year", f"The Finanzamt determines the remaining loss of {eur(carry)} in a "
                  "Verlustfeststellungsbescheid; Sonderausgaben and allowances do not increase it. A carry-back to "
                  "the previous years is possible instead (not modelled).", "§ 10d Abs. 1 und 4 EStG")
-        ctx.flag("steuerberater", "Loss carry-back", "Loss year: whether to carry the loss back (§ 10d Abs. 1) or "
-                 "forward is a choice worth reviewing.", ctx.cite("verlustruecktrag_max_joint" if joint
-                                                                   else "verlustruecktrag_max_single"))
+        ctx.flag("info", "Loss carry-back", "Loss year: you may ask for the loss to be carried back to the previous "
+                 "year (§ 10d Abs. 1) instead of forward. That only helps if the previous year had taxable income; "
+                 "otherwise carrying it forward is usual.", ctx.cite("verlustruecktrag_max_joint" if joint
+                                                                     else "verlustruecktrag_max_single"))
         ctap = capital_tax()
         balance = withheld - ctap
         ctx.step("Wage tax, Soli and church tax withheld", withheld, basis="§ 36 Abs. 2 Nr. 2 EStG")
