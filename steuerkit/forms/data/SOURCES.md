@@ -46,6 +46,7 @@ error for every `*_26` form id). Only Anlage EÜR 2026 is available (BMF letter 
 | `variant` | distinguishes several lines of one concept, e.g. `tax_class_6`, Homeoffice `other_workplace_available` / `no_other_workplace` (from 2023), KAP `laut_steuerbescheinigung` |
 | `label_de` | the label as printed |
 | `source_url`, `page` | the official PDF and its page (1-based) |
+| `retrieved` | date the official PDF was downloaded and the line read off it (ISO 8601) |
 | `checked` | `full` or `confirmed`, see below |
 
 A Kennzahl is unique only per form and line (e.g. Anlage N Kz 110 is the gross wage on one line
@@ -89,6 +90,15 @@ re-verified against the PDF page it cites:
 `checked: full` means the line was also read in the printed form during research; `confirmed`
 means the line was spot-checked in research or read off the page during curation, and both
 automated checks passed. Lines that were only parsed automatically are not included.
+
+Lines added after an independent tax audit (Anlage N "davon mit eigenem oder zur Nutzung überlassenem
+Pkw zurückgelegt" and "davon mit öffentlichen Verkehrsmitteln … zurückgelegt", Anlage
+Vorsorgeaufwand "In Zeile 11 enthaltene Beiträge, aus denen sich kein Anspruch auf Krankengeld
+ergibt" and "Steuerfreie Arbeitgeberzuschüsse: Private Krankenversicherung laut Nr. 24 b", Anlage KAP
+Zeilen 5 and 6) were read off the PDF page and passed both checks; they are recorded as `confirmed`
+in every year. The 2022 Anlage N prints the "davon mit öffentl. Verkehrsmitteln …" kilometres as a
+column of Zeile 35 without a Kennzahl, whose heading is too far from the line number for check 1;
+it is not mapped for 2022.
 
 Concepts without a line:
 

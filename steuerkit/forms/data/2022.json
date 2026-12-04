@@ -210,6 +210,20 @@
   "checked": "full"
  },
  {
+  "concept": "n.commute_km_car",
+  "form": "Anlage N",
+  "form_code": "N",
+  "line": 35,
+  "kz": "112",
+  "person": "per_anlage",
+  "variant": null,
+  "label_de": "davon mit eigenem oder zur Nutzung überlassenem Pkw zurückgelegt",
+  "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F034027_22",
+  "page": 2,
+  "retrieved": "2026-12-04",
+  "checked": "confirmed"
+ },
+ {
   "concept": "n.commute_public_transport_cost",
   "form": "Anlage N",
   "form_code": "N",
@@ -490,6 +504,34 @@
   "checked": "full"
  },
  {
+  "concept": "va.health_without_sick_pay",
+  "form": "Anlage Vorsorgeaufwand",
+  "form_code": "Vorsorgeaufwand",
+  "line": 12,
+  "kz": "322",
+  "person": "A",
+  "variant": null,
+  "label_de": "In Zeile 11 enthaltene Beiträge, aus denen sich kein Anspruch auf Krankengeld ergibt",
+  "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F034098_22",
+  "page": 1,
+  "retrieved": "2026-12-04",
+  "checked": "confirmed"
+ },
+ {
+  "concept": "va.health_without_sick_pay",
+  "form": "Anlage Vorsorgeaufwand",
+  "form_code": "Vorsorgeaufwand",
+  "line": 12,
+  "kz": "422",
+  "person": "B",
+  "variant": null,
+  "label_de": "In Zeile 11 enthaltene Beiträge, aus denen sich kein Anspruch auf Krankengeld ergibt",
+  "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F034098_22",
+  "page": 1,
+  "retrieved": "2026-12-04",
+  "checked": "confirmed"
+ },
+ {
   "concept": "va.care_employee",
   "form": "Anlage Vorsorgeaufwand",
   "form_code": "Vorsorgeaufwand",
@@ -572,6 +614,34 @@
   "page": 1,
   "retrieved": "2026-12-04",
   "checked": "full"
+ },
+ {
+  "concept": "va.employer_health_subsidy",
+  "form": "Anlage Vorsorgeaufwand",
+  "form_code": "Vorsorgeaufwand",
+  "line": 38,
+  "kz": "361",
+  "person": "A",
+  "variant": null,
+  "label_de": "Steuerfreie Arbeitgeberzuschüsse: Private Krankenversicherung lt. Nr. 24 b der Lohnsteuerbescheinigung",
+  "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F034098_22",
+  "page": 2,
+  "retrieved": "2026-12-04",
+  "checked": "confirmed"
+ },
+ {
+  "concept": "va.employer_health_subsidy",
+  "form": "Anlage Vorsorgeaufwand",
+  "form_code": "Vorsorgeaufwand",
+  "line": 38,
+  "kz": "461",
+  "person": "B",
+  "variant": null,
+  "label_de": "Steuerfreie Arbeitgeberzuschüsse: Private Krankenversicherung lt. Nr. 24 b der Lohnsteuerbescheinigung",
+  "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F034098_22",
+  "page": 2,
+  "retrieved": "2026-12-04",
+  "checked": "confirmed"
  },
  {
   "concept": "va.unemployment_employee",
@@ -936,6 +1006,62 @@
   "page": 1,
   "retrieved": "2026-12-04",
   "checked": "full"
+ },
+ {
+  "concept": "kap.review_withholding",
+  "form": "Anlage KAP",
+  "form_code": "KAP",
+  "line": 5,
+  "kz": "202",
+  "person": "A",
+  "variant": null,
+  "label_de": "Ich beantrage eine Überprüfung des Steuereinbehalts für bestimmte Kapitalerträge.",
+  "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est22/034024_22",
+  "page": 1,
+  "retrieved": "2026-12-04",
+  "checked": "confirmed"
+ },
+ {
+  "concept": "kap.review_withholding",
+  "form": "Anlage KAP",
+  "form_code": "KAP",
+  "line": 5,
+  "kz": "402",
+  "person": "B",
+  "variant": null,
+  "label_de": "Ich beantrage eine Überprüfung des Steuereinbehalts für bestimmte Kapitalerträge.",
+  "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est22/034024_22",
+  "page": 1,
+  "retrieved": "2026-12-04",
+  "checked": "confirmed"
+ },
+ {
+  "concept": "kap.church_tax_not_withheld",
+  "form": "Anlage KAP",
+  "form_code": "KAP",
+  "line": 6,
+  "kz": "203",
+  "person": "A",
+  "variant": null,
+  "label_de": "Erklärung zur Kirchensteuerpflicht: Ich bin kirchensteuerpflichtig und habe Kapitalerträge erzielt, von denen Kapitalertragsteuer, aber keine Kirchensteuer einbehalten wurde.",
+  "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est22/034024_22",
+  "page": 1,
+  "retrieved": "2026-12-04",
+  "checked": "confirmed"
+ },
+ {
+  "concept": "kap.church_tax_not_withheld",
+  "form": "Anlage KAP",
+  "form_code": "KAP",
+  "line": 6,
+  "kz": "403",
+  "person": "B",
+  "variant": null,
+  "label_de": "Erklärung zur Kirchensteuerpflicht: Ich bin kirchensteuerpflichtig und habe Kapitalerträge erzielt, von denen Kapitalertragsteuer, aber keine Kirchensteuer einbehalten wurde.",
+  "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est22/034024_22",
+  "page": 1,
+  "retrieved": "2026-12-04",
+  "checked": "confirmed"
  },
  {
   "concept": "kap.income_with_withholding",

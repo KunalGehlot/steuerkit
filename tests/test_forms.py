@@ -29,6 +29,8 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
     "n.wage_replacement_certificate": ("Kurzarbeitergeld",),
     "n.commute_days": ("Tagen",),
     "n.commute_km": ("Entfernung",),
+    "n.commute_km_car": ("Pkw zurückgelegt",),
+    "n.commute_km_public_transport": ("Verkehrsmitteln, Motorrad, Fahrrad",),
     "n.commute_public_transport_cost": ("öffentlichen Verkehrsmitteln",),
     "n.tax_free_commute_benefits": ("Arbeitgeberleistungen",),
     "n.homeoffice_days": ("Kalendertage",),
@@ -41,9 +43,11 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
     "va.pension_employee": ("Arbeitnehmeranteil",),
     "va.pension_employer": ("Arbeitgeberanteil",),
     "va.health_employee": ("Krankenversicherung",),
+    "va.health_without_sick_pay": ("kein Anspruch auf Krankengeld",),
     "va.care_employee": ("Pflegeversicherung",),
     "va.unemployment_employee": ("Arbeitslosenversicherung",),
     "va.private_health": ("Krankenversicherung", "Pflege-Pflichtversicherung"),
+    "va.employer_health_subsidy": ("Arbeitgeberzuschüsse: Private Krankenversicherung",),
     "va.other_insurance": ("Haftpflichtversicherung",),
     "va.ruerup": ("Basisrentenverträgen",),
     "sa.church_tax_paid": ("gezahlt:",),
@@ -72,6 +76,8 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
     "kap.foreign_income": ("Ausländische Kapitalerträge",),
     "kap.foreign_tax_paid": ("ausländische Steuern",),
     "kap.guenstigerpruefung": ("Günstigerprüfung",),
+    "kap.review_withholding": ("Überprüfung des Steuereinbehalts",),
+    "kap.church_tax_not_withheld": ("keine Kirchensteuer einbehalten",),
     "euer.receipts": ("Betriebseinnahmen",),
     "euer.expenses": ("Betriebsausgaben",),
     "euer.profit": ("Gewinn",),
@@ -201,6 +207,43 @@ def test_cross_check_2024_kap_guenstigerpruefung():
     assert (a.form_code, a.line, a.kz) == ("KAP", 4, "201")
     assert (b.form_code, b.line, b.kz) == ("KAP", 4, "401")
     assert "Günstigerprüfung" in a.label_de
+
+
+# Lines added after the tax audit, read off each year's PDF page: (concept, year) -> (form, Zeile, Kz of A / B)
+AUDIT_LINES = {
+    ("kap.review_withholding", y): ("KAP", 5, ("202", "402")) for y in (2022, 2023, 2024, 2025)
+} | {
+    ("kap.church_tax_not_withheld", y): ("KAP", 6, ("203", "403")) for y in (2022, 2023, 2024, 2025)
+} | {
+    ("va.health_without_sick_pay", y): ("Vorsorgeaufwand", 12, ("322", "422")) for y in (2022, 2023, 2024, 2025)
+} | {
+    ("va.employer_health_subsidy", 2022): ("Vorsorgeaufwand", 38, ("361", "461")),
+    ("va.employer_health_subsidy", 2023): ("Vorsorgeaufwand", 35, ("361", "461")),
+    ("va.employer_health_subsidy", 2024): ("Vorsorgeaufwand", 35, ("361", "461")),
+    ("va.employer_health_subsidy", 2025): ("Vorsorgeaufwand", 35, ("361", "461")),
+}
+
+
+@pytest.mark.parametrize("key", sorted(AUDIT_LINES), ids=lambda k: f"{k[1]}-{k[0]}")
+def test_cross_check_audit_person_lines(key):
+    concept, year = key
+    form_code, line, (kz_a, kz_b) = AUDIT_LINES[key]
+    a = _one(concept, year, person="A")
+    b = _one(concept, year, person="B")
+    assert (a.form_code, a.line, a.kz, b.line, b.kz) == (form_code, line, kz_a, line, kz_b)
+    assert a.checked == b.checked == "confirmed"
+
+
+def test_cross_check_commute_km_by_mode():
+    car = {y: _one("n.commute_km_car", y) for y in (2022, 2023, 2024, 2025)}
+    assert {y: (r.line, r.kz) for y, r in car.items()} == {
+        2022: (35, "112"), 2023: (34, "112"), 2024: (34, "112"), 2025: (31, "112")}
+    other = {y: _one("n.commute_km_public_transport", y) for y in (2023, 2024, 2025)}
+    assert {y: (r.line, r.kz) for y, r in other.items()} == {2023: (36, None), 2024: (36, None), 2025: (33, None)}
+    # 2022 prints the column without a Kennzahl, too far from Zeile 35 for the anchor check: not mapped
+    assert forms.lookup("n.commute_km_public_transport", 2022) == []
+    for r in [*car.values(), *other.values()]:
+        assert r.form_code == "N" and r.person == "per_anlage" and r.checked == "confirmed"
 
 
 def test_kap_columns_and_persons():
