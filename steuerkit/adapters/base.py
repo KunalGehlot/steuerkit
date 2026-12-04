@@ -363,8 +363,10 @@ def _person_values(ret: TaxReturn, i: int, p: Person) -> list[LineValue]:
 
 def _review_reasons(ret: TaxReturn, p: Person) -> list[str]:
     """Why the review of the capital tax withheld (Anlage KAP, § 32d Abs. 4 EStG) may refund some of it; [] if no
-    reason is visible in the return. The Sparer-Pauschbetrag is checked for the whole return (joint: one allowance)."""
-    c, out = p.capital, []
+    reason is visible in the return. The reasons are those of the whole return (joint: one Sparer-Pauschbetrag, and
+    the spouses' capital income is assessed together), so every person with KapESt withheld gets the line; failing
+    any of them, a capital tax refund in the estimate is the reason."""
+    out = []
     key = "sparer_pauschbetrag_joint" if ret.filing == "joint" else "sparer_pauschbetrag_single"
     used = sum(q.capital.sparer_used for q in ret.persons)
     income = sum(q.capital.income_with_withholding for q in ret.persons)
@@ -376,10 +378,21 @@ def _review_reasons(ret: TaxReturn, p: Person) -> list[str]:
         if used < allowance and income > used:
             out.append(f"the banks used {format_amount_de(used)} € of the Sparer-Pauschbetrag of "
                        f"{format_amount_de(allowance)} €" + (" for both spouses" if ret.filing == "joint" else ""))
-    if c.losses_other or c.losses_shares:
-        out.append("losses certified by a bank can be offset against income taxed at another bank")
-    if c.foreign_tax_paid:
-        out.append("foreign tax not yet credited by the bank can be credited")
+
+    def whose(found: list[Person]) -> str:
+        return "" if len(found) == 1 and found[0] is p else f" ({', '.join(q.name for q in found)})"
+    losses = [q for q in ret.persons if q.capital.losses_other or q.capital.losses_shares]
+    if losses:
+        out.append(f"losses certified by a bank{whose(losses)} can be offset against income taxed at another bank")
+    foreign = [q for q in ret.persons if q.capital.foreign_tax_paid]
+    if foreign:
+        out.append(f"foreign tax not yet credited by the bank{whose(foreign)} can be credited")
+    if not out:
+        from steuerkit.estimate import estimate  # local import: the estimate imports the model, not the adapters
+
+        est = estimate(ret)
+        if est.capital_tax < 0 and not est.income.get("capital_personal"):  # personal rate: only the credit
+            out.append(f"the estimate refunds {format_amount_de(-est.capital_tax)} € of the capital tax withheld")
     return out
 
 

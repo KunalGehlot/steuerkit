@@ -514,3 +514,79 @@ def test_i_m4_guenstigerpruefung_keeps_member_church_withholding_final():
     assert est.income["capital_personal"] > 0                                     # personal rate chosen
     credit = step(est, "Credit of capital taxes withheld")
     assert credit.amount == -250 and "without 20,00 € church tax taken as final" in credit.label
+
+
+def _glaubensverschieden(**cap_a):
+    emp = {"tax_class": 4, "gross_wage": 50000, "wage_tax": 7500, "pension_employer": 4650,
+           "pension_employee": 4650, "health_employee": 4000, "care_employee": 900, "unemployment_employee": 650}
+    a = {"church_member": True, "employments": [{**emp, "church_tax": 600}]}
+    if cap_a:
+        a["capital"] = cap_a
+    return joint(2024, a, {"employments": [emp]}, land="BY")
+
+
+def test_i_compare_filing_with_one_church_member_leaves_church_tax_out_of_both_totals():
+    c = compare_filing(_glaubensverschieden())
+    j, (sa, sb) = c["joint"], c["separate"]
+    # the joint church tax is left to the Finanzamt; A's separate estimate computes it
+    assert not j.church_computed and j.church_tax == 0
+    assert sa.church_computed and sa.church_tax > 0 and sb.church_tax == 0
+    assert c["church_excluded"]
+
+    def no_church(e):
+        return Decimal(str(e.income_tax)) + Decimal(str(e.soli)) + Decimal(str(e.capital_tax))
+    joint_total, sep_total = no_church(j), no_church(sa) + no_church(sb)
+    # separate is lower once A's church tax no longer counts on one side only
+    assert sep_total < joint_total < sep_total + Decimal(str(sa.church_tax))
+    assert c["better"] == "separate"
+    assert c["difference"] == pytest.approx(float(joint_total - sep_total))
+    md = render_markdown(j, c)
+    assert "| Church tax | not computed | " in md
+    assert "Separate assessment gives the lower total tax without church tax" in md
+    assert "Church tax is left out of both totals" in md
+
+
+def test_i_compare_filing_keeps_church_tax_when_both_are_members():
+    emp = {"gross_wage": 50000, "church_tax": 300}
+    c = compare_filing(joint(2024, {"church_member": True, "employments": [emp]},
+                             {"church_member": True, "employments": [emp]}, land="BY"))
+    assert c["joint"].church_computed and c["joint"].church_tax > 0 and not c["church_excluded"]
+    assert "without church tax" not in render_markdown(c["joint"], c)
+
+
+def test_i_guenstigerpruefung_with_one_church_member_compares_without_church_tax():
+    """Personal rate: the member's bank church tax stays final; flat rate: it is computed. Both sides drop it, so
+    the comparison does not move with what the bank withheld as church tax."""
+    labels = []
+    for church in (0, 56):
+        est = estimate(_glaubensverschieden(income_with_withholding=3000, withheld_kest=700, withheld_soli=38.5,
+                                            withheld_church=church, guenstigerpruefung=True))
+        labels.append(step(est, "Günstigerprüfung for capital income").label)
+    assert labels[0] == labels[1]
+    assert "church tax left out of both totals" in labels[0]
+    plain = estimate(joint(2024, {"employments": [{"gross_wage": 9000}],
+                                  "capital": {"income_with_withholding": 3000, "withheld_kest": 700,
+                                              "guenstigerpruefung": True}},
+                           {"employments": [{"gross_wage": 9000}]}, land="BY"))
+    assert "left out" not in step(plain, "Günstigerprüfung for capital income").label
+
+
+def test_employment_loss_flag_names_the_carry_back_before_the_carry_forward():
+    from steuerkit.advise.advisor import SYSTEM_TEMPLATE
+
+    est = estimate(single(2023, employments=[{"gross_wage": 6000}], work_expenses={"training": 15000}))
+    msg = _flag(est, "Employment loss").message
+    assert "carried back to the previous years first" in msg and "waive the carry-back" in msg
+    assert msg.index("carried back") < msg.index("carried forward")
+    assert "-> loss carried forward ->" not in SYSTEM_TEMPLATE and "carried back first" in SYSTEM_TEMPLATE
+
+
+def test_i_compare_filing_with_one_member_and_guenstigerpruefung_ignores_the_bank_church_tax():
+    def ret(church):
+        a = {"church_member": True, "employments": [{"gross_wage": 9000}],
+             "capital": {"income_with_withholding": 3000, "withheld_kest": 700, "withheld_soli": 38.5,
+                         "withheld_church": church, "guenstigerpruefung": True}}
+        return joint(2024, a, {"employments": [{"gross_wage": 9000}]}, land="NW")
+    c0, c56 = compare_filing(ret(0)), compare_filing(ret(56))
+    assert c0["joint"].income["capital_personal"] > 0 and c0["church_excluded"]          # personal rate chosen
+    assert (c0["better"], c0["difference"]) == (c56["better"], c56["difference"])

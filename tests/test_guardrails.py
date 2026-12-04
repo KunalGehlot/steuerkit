@@ -389,6 +389,24 @@ def test_unlabelled_button_away_from_stop_labels_and_labelled_neighbours_are_all
     assert G.check_tap(by_text(s, "Weiter"), s).ok
 
 
+def test_icon_control_is_refused_by_the_gap_between_frames_not_its_centre():
+    def tap(control):
+        s = screen(CAPTION, control)
+        return G.check_tap(next(e for e in s.elements if e.type == "Button"), s)
+    # caption frame: x 16-316, y 700-744
+    for refused in (el("Button", "", x=316, y=700, w=74, h=44, name=""),     # wide, touching it on the right
+                    el("Button", "", x=0, y=748, w=390, h=60, name=""),      # full-width row directly below
+                    el("Button", "", x=16, y=774, w=44, h=44, name=""),      # 30 pt below: still refused
+                    el("Button", "›", x=320, y=700, w=44, h=44),             # a chevron glyph is no text
+                    el("Button", "…", x=320, y=700, w=44, h=44),
+                    el("Button", "→", x=0, y=748, w=390, h=60)):
+        v = tap(refused)
+        assert not v.ok and "next to" in v.reason, refused
+    assert tap(el("Button", "Weiter", x=16, y=752, w=300, h=44)).ok          # labelled, 8 pt below
+    assert tap(el("Button", "", x=16, y=456, w=44, h=44, name="")).ok         # unlabelled, 200 pt above
+    assert tap(el("Button", "", x=16, y=775, w=44, h=44, name="")).ok         # 31 pt below
+
+
 def test_new_stop_terms_also_guard_static_text_and_alerts():
     s = screen(el("StaticText", "Steuererklärung abschließen", x=16, y=700, w=300, h=44),
                el("Button", "", x=320, y=700, w=44, h=44, name=""))

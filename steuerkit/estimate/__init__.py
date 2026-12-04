@@ -22,9 +22,17 @@ __all__ = ["Estimate", "Flag", "Step", "compare_filing", "estimate", "render_mar
 _HALF = Decimal(1) / 2
 
 
-def _total(est: Estimate) -> Decimal:
-    return Decimal(str(est.income_tax)) + Decimal(str(est.soli)) + Decimal(str(est.church_tax)) \
-        + Decimal(str(est.capital_tax))
+def _total(est: Estimate, church: bool = True) -> Decimal:
+    """Income tax, Soli, church tax and the capital tax balance; church=False leaves every church tax out (the
+    church tax on the income tax, the church tax on capital income and the bank church tax credited)."""
+    total = Decimal(str(est.income_tax)) + Decimal(str(est.soli)) + Decimal(str(est.capital_tax))
+    if church:
+        return total + Decimal(str(est.church_tax))
+    return total - Decimal(str(est.capital_church))
+
+
+_NO_CHURCH = ("church tax left out of both totals: it is not computed here for a church member, see the flag on "
+              "church tax")
 
 
 def _run(unit: Unit) -> Estimate:
@@ -33,11 +41,15 @@ def _run(unit: Unit) -> Estimate:
     if not any(p.capital.guenstigerpruefung for p in unit.persons):
         return flat
     personal = assess(unit, capital_in_tariff=True)
-    flat_total, personal_total = _total(flat), _total(personal)
+    # with a member's church tax not computed, the personal-rate side takes the banks' church tax as final while
+    # the flat-rate side computes it: compare both without church tax
+    church = flat.church_computed and personal.church_computed
+    flat_total, personal_total = _total(flat, church), _total(personal, church)
     chosen = personal if personal_total < flat_total else flat
     chosen.steps.append(Step(
         label=(f"Günstigerprüfung for capital income: total tax {flat_total:.2f} € at the flat rate vs. "
-               f"{personal_total:.2f} € at the personal rate — "
+               f"{personal_total:.2f} € at the personal rate"
+               + ("" if church else f" ({_NO_CHURCH})") + " — "
                + ("personal rate is lower and used" if chosen is personal else "flat rate stays")),
         amount=float(min(flat_total, personal_total)),
         basis="§ 32d Abs. 6 EStG",
@@ -86,8 +98,11 @@ def compare_filing(ret: TaxReturn) -> dict:
                                    "half; personal insurance, pension and training costs stay with the person who "
                                    "paid them.")
         separate.append(est)
-    joint_total = _total(joint)
-    separate_total = sum((_total(e) for e in separate), Decimal(0))
+    # the joint church tax of a glaubensverschiedene Ehe is not computed (0) while the member's separate estimate
+    # has it: then the totals are compared without any church tax on either side
+    church = joint.church_computed and all(e.church_computed for e in separate)
+    joint_total = _total(joint, church)
+    separate_total = sum((_total(e, church) for e in separate), Decimal(0))
     better = "separate" if separate_total < joint_total else "joint"
     return {"joint": joint, "separate": separate, "better": better,
-            "difference": float(abs(joint_total - separate_total))}
+            "difference": float(abs(joint_total - separate_total)), "church_excluded": not church}

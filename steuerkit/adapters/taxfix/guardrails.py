@@ -113,6 +113,19 @@ def _alert_buttons(alert_text: str | None) -> list[str] | None:
     return [str(b) for b in got] if isinstance(got, list) else None
 
 
+def _glyph_only(text: str) -> bool:
+    """A sign rather than words: ">", "›", "→", "»", "…", "+" (no letter or digit at all)."""
+    return not any(ch.isalnum() for ch in normalize_text(text))
+
+
+def _gap(a: Element, b: Element) -> float:
+    """Edge-to-edge distance of two frames in points (0 when they touch or overlap): the larger of the horizontal
+    and the vertical gap, as the blind-tap rule measures a point against a frame."""
+    dx = max(b.x - (a.x + a.w), a.x - (b.x + b.w), 0.0)
+    dy = max(b.y - (a.y + a.h), a.y - (b.y + b.h), 0.0)
+    return max(dx, dy)
+
+
 def _identifier_like(text: str) -> bool:
     """An internal name rather than words a person reads: "chevron_right", "icon.next", "btnNext", "answer::submit"."""
     return bool(re.fullmatch(r"[a-z0-9_.:\-]+|\w*[a-z][A-Z]\w*|\S*(?:_|::)\S*", text))
@@ -231,9 +244,18 @@ class Guardrails:
                 hit = self._stop_text(c, price=True)
                 if hit:
                     return self._refuse(hit[0], hit[1], f" (inside the tapped {el.type})")
-        own = [t for t in _visible(el) if not _identifier_like(t)]
-        if not own:  # an icon button (a chevron) beside "Jetzt kostenpflichtig abgeben": as a blind tap there
-            return self._near_stop(el.cx, el.cy, screen)
+        own = [t for t in _visible(el) if not _identifier_like(t) and not _glyph_only(t)]
+        if not own:  # an icon button (a chevron, "›") beside "Jetzt kostenpflichtig abgeben": refused within 30 pt
+            return self._near_stop_frame(el, screen)
+        return Verdict(True)
+
+    def _near_stop_frame(self, el: Element, screen: Screen) -> Verdict:
+        """Refused if the frame of `el` is within 30 pt (edge to edge) of a control or text showing a stop term."""
+        for e in screen.elements:
+            hit = e is not el and self._stop_text(e)
+            if hit and _gap(el, e) <= 30:
+                return Verdict(False, f'the control has no text of its own and is next to "{hit[0]}"; leave that '
+                                      "control to the human")
         return Verdict(True)
 
     def check_tap_point(self, x: float, y: float, screen: Screen) -> Verdict:

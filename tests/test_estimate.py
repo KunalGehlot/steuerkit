@@ -61,7 +61,7 @@ def test_interface_fields():
     assert [f.name for f in dataclasses.fields(Estimate)] == [
         "year", "filing", "steps", "income", "gde", "einkommen", "zve", "tariff_tax", "income_tax", "soli",
         "church_tax", "capital_tax", "withheld", "balance", "loss_carryforward", "child_allowance_used",
-        "simplifications", "flags"]
+        "simplifications", "flags", "church_computed", "capital_church"]
 
 
 def _single(year=2024, **person):

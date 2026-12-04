@@ -22,6 +22,7 @@ class CapitalResult:
     withheld_church: Decimal = ZERO
     wants_guenstiger: bool = False
     shares: list[Share] = field(default_factory=list)   # the taxable income attributed to each person
+    church_net: Decimal = ZERO         # set by flat_tax / tariff_credit: the church-tax part of their result
 
 
 @dataclass
@@ -218,12 +219,14 @@ def flat_tax(ctx: Ctx, cap: CapitalResult, land: str) -> Decimal:
     ctx.step("Solidaritätszuschlag on the Abgeltungsteuer", soli, "soli_capital_income_rule", "soli_rate")
     due = kest + soli + church
     withheld = cap.withheld_kest + cap.withheld_soli
-    final = ZERO
+    final = credited_church = ZERO
     for sh in cap.shares:
         if sh.person.church_member and sh.taxable and not church_ok:
             final += sh.withheld_church
         else:
-            withheld += sh.withheld_church
+            credited_church += sh.withheld_church
+    withheld += credited_church
+    cap.church_net = church - credited_church
     if withheld:
         ctx.step("Less capital taxes withheld by the banks (KapESt, Soli, church tax"
                  + (f"; without {eur(final)} church tax taken as final" if final else "") + ")", -withheld,
@@ -241,6 +244,7 @@ def tariff_credit(ctx: Ctx, cap: CapitalResult, church_final: frozenset[str] = f
     kept = sum((D(p.capital.withheld_church) for p in (sh.person for sh in cap.shares) if p.id in church_final),
                ZERO)
     credit = cap.withheld_kest + cap.withheld_soli + cap.withheld_church - kept
+    cap.church_net = -(cap.withheld_church - kept)
     if cap.foreign_tax_paid:
         try:
             rate = ctx.pct("abgeltungsteuer_rate")

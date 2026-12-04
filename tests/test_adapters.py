@@ -601,3 +601,39 @@ def test_not_advice_states_facts():
                                  "its authors examine no individual case.")
     assert "§ 2 Abs. 2 StBerG" in NOT_ADVICE and NOT_ADVICE.endswith("You are responsible for your return.")
     assert "no Hilfeleistung" not in NOT_ADVICE
+
+
+def test_kap_review_reasons_are_those_of_the_whole_return():
+    # A has only certified losses, B only withholding: B (and A, once A has withholding too) gets Zeile 5
+    a = {"id": "A", "capital": {"losses_other": 400}}
+    b = {"id": "B", "capital": {"income_with_withholding": 3000, "sparer_used": 2000, "withheld_kest": 250}}
+    ret = TaxReturn.model_validate({"year": 2025, "filing": "joint", "persons": [a, b]})
+    assert _placed_lines(ret)["kap.review_withholding"] == [("KAP", 5, "402", "B", 1)]
+    (lv,) = [v for v in values_from_return(ret) if v.concept == "kap.review_withholding"]
+    assert "losses certified by a bank (Person A)" in lv.note
+    a["capital"] = {"losses_other": 400, "income_with_withholding": 500, "withheld_kest": 125}
+    ret = TaxReturn.model_validate({"year": 2025, "filing": "joint", "persons": [a, b]})
+    assert sorted(_placed_lines(ret)["kap.review_withholding"]) == [("KAP", 5, "202", "A", 1),
+                                                                     ("KAP", 5, "402", "B", 1)]
+    # foreign tax of one spouse likewise
+    a["capital"] = {"foreign_income": 200, "foreign_tax_paid": 30}
+    ret = TaxReturn.model_validate({"year": 2025, "filing": "joint", "persons": [a, b]})
+    assert _placed_lines(ret)["kap.review_withholding"] == [("KAP", 5, "402", "B", 1)]
+
+
+def test_kap_review_when_the_estimate_refunds_capital_tax():
+    # allowance used in full, no losses or foreign tax, but the bank withheld more than the flat tax due
+    over = _ret(2025, capital={"income_with_withholding": 3000, "sparer_used": 1000, "withheld_kest": 600})
+    assert estimate(over).capital_tax < 0
+    (lv,) = [v for v in values_from_return(over) if v.concept == "kap.review_withholding"]
+    assert "the estimate refunds" in lv.note
+    exact = _ret(2025, capital={"income_with_withholding": 3000, "sparer_used": 1000, "withheld_kest": 500,
+                                "withheld_soli": 27.5})
+    assert estimate(exact).capital_tax == 0
+    assert "kap.review_withholding" not in {v.concept for v in values_from_return(exact)}
+    # personal rate chosen (Zeile 4): the capital tax balance is only the credit against the income tax, no reason
+    personal = _ret(2025, capital={"income_with_withholding": 3000, "sparer_used": 1000, "withheld_kest": 500,
+                                   "withheld_soli": 27.5, "guenstigerpruefung": True})
+    assert estimate(personal).income["capital_personal"] > 0 and estimate(personal).capital_tax < 0
+    concepts = {v.concept for v in values_from_return(personal)}
+    assert "kap.guenstigerpruefung" in concepts and "kap.review_withholding" not in concepts

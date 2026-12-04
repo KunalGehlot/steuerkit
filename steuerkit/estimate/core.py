@@ -227,7 +227,7 @@ def assess(unit: Unit, *, capital_in_tariff: bool = False) -> Estimate:
                         einkommen=money(gde), zve=0, tariff_tax=0, income_tax=0, soli=0.0, church_tax=0.0,
                         capital_tax=money(ctap), withheld=money(withheld), balance=money(balance),
                         loss_carryforward=money(carry), child_allowance_used=False,
-                        simplifications=ctx.simplifications, flags=ctx.flags)
+                        simplifications=ctx.simplifications, flags=ctx.flags, capital_church=money(cap.church_net))
 
     # 6: Verlustabzug -------------------------------------------------------------------------------------
     used_loss = ZERO
@@ -378,4 +378,5 @@ def assess(unit: Unit, *, capital_in_tariff: bool = False) -> Estimate:
                     einkommen=money(einkommen), zve=zve, tariff_tax=int(tariff_tax), income_tax=income_tax,
                     soli=money(soli), church_tax=money(church), capital_tax=money(ctap),
                     withheld=money(withheld), balance=money(balance), loss_carryforward=money(remaining),
-                    child_allowance_used=use_allowances, simplifications=ctx.simplifications, flags=ctx.flags)
+                    child_allowance_used=use_allowances, simplifications=ctx.simplifications, flags=ctx.flags,
+                    church_computed=not church_final, capital_church=money(cap.church_net))

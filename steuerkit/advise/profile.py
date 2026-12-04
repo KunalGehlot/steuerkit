@@ -49,6 +49,8 @@ def _as_text(v: Any) -> Any:
 
 
 class Degree(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     name: str = ""
     institution: str = ""
     country: str = ""
@@ -68,6 +70,8 @@ class Degree(BaseModel):
 
 
 class Job(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     employer: str = ""
     type: str = ""  # fulltime | werkstudent | minijob | internship | freelance | abroad
     country: str = "DE"
@@ -235,19 +239,46 @@ def profile_path(cfg: Config) -> Path:
     return cfg.work_root / "profile.json"
 
 
+_NESTED: dict[str, type[BaseModel]] = {"first_degree": Degree, "german_study": Degree, "jobs": Job}
+
+
+def _known(loc: tuple) -> list[str]:
+    """The keys allowed where the last part of `loc` sits: the profile's own, or a degree's or a job's."""
+    model = _NESTED.get(str(loc[0])) if len(loc) > 1 else Profile
+    return list(model.model_fields) if model else []
+
+
+def _unknown(source: str, prefix: str, loc: tuple) -> str:
+    known = _known(loc)
+    near = difflib.get_close_matches(str(loc[-1]), known, n=1)
+    hint = f" (did you mean {near[0]}?)" if near else f" (allowed: {', '.join(known)})"
+    return f"{source}: unknown key {prefix}{'.'.join(str(x) for x in loc)}{hint}"
+
+
 def profile_error(source: str, e: ValidationError, prefix: str = "") -> str:
     """One line per bad key, naming the file and the key; unknown keys get a 'did you mean'."""
-    known = list(Profile.model_fields)
     lines = []
     for err in e.errors():
-        loc = ".".join(str(x) for x in err["loc"])
-        if err["type"] == "extra_forbidden" and len(err["loc"]) == 1:
-            near = difflib.get_close_matches(str(err["loc"][0]), known, n=1)
-            hint = f" (did you mean {near[0]}?)" if near else f" (allowed: {', '.join(known)})"
-            lines.append(f"{source}: unknown key {prefix}{loc}{hint}")
+        if err["type"] == "extra_forbidden" and _known(err["loc"]):
+            lines.append(_unknown(source, prefix, err["loc"]))
         else:
-            lines.append(f"{source}: {prefix}{loc}: {err['msg']}")
+            lines.append(f"{source}: {prefix}{'.'.join(str(x) for x in err['loc'])}: {err['msg']}")
     return "\n".join(lines)
+
+
+def _unknown_keys(profile: dict, source: str, prefix: str) -> str:
+    """Unknown key names in a profile mapping, checked before empty values are dropped (an empty misspelt key would
+    otherwise vanish without a word)."""
+    locs: list[tuple] = []
+    for k, v in profile.items():
+        if k not in Profile.model_fields:
+            locs.append((k,))
+        elif k in ("first_degree", "german_study") and isinstance(v, dict):
+            locs += [(k, sub) for sub in v if sub not in Degree.model_fields]
+        elif k == "jobs" and isinstance(v, list):
+            locs += [(k, i, sub) for i, job in enumerate(v) if isinstance(job, dict)
+                     for sub in job if sub not in Job.model_fields]
+    return "\n".join(_unknown(source, prefix, loc) for loc in locs)
 
 
 def load_profile(cfg: Config) -> Profile:
@@ -257,6 +288,9 @@ def load_profile(cfg: Config) -> Profile:
     except ValidationError as e:
         raise SystemExit(profile_error(str(p), e)) from None
     if cfg.profile:  # values written in config.yaml win over stored ones
+        bad = _unknown_keys(cfg.profile, "config.yaml", "profile.")
+        if bad:
+            raise SystemExit(bad)
         merged = prof.model_dump()
         for k, v in cfg.profile.items():
             if v not in (None, "", [], {}):

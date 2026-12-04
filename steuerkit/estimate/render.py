@@ -54,15 +54,27 @@ def render_markdown(est: Estimate, comparison: dict | None = None) -> str:
         lines += ["", "## Joint vs. separate assessment", "",
                   "| | Joint | Separate (A + B) |", "|---|---:|---:|"]
 
+        def cell(e: Estimate, attr: str) -> str:
+            return "not computed" if attr == "church_tax" and not e.church_computed else eur(getattr(e, attr))
+
         def both(attr: str) -> str:
+            if attr == "church_tax" and not all(e.church_computed for e in separate):
+                return "not computed"
             return eur(sum(getattr(e, attr) for e in separate))
         for label, attr in (("zvE", "zve"), ("Income tax", "income_tax"), ("Soli", "soli"),
                             ("Church tax", "church_tax"), ("Capital tax balance", "capital_tax"),
                             ("Balance", "balance")):
-            lines.append(f"| {label} | {eur(getattr(joint, attr))} | {both(attr)} |")
+            lines.append(f"| {label} | {cell(joint, attr)} | {both(attr)} |")
         lower = "Joint assessment" if comparison["better"] == "joint" else "Separate assessment"
-        lines += ["", f"{lower} gives the lower total tax, by {eur(comparison['difference'])}. "
-                  "This is a comparison of the estimates, not a recommendation."]
+        excluded = comparison.get("church_excluded")
+        lines += ["", f"{lower} gives the lower total tax"
+                  + (" without church tax" if excluded else "")
+                  + f", by {eur(comparison['difference'])}. "
+                  + ("Church tax is left out of both totals: it is not computed here for the joint assessment of a "
+                     "church member (only one spouse a church member, or no Bundesland), so the totals would not be "
+                     "comparable with it; the capital tax balance in the table still includes the church tax on "
+                     "capital income. Church tax can change the result; have it checked. " if excluded else "")
+                  + "This is a comparison of the estimates, not a recommendation."]
     if est.flags:
         lines += ["", "## Flags"]
         for level, title in _LEVELS:

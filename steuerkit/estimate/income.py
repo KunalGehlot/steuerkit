@@ -153,7 +153,9 @@ def employment(ctx: Ctx, p: Person) -> EmploymentResult | None:
     ctx.step(f"Income from employment — {who}", res.income, person=p.id)
     if res.income < 0:
         ctx.flag("info", "Employment loss", f"{who}: the Werbungskosten exceed the wages; the loss "
-                 f"{eur(-res.income)} is offset against other income or carried forward.")
+                 f"{eur(-res.income)} is offset against other income of the year. What remains is by law carried "
+                 "back to the previous years first, unless you apply to waive the carry-back (then entirely), and "
+                 "is otherwise carried forward.", "§ 10d Abs. 1 und 2 EStG")
     return res
 
 

@@ -47,3 +47,7 @@ class Estimate:
     child_allowance_used: bool
     simplifications: list[str] = field(default_factory=list)
     flags: list[Flag] = field(default_factory=list)
+    church_computed: bool = True      # False: a church member's church tax on the income tax was not computed (left
+                                      # to the Finanzamt; glaubensverschiedene Ehe or no Bundesland)
+    capital_church: float = 0.0       # church-tax part of capital_tax: church tax on capital income computed here
+                                      # minus the church tax withheld by the banks that is credited
