@@ -1,8 +1,8 @@
 from fakes import H, W, app_xml, el
 
-from harness.guardrails import Guardrails
-from harness.config import GuardrailConfig
-from harness.device.screen import parse_page_source
+from steuerkit.adapters.taxfix.guardrails import Guardrails
+from steuerkit.config import GuardrailConfig
+from steuerkit.adapters.taxfix.device.screen import parse_page_source
 
 G = Guardrails(GuardrailConfig())
 
@@ -224,9 +224,9 @@ def test_label_left_of_the_field_on_the_same_row_counts():
 
 
 def test_internal_name_with_submit_is_not_a_stop():
-    from harness.guardrails import Guardrails
-    from harness.config import GuardrailConfig
-    from harness.device.screen import Element, Screen
+    from steuerkit.adapters.taxfix.guardrails import Guardrails
+    from steuerkit.config import GuardrailConfig
+    from steuerkit.adapters.taxfix.device.screen import Element, Screen
     g = Guardrails(GuardrailConfig())
     ok = Element(idx=1, type="Button", label="Confirm", value="", enabled=True, x=10, y=700, w=370, h=50,
                  name="answer::submit")
@@ -237,9 +237,9 @@ def test_internal_name_with_submit_is_not_a_stop():
 
 
 def test_input_with_internal_submit_name_and_work_items_checkbox_are_allowed():
-    from harness.guardrails import Guardrails
-    from harness.config import GuardrailConfig
-    from harness.device.screen import Element, Screen
+    from steuerkit.adapters.taxfix.guardrails import Guardrails
+    from steuerkit.config import GuardrailConfig
+    from steuerkit.adapters.taxfix.device.screen import Element, Screen
     g = Guardrails(GuardrailConfig())
     field = Element(idx=1, type="TextField", label="", value="", enabled=True, x=10, y=300, w=370, h=44,
                     name="submit-answer")
@@ -252,9 +252,9 @@ def test_input_with_internal_submit_name_and_work_items_checkbox_are_allowed():
 
 
 def test_input_labelled_submit_answer_is_allowed():
-    from harness.guardrails import Guardrails
-    from harness.config import GuardrailConfig
-    from harness.device.screen import Element, Screen
+    from steuerkit.adapters.taxfix.guardrails import Guardrails
+    from steuerkit.config import GuardrailConfig
+    from steuerkit.adapters.taxfix.device.screen import Element, Screen
     g = Guardrails(GuardrailConfig())
     field = Element(idx=1, type="TextField", label="submit-answer", value="", enabled=True, x=10, y=300,
                     w=370, h=44, name="answers.input")

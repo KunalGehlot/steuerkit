@@ -7,7 +7,7 @@ out="$(xcrun devicectl device info apps --include-all-apps --device "$UDID" 2>&1
 if echo "$out" | grep -i taxfix; then
   echo
   echo "Put the bundle identifier shown above into config.yaml -> device.bundle_id,"
-  echo "then start appium and run: python -m harness doctor"
+  echo "then start appium and run: python -m steuerkit doctor"
 else
   echo "Taxfix not found. Is the phone unlocked, trusted and in Developer Mode, and is Taxfix installed?"
   echo "$out" | head -20

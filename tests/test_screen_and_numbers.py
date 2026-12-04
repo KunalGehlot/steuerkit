@@ -1,7 +1,7 @@
 from fakes import H, W, app_xml, el
 
-from harness.device.screen import parse_page_source
-from harness.numbers import looks_like_date, parse_date, parse_number
+from steuerkit.adapters.taxfix.device.screen import parse_page_source
+from steuerkit.numbers import looks_like_date, parse_date, parse_number
 
 
 def test_parse_number_german_and_english():

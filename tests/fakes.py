@@ -1,11 +1,11 @@
-"""Test doubles: the XCUITest-style XML builders (from harness.device.fixture) and a fake structured LLM."""
+"""Test doubles: the XCUITest-style XML builders (from steuerkit.adapters.taxfix.device.fixture) and a fake structured LLM."""
 from __future__ import annotations
 
 from typing import Any, Callable
 
-from harness.config import LLMConfig
-from harness.device.fixture import H, W, app_xml, el
-from harness.llm import Usage
+from steuerkit.config import LLMConfig
+from steuerkit.adapters.taxfix.device.fixture import H, W, app_xml, el
+from steuerkit.llm import Usage
 
 __all__ = ["H", "W", "app_xml", "el", "FakeStructuredLLM"]
 

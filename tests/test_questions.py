@@ -1,11 +1,11 @@
 import yaml
 from fakes import FakeStructuredLLM
 
-from harness.ingest.cache import Cache
-from harness.ingest.pipeline import run_ingest
-from harness.ledger import Ledger
-from harness.questions import consolidate, find_answer, group_questions
-from harness.review import interactive_review
+from steuerkit.ingest.cache import Cache
+from steuerkit.ingest.pipeline import run_ingest
+from steuerkit.ledger import Ledger
+from steuerkit.questions import consolidate, find_answer, group_questions
+from steuerkit.review import interactive_review
 from test_ingest_review import blank_pdf, doc_handler, setup, stmt_handler
 
 HOME = "Where did you live before moving to Germany?"

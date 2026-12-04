@@ -6,13 +6,13 @@ from pathlib import Path
 import pytest
 from fakes import H, W, app_xml, el
 
-from harness import phone
-from harness.config import DeviceConfig, GuardrailConfig
-from harness.device.base import Driver
-from harness.device.fixture import FixtureDriver
-from harness.device.ios_appium import IOSAppiumDriver
-from harness.device.screen import parse_page_source
-from harness.guardrails import Guardrails
+from steuerkit.adapters.taxfix import phone
+from steuerkit.config import DeviceConfig, GuardrailConfig
+from steuerkit.adapters.taxfix.device.base import Driver
+from steuerkit.adapters.taxfix.device.fixture import FixtureDriver
+from steuerkit.adapters.taxfix.device.ios_appium import IOSAppiumDriver
+from steuerkit.adapters.taxfix.device.screen import parse_page_source
+from steuerkit.adapters.taxfix.guardrails import Guardrails
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -388,8 +388,8 @@ class StubAppium:
 
 
 def test_open_driver_reuses_the_saved_session(tmp_path, monkeypatch):
-    import harness.device.ios_appium as ios
-    from harness.config import Config
+    import steuerkit.adapters.taxfix.device.ios_appium as ios
+    from steuerkit.config import Config
 
     monkeypatch.setattr(ios, "IOSAppiumDriver", StubAppium)
     StubAppium.log = []
@@ -409,7 +409,7 @@ def test_open_driver_reuses_the_saved_session(tmp_path, monkeypatch):
 
 
 def test_close_with_a_dead_session_starts_no_new_one(tmp_path, monkeypatch, capsys):
-    import harness.device.ios_appium as ios
+    import steuerkit.adapters.taxfix.device.ios_appium as ios
 
     monkeypatch.setattr(ios, "IOSAppiumDriver", StubAppium)
     StubAppium.log, StubAppium.alive = [], False
@@ -426,7 +426,7 @@ def test_close_with_a_dead_session_starts_no_new_one(tmp_path, monkeypatch, caps
 
 
 def test_close_ends_the_session(tmp_path, monkeypatch, capsys):
-    import harness.device.ios_appium as ios
+    import steuerkit.adapters.taxfix.device.ios_appium as ios
 
     monkeypatch.setattr(ios, "IOSAppiumDriver", StubAppium)
     StubAppium.log, StubAppium.alive = [], True
@@ -586,7 +586,7 @@ def test_stale_last_screen_json_across_calls_is_refused(cli_app, capsys):
     run, state = cli_app
     d = flow("end")
     assert run(d, "screen") == 0
-    d._go("end")                                 # the phone moves on outside the harness
+    d._go("end")                                 # the phone moves on outside the runner
     assert run(d, "tap", "2") == 1
     assert "the screen changed since [2] was listed; run screen" in capsys.readouterr().out
     assert d.taps == [] and d.current == "end"
@@ -613,7 +613,7 @@ def test_loaded_screen_is_never_used_for_the_check(tmp_path):
 
 
 def test_unknown_config_keys_are_an_error(tmp_path):
-    from harness.config import load_config
+    from steuerkit.config import load_config
 
     (tmp_path / "config.yaml").write_text("guardrail:\n  extra_stop_terms: [x]\n")
     with pytest.raises(SystemExit, match=r"unknown key guardrail \(did you mean guardrails\?\)"):

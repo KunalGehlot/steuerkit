@@ -1,6 +1,6 @@
 import pytest
 
-from harness.device.fixture import BACK, FixtureDriver, app_xml, el
+from steuerkit.adapters.taxfix.device.fixture import BACK, FixtureDriver, app_xml, el
 
 SCREENS = {
     "q": app_xml(el("StaticText", "Warst du angestellt?", y=150), el("Button", "Ja", y=400),

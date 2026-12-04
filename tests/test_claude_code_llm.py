@@ -1,8 +1,8 @@
 import json
 from types import SimpleNamespace
 
-from harness.config import LLMConfig
-from harness.llm import ClaudeCodeLLM, make_llm
+from steuerkit.config import LLMConfig
+from steuerkit.llm import ClaudeCodeLLM, make_llm
 
 
 def _runner(outputs, seen):
@@ -36,7 +36,7 @@ def test_retries_after_an_error_result(monkeypatch):
     bad = {"type": "result", "is_error": True, "subtype": "error_max_turns", "result": "x"}
     good = {"type": "result", "is_error": False, "structured_output": {"ok": True}}
     llm = ClaudeCodeLLM(LLMConfig(max_retries=2), runner=_runner([bad, good], seen))
-    monkeypatch.setattr("harness.llm.time.sleep", lambda s: None)
+    monkeypatch.setattr("steuerkit.llm.time.sleep", lambda s: None)
     out = llm.structured(system="S", content=[{"type": "text", "text": "x"}], tool_name="t", description="d",
                          schema={"type": "object"})
     assert out == {"ok": True} and len(seen) == 2
@@ -61,7 +61,7 @@ def _raising_runner(calls, then=None):
 def test_timeout_is_retried(monkeypatch):
     calls, sleeps = [], []
     good = {"type": "result", "is_error": False, "structured_output": {"ok": True}}
-    monkeypatch.setattr("harness.llm.time.sleep", sleeps.append)
+    monkeypatch.setattr("steuerkit.llm.time.sleep", sleeps.append)
     llm = ClaudeCodeLLM(LLMConfig(max_retries=2), runner=_raising_runner(calls, good))
     out = llm.structured(system="S", content=[{"type": "text", "text": "x"}], tool_name="t", description="d",
                          schema={"type": "object"})
@@ -72,7 +72,7 @@ def test_persistent_timeout_fails_without_sleeping_after_the_last_attempt(monkey
     import pytest
 
     calls, sleeps = [], []
-    monkeypatch.setattr("harness.llm.time.sleep", sleeps.append)
+    monkeypatch.setattr("steuerkit.llm.time.sleep", sleeps.append)
     llm = ClaudeCodeLLM(LLMConfig(max_retries=3), runner=_raising_runner(calls))
     with pytest.raises(RuntimeError, match="timed out"):
         llm.structured(system="S", content=[{"type": "text", "text": "x"}], tool_name="t", description="d",

@@ -2,8 +2,8 @@ from pathlib import Path
 
 from fakes import FakeStructuredLLM
 
-from harness.ingest.cache import NullCache
-from harness.ingest.statements import classify_transactions, load_tabular
+from steuerkit.ingest.cache import NullCache
+from steuerkit.ingest.statements import classify_transactions, load_tabular
 
 ING = """Umsatzanzeige;Datei erstellt am: 05.01.2026 10:00
 ;Letztes Update: aktuell

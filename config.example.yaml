@@ -1,4 +1,4 @@
-# Copy to config.yaml (or run `python -m harness init`) and fill in. config.yaml is gitignored.
+# Copy to config.yaml (or run `python -m steuerkit init`) and fill in. config.yaml is gitignored.
 tax_year: 2025                       # default year; override per command with --year 2024
 
 llm:
@@ -12,7 +12,7 @@ llm:
 # Anything left out is asked by `advise` and saved to work/profile.json. Values here win.
 profile:
   arrived_in_germany: null           # YYYY-MM-DD of your first Anmeldung
-  home_country: null                 # selects a country preset (harness/countries.py) that adds
+  home_country: null                 # selects a country preset (steuerkit/countries.py) that adds
                                      # home-country bank, remittance and airline patterns to the
                                      # statement detectors. Ships with: India. Any other country
                                      # (or null) uses the generic detectors only.
@@ -40,7 +40,7 @@ device:                             # only needed for the iPhone (doctor, script
   wda_bundle_id: ""                 # unique, e.g. com.<yourname>.WebDriverAgentRunner
   screenshot_width: 640             # screenshots (phone.py shot / screen --shot) are downscaled to this width
 
-# guardrails:                      # defaults live in harness/config.py
+# guardrails:                      # defaults live in steuerkit/config.py
 #   extra_stop_terms: []            # ADD to the default stop terms: visible labels that are never tapped (use this)
 #   extra_sensitive_field_terms: [] # ADD field labels that are never typed into (on top of IBAN, Steuer-ID, ...)
 #   extra_sensitive_value_patterns: []  # ADD regexes for values that are never typed

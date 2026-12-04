@@ -7,13 +7,13 @@ import sys
 
 import pytest
 
-import harness.config
-import harness.llm
-from harness import cli
-from harness.config import DEFAULT_SENSITIVE_VALUE_PATTERNS
-from harness.demo import MARKER, run_demo
-from harness.demo.canned import CANNED_LABEL, CannedAnalysis, fixture_text
-from harness.demo.phone import FAKE_IBAN
+import steuerkit.config
+import steuerkit.llm
+from steuerkit import cli
+from steuerkit.config import DEFAULT_SENSITIVE_VALUE_PATTERNS
+from steuerkit.demo import MARKER, run_demo
+from steuerkit.demo.canned import CANNED_LABEL, CannedAnalysis, fixture_text
+from steuerkit.demo.taxfix_phone import FAKE_IBAN
 
 # The only identifier-shaped values the demo may contain: synthetic placeholders that belong to nobody.
 PLACEHOLDERS = {FAKE_IBAN}
@@ -47,10 +47,10 @@ def offline(tmp_path, monkeypatch):
     monkeypatch.chdir(work)
     monkeypatch.setattr(subprocess, "run", boom)
     monkeypatch.setattr(subprocess, "Popen", boom)
-    monkeypatch.setattr(harness.llm.LLM, "__init__", boom)
-    monkeypatch.setattr(harness.llm.ClaudeCodeLLM, "__init__", boom)
-    monkeypatch.setattr(harness.llm, "make_llm", boom)
-    monkeypatch.setattr(harness.config, "load_config", boom)
+    monkeypatch.setattr(steuerkit.llm.LLM, "__init__", boom)
+    monkeypatch.setattr(steuerkit.llm.ClaudeCodeLLM, "__init__", boom)
+    monkeypatch.setattr(steuerkit.llm, "make_llm", boom)
+    monkeypatch.setattr(steuerkit.config, "load_config", boom)
     monkeypatch.setattr(cli, "load_config", boom)
     monkeypatch.setattr(socket.socket, "connect", boom)
     monkeypatch.setitem(sys.modules, "anthropic", None)  # `import anthropic` now raises ImportError
@@ -150,12 +150,12 @@ def test_demo_output_fixtures_and_sources_hold_no_identifiers(offline, tmp_path)
     assert run_demo(out, out=lines.append) == 0
     texts = {"stdout": "\n".join(lines)}
     texts |= {str(f): f.read_text(encoding="utf-8") for f in out.rglob("*") if f.is_file() and f.suffix != ".jpg"}
-    root = resources.files("harness.demo")
+    root = resources.files("steuerkit.demo")
     for f in [*root.iterdir(), *root.joinpath("fixtures").iterdir()]:
         if f.is_file() and f.name.endswith((".py", ".json", ".md", ".csv")):
             texts[f.name] = f.read_text(encoding="utf-8")
-    assert {"advice-canned.json", "profile.json", "ledger-2023.json", "precheck-2023.md", "phone.py"} <= set(texts)
+    assert {"advice-canned.json", "profile.json", "ledger-2023.json", "precheck-2023.md", "taxfix_phone.py"} <= set(texts)
     found = {k: identifiers_in(t) for k, t in texts.items()}
-    assert FAKE_IBAN in found["phone.py"]                      # the scan does see the placeholder
+    assert FAKE_IBAN in found["taxfix_phone.py"]                      # the scan does see the placeholder
     leaked = {k: v - PLACEHOLDERS for k, v in found.items() if v - PLACEHOLDERS}
     assert not leaked

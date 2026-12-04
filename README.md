@@ -1,4 +1,4 @@
-# taxfix-harness
+# steuerkit
 
 A toolkit for preparing your own German income-tax return for the **Taxfix iPhone app** from your own documents and bank statements, with you in control at every step:
 
@@ -21,7 +21,7 @@ No iPhone, no Appium, no API key, no model call and no `config.yaml` needed:
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
-python -m harness demo            # output in work/demo/ (or --out DIR)
+python -m steuerkit demo            # output in work/demo/ (or --out DIR)
 ```
 
 The demo runs on synthetic data for a fictional person:
@@ -59,7 +59,7 @@ The full procedure, with templates for its main files in `templates/`, is in [PL
 
 ### Enforced by code (`scripts/phone.py`)
 
-Every tap, typing, blind tap, drag and alert passes these checks before it reaches the device (`harness/guardrails.py`, `harness/phone.py`). `scroll`, `back` and `hidekb` press no control and are **not** checked.
+Every tap, typing, blind tap, drag and alert passes these checks before it reaches the device (`steuerkit/adapters/taxfix/guardrails.py`, `steuerkit/adapters/taxfix/phone.py`). `scroll`, `back` and `hidekb` press no control and are **not** checked.
 
 | Risk | What happens |
 |---|---|
@@ -70,7 +70,7 @@ Every tap, typing, blind tap, drag and alert passes these checks before it reach
 | A refused step in a batch | The rest of the batch is not run, and the refusal is printed first. |
 | Wiping app data | The Appium session runs with `noReset: true`, so Taxfix is never reinstalled or cleared. `device.extra_capabilities` can't override safety settings (`noReset`, `fullReset`, `autoAcceptAlerts`, `autoDismissAlerts`, `bundleId`, `udid`): starting the session fails with an error. |
 
-Configuration under `guardrails:` in `config.yaml` (defaults in `harness/config.py`): `extra_stop_terms`, `extra_sensitive_field_terms` and `extra_sensitive_value_patterns` **add** to the defaults; use these. `stop_terms`, `sensitive_field_terms` and `sensitive_value_patterns` **replace** the defaults (rarely wanted), and `cancel_terms` sets the cancel buttons allowed on a risky alert. Unknown keys anywhere in `config.yaml` are an error that names the key.
+Configuration under `guardrails:` in `config.yaml` (defaults in `steuerkit/config.py`): `extra_stop_terms`, `extra_sensitive_field_terms` and `extra_sensitive_value_patterns` **add** to the defaults; use these. `stop_terms`, `sensitive_field_terms` and `sensitive_value_patterns` **replace** the defaults (rarely wanted), and `cancel_terms` sets the cancel buttons allowed on a risky alert. Unknown keys anywhere in `config.yaml` are an error that names the key.
 
 ### Procedure, not code
 
@@ -90,7 +90,7 @@ These controls are how the workflow is meant to be used. No code enforces them:
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
-python -m harness init            # writes config.yaml from config.example.yaml
+python -m steuerkit init            # writes config.yaml from config.example.yaml
 ```
 
 The model calls go through the `claude` CLI you are logged in to (run `claude` once and log in), or through the Anthropic API (see [Models, cost, privacy](#models-cost-privacy)).
@@ -111,19 +111,19 @@ The model calls go through the `claude` CLI you are logged in to (run `claude` o
 3. **Signing WebDriverAgent:** in Xcode → Settings → Accounts, add your Apple ID (a free Personal Team works, but its profiles expire after 7 days, so you rebuild by re-running `doctor`). Put your Team ID in `device.xcode_org_id` and a unique `device.wda_bundle_id` (e.g. `com.<you>.WebDriverAgentRunner`).
    If automatic signing fails, run `appium driver run xcuitest open-wda`, select your team for *WebDriverAgentRunner*, set the same bundle id, and run *Product → Test* once on the phone. Then trust the developer on the phone: *Settings → General → VPN & Device Management*.
 4. **Bundle id:** `scripts/find_bundle_id.sh <UDID>`. The default `de.taxfix.Taxfix` comes from a third-party listing, so confirm it here.
-5. **Check:** start `appium` in one terminal, then run `python -m harness doctor` in another. It checks the Appium/WebDriverAgent connection and prints Taxfix's current screen as a numbered element list, and saves a screenshot under `work/`.
+5. **Check:** start `appium` in one terminal, then run `python -m steuerkit doctor` in another. It checks the Appium/WebDriverAgent connection and prints Taxfix's current screen as a numbered element list, and saves a screenshot under `work/`.
 
 ## `advise`: across all your years
 
 ```bash
-python -m harness advise          # intake → analysis → your answers → re-analysis → work/advice.md
-python -m harness advise --no-questions   # analyse only; questions are listed in advice.md
+python -m steuerkit advise          # intake → analysis → your answers → re-analysis → work/advice.md
+python -m steuerkit advise --no-questions   # analyse only; questions are listed in advice.md
 ```
 
 1. **Intake (once).** It asks for the facts that decide everything: when you registered in Germany, your first degree and whether it was completed, any German study period, jobs (Werkstudent, full-time, abroad), which years already have a return or a Bescheid, and yes/no flags (foreign accounts, support for relatives, scholarship, blocked account, study loan, job move). These are saved to `work/profile.json`, or you can put them in `config.yaml → profile:`.
 2. **Code computes the dates.** For each year: residency (full, partial, none), whether you were studying, the voluntary-return deadline (4 years) and the loss-determination window (7 years if no Bescheid exists). Deadlines within 60 days are flagged **URGENT**. The model is told not to recompute any of this.
-3. **Code reads every bank statement of every year** (`harness/advise/signals.py`). Regex detectors catch blocked-account payouts, transfers abroad, university fees, visa offices, language courses, flights, moving costs, insurance, salary months per employer, job-search costs, certifications, phone/internet, donations, foreign brokers, benefits and tax-office refunds. Checks find employer-reimbursed expenses and costs booked in the wrong year. Blocked-account payouts and family transfers are treated as not income.
-4. **The LLM analyses** the profile, the computed year table, the signals, money flows per counterparty and your existing ledgers against a **sourced rulebook** (`harness/advise/knowledge.py`). Each finding traces cause → mechanism → effect, cites evidence (`2024/D004`, `s1:r57`) and a rule. The output has four parts:
+3. **Code reads every bank statement of every year** (`steuerkit/advise/signals.py`). Regex detectors catch blocked-account payouts, transfers abroad, university fees, visa offices, language courses, flights, moving costs, insurance, salary months per employer, job-search costs, certifications, phone/internet, donations, foreign brokers, benefits and tax-office refunds. Checks find employer-reimbursed expenses and costs booked in the wrong year. Blocked-account payouts and family transfers are treated as not income.
+4. **The LLM analyses** the profile, the computed year table, the signals, money flows per counterparty and your existing ledgers against a **sourced rulebook** (`steuerkit/advise/knowledge.py`). Each finding traces cause → mechanism → effect, cites evidence (`2024/D004`, `s1:r57`) and a rule. The output has four parts:
    - **Savings:** e.g. costs of a second degree → loss carryforward → offsets later salary years; student-job wage-tax refunds; support for relatives abroad; job move; job search.
    - **Must declare:** foreign capital income, foreign income before arrival, benefits.
    - **Challenged items:** language courses, deposits, reimbursed or scholarship-funded costs, wrong-year bookings.
@@ -148,9 +148,9 @@ Country-specific details (home-country banks and remittance channels, the countr
 
 ```bash
 source .venv/bin/activate
-python -m harness --year 2024 ingest      # documents + statements → work/2024/ledger.json
-python -m harness --year 2024 review      # confirm / reject / edit, answer open questions
-python -m harness --year 2024 review --plan work/2024/precheck.md   # apply a written review plan first
+python -m steuerkit --year 2024 ingest      # documents + statements → work/2024/ledger.json
+python -m steuerkit --year 2024 review      # confirm / reject / edit, answer open questions
+python -m steuerkit --year 2024 review --plan work/2024/precheck.md   # apply a written review plan first
 ```
 
 Then, following [PLAYBOOK.md](PLAYBOOK.md):
@@ -195,11 +195,11 @@ python scripts/phone.py close                    # end the Appium session
 
 - `-c/--config PATH` selects the config file (default: `config.yaml` in the current directory). State (last screen, Appium session, screenshots) is kept in `<work>/phone/`.
 - Every tap, typing, blind tap, drag and alert passes the [guardrails](#guardrails); `scroll`, `back` and `hidekb` do not. The runner re-reads the live screen before each acting step. A refusal or a driver error stops the batch; you then do that step yourself on the phone. List the screen (`screen`) before using ids from it.
-- Device layer: `harness/device/base.py` defines a `Driver` protocol. `IOSAppiumDriver` drives the real iPhone through Appium XCUITest/WebDriverAgent; `FixtureDriver` replays synthetic screens offline (demo and tests). Another driver, for example Playwright against a web version, could implement the same protocol.
+- Device layer: `steuerkit/adapters/taxfix/device/base.py` defines a `Driver` protocol. `IOSAppiumDriver` drives the real iPhone through Appium XCUITest/WebDriverAgent; `FixtureDriver` replays synthetic screens offline (demo and tests). Another driver, for example Playwright against a web version, could implement the same protocol.
 
 ## Country presets
 
-`profile.home_country` selects a preset in `harness/countries.py`. A preset adds home-country patterns to the statement detectors (banks and remittance channels, airlines and travel portals, investment platforms, education lenders, admission-check payees) and a few checked facts to the analysis (for example the BMF country group for support payments and the name of the local withholding tax). Detecting a statement file's currency from the bank and its header spellings (Rs) use all presets, because that is a property of the file, not of the person.
+`profile.home_country` selects a preset in `steuerkit/countries.py`. A preset adds home-country patterns to the statement detectors (banks and remittance channels, airlines and travel portals, investment platforms, education lenders, admission-check payees) and a few checked facts to the analysis (for example the BMF country group for support payments and the name of the local withholding tax). Detecting a statement file's currency from the bank and its header spellings (Rs) use all presets, because that is a property of the file, not of the person.
 
 - One preset ships today: **India**.
 - Without a matching preset, only the generic detectors are used; everything else works the same.
@@ -209,18 +209,18 @@ python scripts/phone.py close                    # end the Appium session
 
 | Path | What |
 |---|---|
-| `harness/cli.py` | commands: `init`, `advise`, `ingest`, `review`, `doctor`, `demo` |
-| `harness/config.py` | config model and default guardrail terms |
-| `harness/advise/` | profile and intake, per-year deadlines (`profile.py`), statement detectors and checks (`signals.py`), sourced rulebook (`knowledge.py`), analysis and Q&A loop |
-| `harness/ingest/` | document extraction (cited facts), bank-statement parsing and classification, merge with the previous ledger |
-| `harness/review.py`, `harness/plan.py` | interactive review, review plans, `work/<year>/review.md` |
-| `harness/questions.py` | question-answers file, grouping, consolidation |
-| `harness/llm.py` | model backends: `claude` CLI or Anthropic API |
-| `harness/guardrails.py` | stop terms, sensitive fields and values: the checks every phone action passes |
-| `harness/phone.py` | the phone command runner behind `scripts/phone.py` (commands, batches, session reuse) |
-| `harness/device/` | `base.py` (`Driver` protocol), `ios_appium.py` (real iPhone via Appium), `fixture.py` (offline driver), `screen.py` (page source → numbered element list) |
-| `harness/countries.py` | country presets |
-| `harness/demo/` | the offline demo and its synthetic fixtures |
+| `steuerkit/cli.py` | commands: `init`, `advise`, `ingest`, `review`, `doctor`, `demo` |
+| `steuerkit/config.py` | config model and default guardrail terms |
+| `steuerkit/advise/` | profile and intake, per-year deadlines (`profile.py`), statement detectors and checks (`signals.py`), sourced rulebook (`knowledge.py`), analysis and Q&A loop |
+| `steuerkit/ingest/` | document extraction (cited facts), bank-statement parsing and classification, merge with the previous ledger |
+| `steuerkit/review.py`, `steuerkit/plan.py` | interactive review, review plans, `work/<year>/review.md` |
+| `steuerkit/questions.py` | question-answers file, grouping, consolidation |
+| `steuerkit/llm.py` | model backends: `claude` CLI or Anthropic API |
+| `steuerkit/adapters/taxfix/guardrails.py` | stop terms, sensitive fields and values: the checks every phone action passes |
+| `steuerkit/adapters/taxfix/phone.py` | the phone command runner behind `scripts/phone.py` (commands, batches, session reuse) |
+| `steuerkit/adapters/taxfix/device/` | `base.py` (`Driver` protocol), `ios_appium.py` (real iPhone via Appium), `fixture.py` (offline driver), `screen.py` (page source → numbered element list) |
+| `steuerkit/countries.py` | country presets |
+| `steuerkit/demo/` | the offline demo and its synthetic fixtures |
 | `scripts/phone.py` | command-line entry point for driving Taxfix |
 | `scripts/setup_mac.sh`, `scripts/find_bundle_id.sh` | one-time Mac setup, Taxfix bundle id |
 | `PLAYBOOK.md`, `templates/` | the full procedure (staging, question pass, review plan, audit, entry sheet, phone entry, two reviews, after submission) and templates for its main files |
@@ -242,15 +242,15 @@ python scripts/phone.py close                    # end the Appium session
 - The reverse also holds: stop terms match labels, and an app update can rename a button. *Zur Abgabe vorbereiten* / *Prepare for submission* and *Weiter zur Abgabe* are refused today; a new wording might not be. Stopping at the result screen stays part of the procedure. Add new labels to `guardrails.extra_stop_terms` when you see them.
 - No uploads of receipts into Taxfix and no ELSTER data retrieval. Values are entered field by field.
 - The rulebook was last checked against its cited sources in November 2026. *Arguable* items (blocked-account and visa fees, degree recognition, costs paid before moving) have no clear ruling. For a large loss carryforward, support payments abroad, or a year that already has a Bescheid, one appointment with a Lohnsteuerhilfeverein or Steuerberater is worth it.
-- Taxfix also runs in a browser with synced data. A Playwright driver implementing `harness/device/base.py` would be a smaller, faster alternative to the iPhone; nothing else would need to change.
+- Taxfix also runs in a browser with synced data. A Playwright driver implementing `steuerkit/adapters/taxfix/device/base.py` would be a smaller, faster alternative to the iPhone; nothing else would need to change.
 
 ## Contributing
 
-- **Country presets** (`harness/countries.py`): append a `CountryPreset` with home-country banks, remittance channels, airlines, platforms, university/admission payees (`university_patterns`), currency and currency spellings in statement headers (`currency_aliases`; an alias claimed by two presets is treated as unknown). Facts the analysis presents as facts (country group, withholding tax, notes) need a source: the BMF Ländergruppeneinteilung, the double-tax treaty.
-- **Rulebook** changes (`harness/advise/knowledge.py`): cite the law, ruling or official guidance, and mark the rule *settled* or *arguable*.
+- **Country presets** (`steuerkit/countries.py`): append a `CountryPreset` with home-country banks, remittance channels, airlines, platforms, university/admission payees (`university_patterns`), currency and currency spellings in statement headers (`currency_aliases`; an alias claimed by two presets is treated as unknown). Facts the analysis presents as facts (country group, withholding tax, notes) need a source: the BMF Ländergruppeneinteilung, the double-tax treaty.
+- **Rulebook** changes (`steuerkit/advise/knowledge.py`): cite the law, ruling or official guidance, and mark the rule *settled* or *arguable*.
 - Run the tests before a pull request: `pip install -e '.[dev]' && pytest`. They run offline.
 - Because the project is licensed for noncommercial use and the licensor also grants commercial licenses, contributions are accepted only if you agree that the licensor may distribute them under both. Say so in the pull request.
-- Never put real documents, statements, identifiers or screenshots in issues, fixtures or tests; use synthetic data like `harness/demo/fixtures/`.
+- Never put real documents, statements, identifiers or screenshots in issues, fixtures or tests; use synthetic data like `steuerkit/demo/fixtures/`.
 
 ## License and commercial use
 

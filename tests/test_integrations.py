@@ -10,9 +10,9 @@ except ImportError:  # pragma: no cover
     import httpx
 from fakes import app_xml, el
 
-from harness.config import DeviceConfig, LLMConfig
-from harness.device.ios_appium import IOSAppiumDriver
-from harness.llm import LLM
+from steuerkit.config import DeviceConfig, LLMConfig
+from steuerkit.adapters.taxfix.device.ios_appium import IOSAppiumDriver
+from steuerkit.llm import LLM
 
 
 def png(w=1179, h=2556) -> bytes:

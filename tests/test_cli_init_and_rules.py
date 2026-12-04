@@ -1,7 +1,7 @@
 """`init` outside a checkout, and the rulebook entries the signals point at."""
-from harness import cli
-from harness.advise.knowledge import RULE_IDS, rule
-from harness.advise.signals import SIGNAL_RULES
+from steuerkit import cli
+from steuerkit.advise.knowledge import RULE_IDS, rule
+from steuerkit.advise.signals import SIGNAL_RULES
 
 
 def test_init_without_example_file_says_so_and_fails(tmp_path, monkeypatch, capsys):
@@ -22,6 +22,6 @@ def test_every_signal_points_at_a_rule_and_medical_has_its_own():
 
 
 def test_rulebook_text_has_no_date_bound_wording():
-    from harness.advise.knowledge import rulebook_text
+    from steuerkit.advise.knowledge import rulebook_text
     text = rulebook_text()
     assert "currently 2022" not in text and "closes 31.12" not in text and "carries losses forward automatically" not in text

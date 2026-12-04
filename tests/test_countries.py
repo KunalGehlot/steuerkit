@@ -6,12 +6,12 @@ from datetime import date
 import pytest
 from fakes import FakeStructuredLLM
 
-from harness.advise.advisor import run_advise
-from harness.advise.profile import Profile, save_profile
-from harness.advise.signals import PRESET_FIELDS, SIGNAL_RULES, detect, signal_rules
-from harness.config import Config
-from harness.countries import PRESETS, CountryPreset, bank_currency_rules, preset_for
-from harness.ingest.statements import BANK_CURRENCY, Txn, detect_currency, load_tabular
+from steuerkit.advise.advisor import run_advise
+from steuerkit.advise.profile import Profile, save_profile
+from steuerkit.advise.signals import PRESET_FIELDS, SIGNAL_RULES, detect, signal_rules
+from steuerkit.config import Config
+from steuerkit.countries import PRESETS, CountryPreset, bank_currency_rules, preset_for
+from steuerkit.ingest.statements import BANK_CURRENCY, Txn, detect_currency, load_tabular
 
 INDIA = preset_for("IN")
 

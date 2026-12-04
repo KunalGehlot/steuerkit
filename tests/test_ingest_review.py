@@ -2,10 +2,10 @@ from pathlib import Path
 
 from fakes import FakeStructuredLLM
 
-from harness.config import Config, UserFact
-from harness.ingest.pipeline import run_ingest
-from harness.ledger import Ledger
-from harness.review import interactive_review
+from steuerkit.config import Config, UserFact
+from steuerkit.ingest.pipeline import run_ingest
+from steuerkit.ledger import Ledger
+from steuerkit.review import interactive_review
 
 ING = """Buchung;Valuta;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung
 14.03.2025;14.03.2025;Cyberport GmbH;Lastschrift;Rechnung 4711 Monitor;5.000,00;EUR;-399,00;EUR
@@ -164,9 +164,9 @@ def test_user_fact_year_survives_reingest_and_review(tmp_path):
 
 
 def test_user_facts_same_field_different_labels(tmp_path):
-    from harness.config import Config, UserFact
-    from harness.ingest.pipeline import apply_user_facts
-    from harness.ledger import Ledger
+    from steuerkit.config import Config, UserFact
+    from steuerkit.ingest.pipeline import apply_user_facts
+    from steuerkit.ledger import Ledger
     cfg = Config(tax_year=2023, user_facts=[
         UserFact(field="foreign_employment_income", label="Salary", value=1.0, year=2023),
         UserFact(field="foreign_employment_income", label="Freelance", value=2.0, year=2023)])
@@ -177,9 +177,9 @@ def test_user_facts_same_field_different_labels(tmp_path):
 
 
 def test_user_facts_same_label_different_years():
-    from harness.config import Config, UserFact
-    from harness.ingest.pipeline import apply_user_facts
-    from harness.ledger import Ledger
+    from steuerkit.config import Config, UserFact
+    from steuerkit.ingest.pipeline import apply_user_facts
+    from steuerkit.ledger import Ledger
     facts = [UserFact(field="commute_distance_km", label="Distance", value=6, year=2023),
              UserFact(field="commute_distance_km", label="Distance", value=9, year=2024)]
     for year, want in ((2023, 6), (2024, 9)):

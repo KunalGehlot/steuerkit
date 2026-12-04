@@ -34,18 +34,18 @@ python -m pytest -q
 say "Connected devices (UDID is the value in parentheses)"
 xcrun xctrace list devices 2>/dev/null | sed -n '/== Devices ==/,/== Simulators ==/p' || true
 
-[ -f config.yaml ] || python -m harness init
+[ -f config.yaml ] || python -m steuerkit init
 
 cat <<'EOF'
 
 Try it offline first (no phone, no Appium, no API key):
-  source .venv/bin/activate && python -m harness demo
+  source .venv/bin/activate && python -m steuerkit demo
 
 Next, for the iPhone:
   1. iPhone: connect by USB, tap "Trust", then Settings > Privacy & Security > Developer Mode > On (restart).
   2. Put the UDID above into config.yaml (device.udid), plus your Team ID and a unique wda_bundle_id.
   3. scripts/find_bundle_id.sh <UDID>   # confirm Taxfix's bundle id
   4. In another terminal:  appium
-  5. source .venv/bin/activate && python -m harness doctor
+  5. source .venv/bin/activate && python -m steuerkit doctor
   6. Then drive Taxfix one step at a time with:  python scripts/phone.py screen   (see PLAYBOOK.md, step 9)
 EOF

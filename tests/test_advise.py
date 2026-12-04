@@ -4,12 +4,12 @@ from pathlib import Path
 
 from fakes import FakeStructuredLLM
 
-from harness.advise.advisor import parse_answer, run_advise
-from harness.advise.profile import Degree, Job, Profile, load_profile, run_intake, year_rows
-from harness.advise.signals import analyse, detect, employment_months, reimbursement_pairs
-from harness.config import Config
-from harness.ingest.statements import load_tabular
-from harness.ledger import Fact, Ledger, Source
+from steuerkit.advise.advisor import parse_answer, run_advise
+from steuerkit.advise.profile import Degree, Job, Profile, load_profile, run_intake, year_rows
+from steuerkit.advise.signals import analyse, detect, employment_months, reimbursement_pairs
+from steuerkit.config import Config
+from steuerkit.ingest.statements import load_tabular
+from steuerkit.ledger import Fact, Ledger, Source
 
 TODAY = date(2026, 11, 22)
 
@@ -147,7 +147,7 @@ def test_year_boundary_and_analysis(tmp_path):
 # ----------------------------------------------------------------------------- advise loop
 def test_advise_round_trip_writes_answers_where_they_belong(tmp_path):
     cfg = Config(base_dir=tmp_path)
-    from harness.advise.profile import save_profile
+    from steuerkit.advise.profile import save_profile
     save_profile(cfg, profile())
     contexts = []
 
@@ -231,7 +231,7 @@ def test_advise_round_trip_writes_answers_where_they_belong(tmp_path):
 
 def test_advise_report_lists_years_rules_and_next_commands(tmp_path):
     cfg = Config(base_dir=tmp_path)
-    from harness.advise.profile import save_profile
+    from steuerkit.advise.profile import save_profile
     save_profile(cfg, profile())
 
     def handler(content):
@@ -252,7 +252,7 @@ def test_advise_report_lists_years_rules_and_next_commands(tmp_path):
     assert "6,500.00" in md
     assert "SECOND_DEGREE** Master's after a completed first degree" in md and "BFH VI R 17/20" in md
     assert "rule not in rulebook — verify" in md
-    assert "python -m harness --year 2022 ingest" in md
+    assert "python -m steuerkit --year 2022 ingest" in md
 
 
 def test_parse_answer_types():
@@ -265,8 +265,8 @@ def test_parse_answer_types():
 
 
 def test_ingest_classification_uses_profile_context(tmp_path):
-    from harness.advise.profile import save_profile
-    from harness.ingest.pipeline import run_ingest
+    from steuerkit.advise.profile import save_profile
+    from steuerkit.ingest.pipeline import run_ingest
 
     cfg = Config(base_dir=tmp_path, tax_year=2023)
     save_profile(cfg, profile())
@@ -280,6 +280,6 @@ def test_ingest_classification_uses_profile_context(tmp_path):
 
 
 def test_reimbursement_is_not_counted_as_salary(tmp_path):
-    from harness.advise.signals import summarize
+    from steuerkit.advise.signals import summarize
     sal = [s for s in summarize(detect(txns(tmp_path))) if s.rule_id == "salary" and s.year == 2023]
     assert sal[0].n == 2 and sal[0].total == 2240.0                # the refund mentions "Gehalt" but is no pay

@@ -1,5 +1,5 @@
-from harness.config import Config
-from harness.ingest.statements import load_statements
+from steuerkit.config import Config
+from steuerkit.ingest.statements import load_statements
 
 CSV = "Datum;Betrag;Verwendungszweck\n14.03.2023;-10,00;Test\n"
 

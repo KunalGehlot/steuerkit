@@ -4,8 +4,8 @@ import json
 from fakes import FakeStructuredLLM
 from test_ingest_review import doc_handler, setup
 
-from harness.ingest.pipeline import run_ingest
-from harness.ledger import Ledger
+from steuerkit.ingest.pipeline import run_ingest
+from steuerkit.ledger import Ledger
 
 HEAD = "Buchung;Valuta;Auftraggeber/Empfänger;Buchungstext;Verwendungszweck;Saldo;Währung;Betrag;Währung\n"
 RULES = {"Cyberport": ("work_expenses", "work_equipment"), "Thalia": ("work_expenses", "professional_literature"),

@@ -4,20 +4,20 @@ from pathlib import Path
 from fakes import FakeStructuredLLM
 from test_ingest_review import blank_pdf
 
-from harness.advise.signals import counterparty_table, detect, summarize
-from harness.ingest.cache import NullCache
-from harness.ingest.documents import _to_fact
-from harness.ingest.pipeline import link_duplicates
-from harness.ingest.statements import (
+from steuerkit.advise.signals import counterparty_table, detect, summarize
+from steuerkit.ingest.cache import NullCache
+from steuerkit.ingest.documents import _to_fact
+from steuerkit.ingest.pipeline import link_duplicates
+from steuerkit.ingest.statements import (
     Txn,
     classify_transactions,
     detect_currency,
     load_pdf_statement,
     load_tabular,
 )
-from harness.ledger import Fact, Ledger, Source
-from harness.numbers import norm_currency, parse_number
-from harness.review import interactive_review, write_review_md
+from steuerkit.ledger import Fact, Ledger, Source
+from steuerkit.numbers import norm_currency, parse_number
+from steuerkit.review import interactive_review, write_review_md
 
 CURRENCY_COLUMN = """Buchungstag;Empfänger;Verwendungszweck;Betrag;Währung
 01.06.2025;Example Employer Pvt Ltd;Gehalt;48.250,00;INR
@@ -110,7 +110,7 @@ def test_eur_booking_keeps_eur_and_plain_note():
 
 
 def test_document_fact_keeps_its_currency_and_prompt_asks_for_it():
-    from harness.ingest.documents import SYSTEM_TEMPLATE
+    from steuerkit.ingest.documents import SYSTEM_TEMPLATE
 
     assert "ISO code" in SYSTEM_TEMPLATE and "never label a foreign amount EUR" in SYSTEM_TEMPLATE
     f = _to_fact({"field": "other", "label": "Fee", "value": "1.250,00", "unit": "inr", "page": 1, "quote": "q",
@@ -179,7 +179,7 @@ def test_norm_currency_and_lakh_grouping():
 
 # ------------------------------------------------------------------ currency spellings
 def test_rs_is_an_india_preset_alias_not_a_generic_symbol(monkeypatch):
-    from harness import countries
+    from steuerkit import countries
 
     assert norm_currency("Rs.") == "INR" and norm_currency("rs") == "INR" and norm_currency("₹") == "INR"
     monkeypatch.setattr(countries, "PRESETS", tuple(p for p in countries.PRESETS if p.code != "IN"))
@@ -187,7 +187,7 @@ def test_rs_is_an_india_preset_alias_not_a_generic_symbol(monkeypatch):
 
 
 def test_alias_claimed_by_two_presets_is_unknown(monkeypatch):
-    from harness import countries
+    from steuerkit import countries
 
     other = countries.CountryPreset(code="PK", names=("pakistan",), currency="PKR", currency_aliases=("rs", "rs."))
     monkeypatch.setattr(countries, "PRESETS", (*countries.PRESETS, other))

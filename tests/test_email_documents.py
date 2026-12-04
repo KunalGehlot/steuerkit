@@ -1,7 +1,7 @@
 from email.message import EmailMessage
 from pathlib import Path
 
-from harness.ingest.documents import content_chunks, email_text
+from steuerkit.ingest.documents import content_chunks, email_text
 
 
 def _msg(subject="Rechnung 42") -> EmailMessage:
@@ -58,7 +58,7 @@ def test_heic_is_converted_by_the_os_tool_or_explained(tmp_path):
     import pytest
     from PIL import Image
 
-    from harness.ingest.documents import heic_to_jpeg
+    from steuerkit.ingest.documents import heic_to_jpeg
 
     photo = tmp_path / "receipt.heic"
     photo.write_bytes(b"not really heic")
@@ -86,7 +86,7 @@ def test_image_block_reads_a_heic_photo_through_the_converter(tmp_path, monkeypa
 
     from PIL import Image
 
-    import harness.ingest.documents as documents
+    import steuerkit.ingest.documents as documents
 
     photo = tmp_path / "receipt.HEIC"
     photo.write_bytes(b"heic bytes")

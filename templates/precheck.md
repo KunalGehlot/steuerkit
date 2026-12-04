@@ -1,4 +1,4 @@
-# <year> review guide (keep open next to `python -m harness --year <year> review`)
+# <year> review guide (keep open next to `python -m steuerkit --year <year> review`)
 
 Copy to `work/<year>/precheck.md`. Written by you or your assistant from the ledger, the documents and the statements, then corrected by the audit (`audit.md`). Mark every audit change "audit <date>". Personal IDs are masked here. Not tax advice.
 
@@ -16,7 +16,7 @@ Rows and examples below are fictitious placeholders (Max Mustermann, Muster GmbH
 
 - At the bulk prompt (`Confirm all ... as shown? [y/N]`) answer **N** (default). Many listed facts are rejected (duplicates, other-year payments, line items, metadata), so go one by one.
 - `y` confirm, `n` reject, `e` edit value, `s` skip, `q` save and quit. Facts marked *merged* are not shown. Edits change only the value.
-- Or apply the whole table at once: `python -m harness --year <year> review --plan work/<year>/precheck.md`. A row is applied only if its id exists, the fact is still proposed and the value matches the ledger (+-0.01, text compared loosely). Mismatches, unknown ids, edits and facts without a row are listed, then you answer `Apply these N decisions? [y/N]`. A later row for the same id wins. Questions are never auto-answered.
+- Or apply the whole table at once: `python -m steuerkit --year <year> review --plan work/<year>/precheck.md`. A row is applied only if its id exists, the fact is still proposed and the value matches the ledger (+-0.01, text compared loosely). Mismatches, unknown ids, edits and facts without a row are listed, then you answer `Apply these N decisions? [y/N]`. A later row for the same id wins. Questions are never auto-answered.
 - Questions come last. A blank answer skips.
 - Where this guide and an earlier draft disagree, this guide follows `answers.md` and the owner's standing decisions.
 

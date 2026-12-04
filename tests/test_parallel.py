@@ -5,10 +5,10 @@ from concurrent.futures import ThreadPoolExecutor
 from fakes import FakeStructuredLLM
 from test_ingest_review import blank_pdf, doc_handler, setup, stmt_handler
 
-from harness.ingest.cache import Cache
-from harness.ingest.parallel import parallel_map
-from harness.ingest.pipeline import run_ingest
-from harness.llm import Usage
+from steuerkit.ingest.cache import Cache
+from steuerkit.ingest.parallel import parallel_map
+from steuerkit.ingest.pipeline import run_ingest
+from steuerkit.llm import Usage
 
 
 class SlowLLM(FakeStructuredLLM):

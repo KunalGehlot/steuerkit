@@ -55,8 +55,8 @@ Everything below works with or without an assistant; "you" means whoever does th
 
 - Install once, without Xcode (Xcode and Appium are needed only for the phone, see README):
   `python3 -m venv .venv && source .venv/bin/activate && pip install -e .`.
-- Optional: `python -m harness demo` shows the whole flow offline on a fictional person.
-- Run `python -m harness init` (or copy `config.example.yaml` to `config.yaml`).
+- Optional: `python -m steuerkit demo` shows the whole flow offline on a fictional person.
+- Run `python -m steuerkit init` (or copy `config.example.yaml` to `config.yaml`).
 - Fill `profile:` from the documents, not from memory or anyone else's profile, and note each source
   in `work/profile_evidence.md`. Sources:
   - arrival date: the Anmeldung;
@@ -101,9 +101,9 @@ Everything below works with or without an assistant; "you" means whoever does th
 
 ## 3. `advise`: which years, in which order
 
-- Run `python -m harness advise --no-questions` first. It analyses and lists its questions in
+- Run `python -m steuerkit advise --no-questions` first. It analyses and lists its questions in
   `work/advice.md`.
-- Then run `python -m harness advise`. It is interactive, so with a full profile the intake asks
+- Then run `python -m steuerkit advise`. It is interactive, so with a full profile the intake asks
   little.
 - **Prepare the answers first.** Before the owner sees its questions, prepare an answer for each one
   from the documents. Hand the owner only the remaining questions and your proposed answers, in one
@@ -117,7 +117,7 @@ Everything below works with or without an assistant; "you" means whoever does th
 
 ## 4. `ingest`
 
-- Run `python -m harness --year <Y> ingest`. It builds `work/<Y>/ledger.json`: cited facts from each
+- Run `python -m steuerkit --year <Y> ingest`. It builds `work/<Y>/ledger.json`: cited facts from each
   document (page and quote) and classified statement bookings.
 - Re-running keeps every review decision; `--fresh` starts over. Keep a log per run, for example
   `work/ingest-<Y>.log`.
@@ -145,7 +145,7 @@ Everything below works with or without an assistant; "you" means whoever does th
 
 - Write `work/<Y>/precheck.md` (template): one table row per proposed fact,
   `| id | label | value | do | reason |`, where `do` is confirm, reject, `edit → value` or skip.
-- Run `python -m harness --year <Y> review --plan work/<Y>/precheck.md`.
+- Run `python -m steuerkit --year <Y> review --plan work/<Y>/precheck.md`.
   - It lists mismatches and then asks one question, `Apply these N decisions? [y/N]`; the owner
     answers it.
   - The normal review follows for anything still proposed. `work/<Y>/question-answers.yaml`
@@ -209,7 +209,7 @@ Everything below works with or without an assistant; "you" means whoever does th
     (last screen, session, screenshots) lives in `work/phone/` (the `phone` folder under
     `paths.work`). Run `python scripts/phone.py` without arguments for the command list.
   - It needs Appium running and a signed WebDriverAgent (README, "Mac and iPhone"); check with
-    `python -m harness doctor`.
+    `python -m steuerkit doctor`.
   - **Guardrails (code).** Every tap, typing, blind tap, drag and alert is checked before it reaches
     the phone; `scroll`, `back` and `hidekb` press no control and are not checked.
     - *Live re-read.* Before every acting step (tap, tapt, select, type, typet, tapxy, dragxy, alert)
@@ -376,7 +376,7 @@ this is tax advice.
 - Interpreting the screen: gross wage -> deductions (commuting, home office, trips, equipment, education, other) -> work income -> total income -> pension and health deductions -> hardship compensation -> taxable income -> tax -> withheld -> refund.
 
 ### A.10 Navigation quirks
-- **iPhone app on an iPad.** It runs letterboxed: element frames are in app points, taps must land on iPad screen points. The driver transforms the coordinates (`harness/device/ios_appium.py`). Test with a harmless tap and check `screen` before real work.
+- **iPhone app on an iPad.** It runs letterboxed: element frames are in app points, taps must land on iPad screen points. The driver transforms the coordinates (`steuerkit/adapters/taxfix/device/ios_appium.py`). Test with a harmless tap and check `screen` before real work.
 - On the **Income** or other overview page, "Continue" opens the result screen. Back returns to the overview.
 - Do not drag or scroll on the plan/payment screen. Dragging there can switch to a payment screen and leave it unclear whether a plan was selected. Stop there. Never tap.
 - A read-only look at a data row: open it, scroll, press Close. Do not press Save or Confirm.

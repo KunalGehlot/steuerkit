@@ -1,5 +1,5 @@
-from harness.ledger import Fact, Ledger, Source
-from harness.plan import parse_plan, run_plan, value_matches
+from steuerkit.ledger import Fact, Ledger, Source
+from steuerkit.plan import parse_plan, run_plan, value_matches
 
 PLAN = """# guide
 | id | label | value | do | reason |
