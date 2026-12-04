@@ -586,6 +586,9 @@ sourced facts to the analysis (for example the BMF country group for support pay
 
 ## Limits
 
+- **Phone runner tested only offline in this version.** Its guard rules (live re-read, identity matching, price
+  rule, stop terms, identifier scan) are tested against synthetic screens; they have not yet run against the
+  real Taxfix app on a device. Use `--shot`, read every screen, and expect to adjust stop terms.
 - **Not modelled by the estimator** (flagged where it applies): maintenance payments (Unterhalt, § 33a Abs. 1;
   Realsplitting), pensions, Versorgungsbezüge and the Altersentlastungsbetrag, Gewerbesteuer and its credit (§ 35
   EStG), VAT, depreciation and the details of rental income, the details of a doppelte Haushaltsführung, the
