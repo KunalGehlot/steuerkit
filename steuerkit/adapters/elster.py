@@ -13,6 +13,7 @@ Zeilen and Kennzahlen come only from `steuerkit.forms`. Nothing here talks to EL
 from __future__ import annotations
 
 import csv
+import io
 import json
 from collections import defaultdict
 from pathlib import Path
@@ -29,12 +30,14 @@ from .base import (
     LineValue,
     OpenItem,
     alternative_lines,
+    check_no_identifiers,
     form_name,
     format_amount_de,
     format_de,
     line_ref,
     open_items,
     placed,
+    write_package_files,
 )
 
 # Order of the forms in the package (form codes of steuerkit.forms); forms filed once per person come per person.
@@ -260,27 +263,18 @@ class ElsterAdapter:
 
     def render(self, ret: TaxReturn, out_dir: Path, *, est: Estimate | None = None,
                comparison: dict | None = None) -> list[Path]:
+        check_no_identifiers(ret)
         folder = Path(out_dir) / self.name
-        folder.mkdir(parents=True, exist_ok=True)
         est = est if est is not None else estimate(ret)
         if comparison is None and ret.filing == "joint":
             comparison = compare_filing(ret)
         data = rows(ret)
-        files = []
-        path = folder / "README.md"
-        path.write_text(readme(ret, est), encoding="utf-8")
-        files.append(path)
-        path = folder / "lines.csv"
-        with path.open("w", encoding="utf-8", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=CSV_FIELDS)
-            w.writeheader()
-            for r in data:
-                w.writerow({k: "" if r[k] is None else r[k] for k in CSV_FIELDS})
-        files.append(path)
-        path = folder / "lines.json"
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        files.append(path)
-        path = folder / "estimate.md"
-        path.write_text(render_markdown(est, comparison), encoding="utf-8")
-        files.append(path)
-        return files
+        buf = io.StringIO(newline="")
+        w = csv.DictWriter(buf, fieldnames=CSV_FIELDS)
+        w.writeheader()
+        for r in data:
+            w.writerow({k: "" if r[k] is None else r[k] for k in CSV_FIELDS})
+        texts = {"README.md": readme(ret, est), "lines.csv": buf.getvalue(),
+                 "lines.json": json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                 "estimate.md": render_markdown(est, comparison)}
+        return write_package_files(folder, texts, ret)

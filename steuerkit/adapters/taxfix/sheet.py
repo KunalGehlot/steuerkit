@@ -9,6 +9,7 @@ This module imports nothing from the device layer: rendering a sheet never touch
 """
 from __future__ import annotations
 
+import dataclasses
 import math
 import re
 from pathlib import Path
@@ -22,11 +23,13 @@ from ..base import (
     ESTIMATE_NOTE,
     NOT_ADVICE,
     LineValue,
+    check_no_identifiers,
     format_amount_de,
     format_de,
     open_items,
     ref,
     values_from_return,
+    write_package_files,
 )
 
 FIELD_RULES = [
@@ -51,6 +54,7 @@ PAYSLIP = (
     ("church_tax", "Z6 church tax"),
     ("wage_replacement", "Wage replacement on the certificate (e.g. Kurzarbeitergeld)"),
     ("tax_free_commute_benefits", "Z17 / Z18 employer commute benefits"),
+    ("private_health_employer_subsidy", "Z24b employer subsidy to private health insurance"),
     ("pension_employer", "Z22a employer pension share"),
     ("pension_employee", "Z23a employee pension share"),
     ("health_employee", "Z25 health insurance (employee)"),
@@ -84,10 +88,11 @@ def _rows(ret: TaxReturn, values: list[LineValue], concepts: set[str] | None = N
         if not ((concepts and lv.concept in concepts) or (prefixes and lv.concept.startswith(prefixes))):
             continue
         who = " / ".join(x for x in (names.get(lv.person or "", ""), lv.instance) if x) or "—"
+        label = _CHURCH_BEYOND if lv.note == _CHURCH_REST_NOTE else DESCRIPTIONS[lv.concept]
         value = _typed(lv.value, lv.unit)
         if lv.concept in _WHOLE_EURO and isinstance(lv.value, (int, float)):
             value += f" (type {math.floor(lv.value)})"
-        out.append(f"| {_cell(DESCRIPTIONS[lv.concept])} | {value} | {_cell(who)} | {_cell(ref(lv, ret.year))} | "
+        out.append(f"| {_cell(label)} | {value} | {_cell(who)} | {_cell(ref(lv, ret.year))} | "
                    f"{_cell(lv.note)} |")
     return out
 
@@ -122,9 +127,50 @@ def _payslips(ret: TaxReturn) -> list[str]:
     return out
 
 
+_CHURCH_BEYOND = "Church tax paid beyond the wage-tax certificates"
+_CHURCH_REST_NOTE = "the rest of the church tax paid; the total is below the table"
+
+
+def _church_tax_split(ret: TaxReturn, values: list[LineValue]) -> tuple[list[LineValue], list[str]]:
+    """Anlage Sonderausgaben Zeile 4 is all church tax paid, including the church tax withheld by the employer,
+    which this sheet already lists on the payslips (Z6). The expenses table keeps only the part paid beyond the
+    payslips (so no certificate amount appears twice); the hint below the table gives the total, the part on the
+    payslips and the rest, and what to type depending on whether the app takes the payslip amounts itself."""
+    withheld = sum(e.church_tax for p in ret.persons for e in p.employments)
+    church = [lv for lv in values if lv.concept == "sa.church_tax_paid"]
+    if not withheld or not church:
+        return values, []
+    total, rest = church[0].value, ret.special.church_tax_paid
+    out = [lv for lv in values if lv.concept != "sa.church_tax_paid"]
+    if rest:
+        out.append(dataclasses.replace(church[0], value=rest, source="special.church_tax_paid",
+                                       note=_CHURCH_REST_NOTE))
+    hint = [f"Church tax paid in {ret.year} ({ref(church[0], ret.year)}): {_typed(total, 'EUR')} in total, of which "
+            f"{_typed(withheld, 'EUR')} withheld by the employer, on the payslip(s) (Z6) above"
+            + (f", and {_typed(rest, 'EUR')} paid otherwise (row above)" if rest else "")
+            + ". If Taxfix takes the church tax from the payslips itself, enter "
+            + (f"only {_typed(rest, 'EUR')}" if rest else "nothing more")
+            + f"; if it asks for all church tax paid in the year, enter {_typed(total, 'EUR')}. Check on the "
+            "screen which it asks for.", ""]
+    return out, hint
+
+
+def _health_hints(ret: TaxReturn, values: list[LineValue]) -> list[str]:
+    """Contributions without Krankengeld are part of the payslip amount (Z25), so they are a question, not a
+    second amount to type."""
+    out = []
+    names = {p.id: p.name for p in ret.persons}
+    for lv in values:
+        if lv.concept == "va.health_without_sick_pay":
+            out.append(f"- {names.get(lv.person or '', '')}: insured without an entitlement to Krankengeld. If the "
+                       "app asks whether your health insurance includes Krankengeld, answer No (official form: "
+                       f"{ref(lv, ret.year)}, all of the Z25 amount).")
+    return out + [""] if out else []
+
+
 def sheet(ret: TaxReturn, est: Estimate) -> str:
     year = ret.year
-    values = values_from_return(ret)
+    values, church_hint = _church_tax_split(ret, values_from_return(ret))
     concepts = {lv.concept for lv in values}
     extra = open_items(ret)
     activities = ["Employed"] if any(p.employments for p in ret.persons) else []
@@ -154,7 +200,8 @@ def sheet(ret: TaxReturn, est: Estimate) -> str:
     if any(p.employments for p in ret.persons):
         out += ["### 2.1 Annual payslips (wage-tax certificates)", "", *_payslips(ret)]
     out += ["### 2.2 Commute", "",
-            *_table(_rows(ret, values, {"n.commute_days", "n.commute_km", "n.commute_public_transport_cost"})),
+            *_table(_rows(ret, values, {"n.commute_days", "n.commute_km", "n.commute_km_car",
+                                        "n.commute_km_public_transport", "n.commute_public_transport_cost"})),
             "Distance: the shortest road route, not the app's default. Enter the total days yourself. Employer "
             "commute benefits are on the payslip (Z17 / Z18) above; do not enter them again.", "",
             "### 2.3 Work from home", "", *_table(_rows(ret, values, {"n.homeoffice_days"})),
@@ -166,6 +213,7 @@ def sheet(ret: TaxReturn, est: Estimate) -> str:
             "The contributions on the wage-tax certificate are in the payslip table above; do not enter them "
             "again. Only what your insurer or provider certifies:", "",
             *_table(_rows(ret, values, {"va.private_health", "va.other_insurance", "va.ruerup", "av.riester"})),
+            *_health_hints(ret, values),
             "## 3. Income", "",
             "### 3.1 Wage-replacement benefits not on a wage-tax certificate", "",
             *_table(_rows(ret, values, {"est1a.wage_replacement"})),
@@ -187,6 +235,7 @@ def sheet(ret: TaxReturn, est: Estimate) -> str:
                 "Miscellaneous education costs are whole-euro fields: type the value rounded down.", ""]
     expenses = ("sa.donations", "sa.party_donations", "sa.church_tax", "hh.", "agb.")
     out += ["## 6. Expenses", "", *_table(_rows(ret, values, prefixes=expenses))]
+    out += church_hint
     if ret.children:
         out += ["## 7. Children", "", *_table(_rows(ret, values, prefixes=("kind.",)))]
     open_rest = [i for i in extra if i.form not in ("Anlage S", "Anlage G")]
@@ -223,13 +272,10 @@ class TaxfixSheetAdapter:
 
     def render(self, ret: TaxReturn, out_dir: Path, *, est: Estimate | None = None,
                comparison: dict | None = None) -> list[Path]:
+        check_no_identifiers(ret)
         folder = Path(out_dir) / self.name
-        folder.mkdir(parents=True, exist_ok=True)
         est = est if est is not None else estimate(ret)
         if comparison is None and ret.filing == "joint":
             comparison = compare_filing(ret)
-        path = folder / "entry-sheet.md"
-        path.write_text(sheet(ret, est), encoding="utf-8")
-        est_path = folder / "estimate.md"
-        est_path.write_text(render_markdown(est, comparison), encoding="utf-8")
-        return [path, est_path]
+        texts = {"entry-sheet.md": sheet(ret, est), "estimate.md": render_markdown(est, comparison)}
+        return write_package_files(folder, texts, ret)

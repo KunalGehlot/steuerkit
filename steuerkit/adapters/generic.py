@@ -16,11 +16,13 @@ from .base import (
     ESTIMATE_NOTE,
     NOT_ADVICE,
     LineValue,
+    check_no_identifiers,
     format_amount_de,
     format_de,
     open_items,
     ref,
     values_from_return,
+    write_package_files,
 )
 
 # Topic of every concept prefix / concept, in the order of the sheet.
@@ -42,7 +44,8 @@ TOPIC_INTRO = {
     "Weitere Angaben": "Other details",
 }
 _BY_CONCEPT = {
-    "n.commute_days": "Pendeln", "n.commute_km": "Pendeln", "n.commute_public_transport_cost": "Pendeln",
+    "n.commute_days": "Pendeln", "n.commute_km": "Pendeln", "n.commute_km_car": "Pendeln",
+    "n.commute_km_public_transport": "Pendeln", "n.commute_public_transport_cost": "Pendeln",
     "n.tax_free_commute_benefits": "Pendeln", "n.homeoffice_days": "Homeoffice",
     "est1a.wage_replacement": "Job", "est1a.filing": "Weitere Angaben", "agb.disability_degree": "Krankheitskosten",
     "sa.donations": "Spenden", "sa.party_donations": "Spenden", "sa.church_tax_paid": "Weitere Angaben",
@@ -72,6 +75,15 @@ def _who(ret: TaxReturn, person: str | None, instance: str) -> str:
     return " / ".join(x for x in (names.get(person or "", ""), instance) if x) or "—"
 
 
+def _note(ret: TaxReturn, lv: LineValue) -> str:
+    if lv.concept == "sa.church_tax_paid" and lv.source != "special.church_tax_paid":
+        rest = ret.special.church_tax_paid
+        return (lv.note + ". If the software fills the church tax from your wage-tax certificate itself, "
+                + (f"enter only the rest ({format_amount_de(rest)} €)" if rest else "enter nothing more here")
+                + ", so it is not counted twice")
+    return lv.note
+
+
 def sheet(ret: TaxReturn, est: Estimate, values: list[LineValue]) -> str:
     year = ret.year
     out = [f"# Entry sheet for tax software — Einkommensteuer {year}", "",
@@ -90,7 +102,7 @@ def sheet(ret: TaxReturn, est: Estimate, values: list[LineValue]) -> str:
     for lv in values:
         groups[topic(lv.concept)].append(
             f"| {_cell(DESCRIPTIONS[lv.concept])} | {format_de(lv.value, lv.unit)} | "
-            f"{_cell(_who(ret, lv.person, lv.instance))} | {_cell(ref(lv, year))} | {_cell(lv.note)} |")
+            f"{_cell(_who(ret, lv.person, lv.instance))} | {_cell(ref(lv, year))} | {_cell(_note(ret, lv))} |")
     for item in open_items(ret):
         t = _OPEN_TOPIC.get(item.form, "Weitere Angaben")
         where = item.form if item.form == "—" else f"{item.form}: no verified line for {year}"
@@ -121,13 +133,11 @@ class GenericAdapter:
 
     def render(self, ret: TaxReturn, out_dir: Path, *, est: Estimate | None = None,
                comparison: dict | None = None) -> list[Path]:
+        check_no_identifiers(ret)
         folder = Path(out_dir) / self.name
-        folder.mkdir(parents=True, exist_ok=True)
         est = est if est is not None else estimate(ret)
         if comparison is None and ret.filing == "joint":
             comparison = compare_filing(ret)
-        path = folder / "entry-sheet.md"
-        path.write_text(sheet(ret, est, values_from_return(ret)), encoding="utf-8")
-        est_path = folder / "estimate.md"
-        est_path.write_text(render_markdown(est, comparison), encoding="utf-8")
-        return [path, est_path]
+        texts = {"entry-sheet.md": sheet(ret, est, values_from_return(ret)),
+                 "estimate.md": render_markdown(est, comparison)}
+        return write_package_files(folder, texts, ret)

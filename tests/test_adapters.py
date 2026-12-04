@@ -8,7 +8,9 @@ import pytest
 from steuerkit.adapters.base import (
     ADAPTERS,
     DESCRIPTIONS,
+    NOT_ADVICE,
     Adapter,
+    IdentifierInPackage,
     LineValue,
     format_amount_de,
     format_de,
@@ -18,6 +20,7 @@ from steuerkit.adapters.base import (
     ref,
     render_all,
     values_from_return,
+    write_package_file,
 )
 from steuerkit.adapters.elster import readme, rows
 from steuerkit.demo.personas import PERSONAS, load_persona
@@ -40,7 +43,7 @@ def _full_return(year: int = 2024) -> TaxReturn:
     emp = {"employer": "Muster GmbH", "tax_class": 4, "gross_wage": 40000, "wage_tax": 5000, "soli": 10,
            "church_tax": 400, "pension_employer": 3700, "pension_employee": 3700, "health_employee": 3200,
            "care_employee": 700, "unemployment_employee": 500, "wage_replacement": 800,
-           "tax_free_commute_benefits": 300}
+           "tax_free_commute_benefits": 300, "private_health_employer_subsidy": 250}
     person = {
         "church_member": True, "disability_degree": 50, "care_for_pflegegrad": 3,
         "employments": [emp, {**emp, "employer": "Beispiel AG", "tax_class": 6, "gross_wage": 6000,
@@ -63,7 +66,7 @@ def _full_return(year: int = 2024) -> TaxReturn:
     }
     return TaxReturn.model_validate({
         "year": year, "filing": "joint", "land": "BY",
-        "persons": [{"id": "A", **person}, {"id": "B", **person}],
+        "persons": [{"id": "A", **person}, {"id": "B", **person, "health_with_sick_pay": False}],
         "children": [{"label": "Kind 1", "birth_year": 2015, "childcare_costs": 900, "school_fees": 1200,
                       "in_education": True}],
         "household": {"minijob": 500, "services": 400, "craftsmen_labour": 700},
@@ -296,7 +299,7 @@ def test_2026_maps_only_the_euer(tmp_path):
     ret = _persona("freelance-side-income").model_copy(update={"year": 2026})
     mapped, unmapped = placed(ret)
     assert {line.form_code for line, _ in mapped} == {"EUER"}
-    assert {lv.concept.split(".")[0] for lv in unmapped} == {"n", "va", "kap"}
+    assert {lv.concept.split(".")[0] for lv in unmapped} == {"n", "va", "kap", "sa"}
     _, text, data = _elster(tmp_path, ret)
     assert {r["form_code"] for r in data} == {"EUER"}
     not_mapped = text[text.index("## Not mapped to a verified line"):text.index("## You type these yourself")]
@@ -319,7 +322,8 @@ def test_readme_disclaimer_and_steps():
                    "ELSTER® is a registered mark of the Freistaat Bayern",
                    "does not include or use ERiC, creates no ELSTER XML, transmits nothing and is not certified "
                    "ELSTER software", "You enter the values yourself", "Not tax advice",
-                   "no Hilfeleistung in Steuersachen", "You are responsible for your return",
+                   "its authors examine no individual case", "§ 2 Abs. 2 StBerG",
+                   "sobald sie eine rechtliche Prüfung des Einzelfalls erfordert", "You are responsible for your return",
                    "own ELSTER account", "Belegabruf", "## Not mapped to a verified line",
                    "## You type these yourself", "## Check before sending", "## Submit",
                    "| Zeile | Kennzahl | Feld (wie im Formular) | Wert | Person | Herkunft |"):
@@ -405,3 +409,195 @@ def test_taxfix_sheet_lists_each_certificate_amount_once(tmp_path, name, ret):
 def test_line_value_defaults():
     lv = LineValue("n.gross_wage", "A", 1, "EUR", "persons[0].employments[0].gross_wage")
     assert (lv.variant, lv.note, lv.instance, lv.alternatives) == (None, "", "", ())
+
+
+# ------------------------------------------------------------------------------------ audit findings (tax)
+
+def _ret(year: int = 2024, filing: str = "single", **person) -> TaxReturn:
+    persons = [{"id": "A", **person}] + ([{"id": "B"}] if filing == "joint" else [])
+    return TaxReturn.model_validate({"year": year, "filing": filing, "persons": persons})
+
+
+def _placed_lines(ret: TaxReturn) -> dict[str, list[tuple]]:
+    out: dict[str, list[tuple]] = {}
+    for line, lv in placed(ret)[0]:
+        out.setdefault(lv.concept, []).append((line.form_code, line.line, line.kz, lv.person, lv.value))
+    return out
+
+
+def test_church_tax_withheld_by_the_employer_goes_on_sonderausgaben_zeile_4():
+    ret = _persona("family")  # 2024, joint: 630 + 423 withheld by the employers, 35 withheld by the bank
+    (lv,) = [v for v in values_from_return(ret) if v.concept == "sa.church_tax_paid"]
+    assert lv.value == 630 + 423
+    assert lv.source == "persons[0].employments[0].church_tax + persons[1].employments[0].church_tax"
+    assert "withheld by the employer" in lv.note and "capital income does not go here" in lv.note
+    assert _placed_lines(ret)["sa.church_tax_paid"] == [("SA", 4, "103", None, 1053)]
+    # church tax paid beyond the withholding is added; the bank's church tax on capital income never is
+    more = ret.model_copy(update={"special": ret.special.model_copy(update={"church_tax_paid": 47})})
+    (lv,) = [v for v in values_from_return(more) if v.concept == "sa.church_tax_paid"]
+    assert lv.value == 1100 and lv.source.endswith(" + special.church_tax_paid") and "47,00 €" in lv.note
+
+
+def test_church_tax_on_the_sheets_is_not_typed_twice(tmp_path):
+    ret = _persona("family")
+    files = {f.relative_to(tmp_path).as_posix(): f.read_text(encoding="utf-8") for f in render_all(ret, tmp_path)}
+    readme_text, generic, taxfix = files["elster/README.md"], files["generic/entry-sheet.md"], files["taxfix/entry-sheet.md"]
+    assert "| 4 | 103 |" in readme_text and "| 1.053,00 |" in readme_text
+    assert "Anlage Sonderausgaben, Zeile 4, Kz 103" in generic
+    assert "fills the church tax from your wage-tax certificate itself, enter nothing more here" in generic
+    # Taxfix: no table row repeats the payslip amounts (Z6); the hint gives the total and what to type when
+    assert "| 1053,00 |" not in taxfix and "Church tax paid in the year (incl." not in taxfix
+    assert ("Church tax paid in 2024 (Anlage Sonderausgaben, Zeile 4, Kz 103): 1053,00 in total, of which 1053,00 "
+            "withheld by the employer, on the payslip(s) (Z6) above. If Taxfix takes the church tax from the payslips "
+            "itself, enter nothing more; if it asks for all church tax paid in the year, enter 1053,00.") in taxfix
+
+
+def test_taxfix_church_tax_paid_beyond_the_payslips(tmp_path):
+    from steuerkit.adapters.taxfix.sheet import sheet
+
+    ret = _ret(2025, church_member=True, employments=[{"gross_wage": 50000, "wage_tax": 8000, "church_tax": 621}])
+    ret = ret.model_copy(update={"special": ret.special.model_copy(update={"church_tax_paid": 80})})
+    text = sheet(ret, estimate(ret))
+    assert text.count(" 621,00 |") == 1  # the payslip cell only
+    assert "| Church tax paid beyond the wage-tax certificates | 80,00 | — | Anlage Sonderausgaben, Zeile 4, Kz 103 |" \
+        in text
+    assert "701,00 in total, of which 621,00 withheld by the employer" in text
+    assert "and 80,00 paid otherwise (row above). If Taxfix takes the church tax from the payslips itself, enter " \
+           "only 80,00; if it asks for all church tax paid in the year, enter 701,00." in text
+    # without any withholding the row is the plain Zeile 4 amount
+    alone = _ret(2025, church_member=True)
+    alone = alone.model_copy(update={"special": alone.special.model_copy(update={"church_tax_paid": 80})})
+    plain = sheet(alone, estimate(alone))
+    assert "| Church tax paid in the year (incl. church tax withheld from wages) | 80,00 |" in plain
+    assert "in total, of which" not in plain
+
+
+def test_taxfix_no_krankengeld_is_a_question_not_a_second_amount(tmp_path):
+    from steuerkit.adapters.taxfix.sheet import sheet
+
+    ret = _ret(2024, health_with_sick_pay=False, employments=[{"gross_wage": 40000, "health_employee": 3100}])
+    text = sheet(ret, estimate(ret))
+    assert text.count(" 3100,00 |") == 1
+    assert ("Person A: insured without an entitlement to Krankengeld. If the app asks whether your health insurance "
+            "includes Krankengeld, answer No (official form: Anlage Vorsorgeaufwand, Zeile 12, Kz 322, all of the "
+            "Z25 amount).") in text
+
+
+def test_kap_review_of_the_withholding_when_the_sparer_pauschbetrag_is_unused():
+    lines = _placed_lines(_persona("family"))  # joint allowance 2,000, banks used 1,600
+    assert lines["kap.review_withholding"] == [("KAP", 5, "202", "A", 1)]
+    (lv,) = [v for v in values_from_return(_persona("family")) if v.concept == "kap.review_withholding"]
+    assert "1.600,00 € of the Sparer-Pauschbetrag of 2.000,00 € for both spouses" in lv.note
+    assert "kap.church_tax_not_withheld" not in lines  # the bank withheld church tax
+    # allowance used in full and nothing else to correct: no review
+    full = _ret(2025, capital={"income_with_withholding": 3000, "sparer_used": 1000, "withheld_kest": 500})
+    assert not {"kap.review_withholding"} & {v.concept for v in values_from_return(full)}
+    # losses or foreign tax still to credit are reasons too; person B gets Kz 402
+    for extra in ({"losses_other": 100}, {"losses_shares": 100}, {"foreign_tax_paid": 20}):
+        ret = TaxReturn.model_validate({"year": 2025, "filing": "joint", "persons": [
+            {"id": "A", "capital": {"income_with_withholding": 1500, "sparer_used": 1000}},
+            {"id": "B", "capital": {"income_with_withholding": 3000, "sparer_used": 1000, "withheld_kest": 500,
+                                    **extra}}]})
+        assert _placed_lines(ret)["kap.review_withholding"] == [("KAP", 5, "402", "B", 1)], extra
+
+
+def test_kap_church_member_without_church_tax_withheld():
+    ret = _ret(2023, church_member=True, capital={"income_with_withholding": 3000, "sparer_used": 1000,
+                                                  "withheld_kest": 500})
+    assert _placed_lines(ret)["kap.church_tax_not_withheld"] == [("KAP", 6, "203", "A", 1)]
+    for update in ({"church_member": False}, {"capital": {"income_with_withholding": 3000, "sparer_used": 1000,
+                                                          "withheld_kest": 500, "withheld_church": 40}}):
+        other = _ret(2023, **{"church_member": True, **update})
+        assert "kap.church_tax_not_withheld" not in _placed_lines(other), update
+
+
+def test_health_contributions_without_krankengeld():
+    emp = [{"health_employee": 3000}, {"health_employee": 500}]
+    assert "va.health_without_sick_pay" not in _placed_lines(_ret(2024, employments=emp))
+    lines = _placed_lines(_ret(2024, employments=emp, health_with_sick_pay=False))
+    assert lines["va.health_without_sick_pay"] == [("Vorsorgeaufwand", 12, "322", "A", 3500)]
+    assert lines["va.health_employee"] == [("Vorsorgeaufwand", 11, "320", "A", 3500)]
+
+
+def test_employer_subsidy_to_private_health_insurance():
+    emp = [{"gross_wage": 90000, "private_health_employer_subsidy": 4800}]
+    assert _placed_lines(_ret(2024, employments=emp))["va.employer_health_subsidy"] == [
+        ("Vorsorgeaufwand", 35, "361", "A", 4800)]
+    assert _placed_lines(_ret(2022, employments=emp))["va.employer_health_subsidy"] == [
+        ("Vorsorgeaufwand", 38, "361", "A", 4800)]
+    from steuerkit.adapters.taxfix.sheet import sheet
+
+    text = sheet(_ret(2024, employments=emp), estimate(_ret(2024, employments=emp))).split("### 2.2")[0]
+    assert "| Z24b employer subsidy to private health insurance | 4800,00 |" in text
+
+
+@pytest.mark.parametrize("year,car,other", [(2022, (35, "112"), None), (2023, (34, "112"), (36, None)),
+                                            (2024, (34, "112"), (36, None)), (2025, (31, "112"), (33, None))])
+def test_commute_kilometres_by_means_of_transport(year, car, other):
+    work = {"commute_days": 200, "commute_km": 23.9}
+    by_car = _placed_lines(_ret(year, work_expenses={**work, "commute_by_car": True}))
+    assert by_car["n.commute_km"][0][3:] == ("A", 23)
+    assert by_car["n.commute_km_car"] == [("N", *car, "A", 23)]
+    assert "n.commute_km_public_transport" not in by_car
+    ret = _ret(year, work_expenses={**work, "commute_public_transport_cost": 900})
+    lines = _placed_lines(ret)
+    assert "n.commute_km_car" not in lines and lines["n.commute_public_transport_cost"][0][2] == "114"
+    if other:
+        assert lines["n.commute_km_public_transport"] == [("N", *other, "A", 23)]
+    else:  # 2022: the column has no verified line; the value is listed as not mapped
+        assert [lv.concept for lv in placed(ret)[1]] == ["n.commute_km_public_transport"]
+
+
+def test_no_adapter_text_puts_capital_income_on_anlage_aus(tmp_path):
+    ret = _ret(2025, capital={"foreign_income": 800, "foreign_tax_paid": 90})
+    for f in render_all(ret, tmp_path):
+        if f.name != "estimate.md":  # the estimate's own flags are not adapter text
+            assert "Anlage AUS" not in f.read_text(encoding="utf-8"), f
+    assert {line.line for line, lv in placed(ret)[0] if lv.concept.startswith("kap.foreign")} == {19, 41}
+
+
+# ------------------------------------------------------------------------------------ identifiers (audit L7)
+
+@pytest.mark.parametrize("field,value", [
+    ("employer", "Muster GmbH DE89 3704 0044 0532 0130 00"),
+    ("employer", "Steuer-ID 12 345 678 901"),
+    ("employer", "Firma 12-345-678-901"),
+    ("employer", "lohn@muster.example"),
+    ("label", "A 21/815/08150"),
+])
+def test_identifiers_in_text_fields_are_refused_before_anything_is_written(tmp_path, field, value):
+    if field == "employer":
+        ret = _ret(2025, employments=[{"employer": value, "gross_wage": 40000}])
+        where = "persons[0].employments[0].employer"
+    else:
+        ret = _ret(2025, label=value, employments=[{"gross_wage": 40000}])
+        where = "persons[0].label"
+    with pytest.raises(IdentifierInPackage, match=re.escape(where)):
+        render_all(ret, tmp_path / "all")
+    for name in ADAPTERS:
+        with pytest.raises(IdentifierInPackage, match=re.escape(where)):
+            get_adapter(name).render(ret, tmp_path / name)
+    assert not any(tmp_path.rglob("*.*"))
+
+
+def test_ordinary_names_and_the_demo_placeholder_iban_pass(tmp_path):
+    ret = _ret(2025, label="Kim (DB12 Services)", employments=[
+        {"employer": "Beispiel AG, Werk 2 / Halle 12.3", "gross_wage": 40000},
+        {"employer": "DE00 0000 0000 0000 0000 00", "gross_wage": 100}])
+    assert len(render_all(ret, tmp_path)) == 8
+
+
+def test_package_files_are_scanned_before_writing(tmp_path):
+    ret = _persona("single-employee")
+    target = tmp_path / "x.md"
+    with pytest.raises(IdentifierInPackage, match="x.md would contain an identifier"):
+        write_package_file(target, "Zeile 5 | 52.000,00 | DE89 3704 0044 0532 0130 00 |", ret)
+    assert not target.exists()
+    assert write_package_file(target, "Zeile 5 | 52.000,00 |", ret).read_text(encoding="utf-8")
+
+
+def test_not_advice_states_facts():
+    assert NOT_ADVICE.startswith("Not tax advice. steuerkit is self-help software that processes your own data; "
+                                 "its authors examine no individual case.")
+    assert "§ 2 Abs. 2 StBerG" in NOT_ADVICE and NOT_ADVICE.endswith("You are responsible for your return.")
+    assert "no Hilfeleistung" not in NOT_ADVICE

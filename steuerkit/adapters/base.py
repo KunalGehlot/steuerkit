@@ -15,13 +15,15 @@ from __future__ import annotations
 
 import importlib
 import math
+import re
+import unicodedata
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
-from steuerkit import forms
+from steuerkit import forms, law
 from steuerkit.forms import FormLine, NoFormData
 from steuerkit.model import Person, TaxReturn
 
@@ -29,9 +31,10 @@ if TYPE_CHECKING:
     from steuerkit.estimate import Estimate
 
 __all__ = [
-    "ADAPTERS", "Adapter", "DESCRIPTIONS", "FORM_NAMES", "LineValue", "OpenItem", "alternative_lines",
-    "form_lines", "form_name", "format_de", "format_amount_de", "get_adapter", "line_ref", "open_items",
-    "placed", "ref", "render_all", "values_from_return",
+    "ADAPTERS", "Adapter", "DESCRIPTIONS", "FORM_NAMES", "IdentifierInPackage", "LineValue", "OpenItem",
+    "alternative_lines", "check_no_identifiers", "form_lines", "form_name", "format_de", "format_amount_de",
+    "get_adapter", "line_ref", "open_items", "placed", "ref", "render_all", "values_from_return", "write_package_file",
+    "write_package_files",
 ]
 
 # Units of a LineValue. Amounts are euros; the others are entered as whole numbers or as a choice.
@@ -103,6 +106,9 @@ DESCRIPTIONS: dict[str, str] = {
     "n.wage_replacement_certificate": "Wage replacement on the wage-tax certificate (e.g. Kurzarbeitergeld)",
     "n.commute_days": "Days you travelled to your first place of work",
     "n.commute_km": "One-way distance to the first place of work (full km)",
+    "n.commute_km_car": "of which driven by own or provided car (km)",
+    "n.commute_km_public_transport": "of which by public transport, motorbike, bicycle, on foot or as a car-pool "
+                                     "passenger (km)",
     "n.commute_public_transport_cost": "Public-transport costs for the commute",
     "n.tax_free_commute_benefits": "Employer benefits for the commute (tax-free or flat-taxed)",
     "n.homeoffice_days": "Days worked from home (Homeoffice-Tagespauschale)",
@@ -116,12 +122,15 @@ DESCRIPTIONS: dict[str, str] = {
     "va.pension_employee": "Statutory pension insurance, employee share",
     "va.pension_employer": "Statutory pension insurance, employer share",
     "va.health_employee": "Statutory health insurance, employee contributions",
+    "va.health_without_sick_pay": "of which contributions without an entitlement to Krankengeld",
     "va.care_employee": "Long-term care insurance, employee contributions",
     "va.unemployment_employee": "Unemployment insurance, employee contributions",
     "va.private_health": "Private health and care insurance (basic cover)",
+    "va.employer_health_subsidy": "Employer's tax-free subsidy to private health insurance (wage-tax certificate "
+                                  "Nr. 24 b)",
     "va.other_insurance": "Other insurance (liability, accident, term life …)",
     "va.ruerup": "Basisrente (Rürup) contributions",
-    "sa.church_tax_paid": "Church tax paid in the year (beyond withholding)",
+    "sa.church_tax_paid": "Church tax paid in the year (incl. church tax withheld from wages)",
     "sa.church_tax_refunded": "Church tax refunded in the year",
     "sa.donations": "Donations and membership fees to charities",
     "sa.party_donations": "Donations to political parties",
@@ -147,6 +156,8 @@ DESCRIPTIONS: dict[str, str] = {
     "kap.foreign_income": "Capital income without German withholding (foreign)",
     "kap.foreign_tax_paid": "Creditable foreign tax",
     "kap.guenstigerpruefung": "Ask for capital income to be taxed at the personal rate if lower (Günstigerprüfung)",
+    "kap.review_withholding": "Ask the Finanzamt to review the tax withheld on capital income (§ 32d Abs. 4 EStG)",
+    "kap.church_tax_not_withheld": "Church member: the banks withheld Kapitalertragsteuer but no church tax",
     "euer.receipts": "Business receipts (Betriebseinnahmen)",
     "euer.expenses": "Business expenses (Betriebsausgaben)",
     "euer.profit": "Profit or loss (Gewinn/Verlust)",
@@ -167,6 +178,15 @@ _NOTE_EMPLOYER_REIMBURSED = ("The form asks for tax-free reimbursements next to 
                              "trips, meals, second household); reimbursements of other costs reduce those costs.")
 _NOTE_DONATIONS = "Donations to recipients in another EU/EEA state go on their own line."
 _NOTE_RENT = "Rent for rooms other than flats (e.g. commercial units) goes on its own line."
+_NOTE_KM_CAR = ("the whole distance by car (commute_by_car); if you drove only part of it, enter the car kilometres "
+                "here and the rest on the line for public transport, bicycle and the like")
+_NOTE_KM_OTHER = ("the whole distance without a car (commute_by_car is not set): public transport, motorbike, bicycle, "
+                  "on foot or as a car-pool passenger; kilometres driven by car go on the car line instead")
+_NOTE_NO_SICK_PAY = ("all of the statutory health contributions above: you are insured without an entitlement to "
+                     "Krankengeld (health_with_sick_pay is false)")
+_NOTE_CHURCH_NOT_WITHHELD = ("you are a church member and the banks withheld Kapitalertragsteuer but no church tax "
+                             "(e.g. because of a Sperrvermerk): the Finanzamt then assesses the church tax on this "
+                             "income")
 
 
 # ---------------------------------------------------------------------------------------------- the mapping
@@ -241,6 +261,11 @@ def _person_values(ret: TaxReturn, i: int, p: Person) -> list[LineValue]:
         km = math.floor(w.commute_km)
         add("n.commute_km", km, f"{wb}.commute_km", KM,
             note="" if km == w.commute_km else "the form asks for full kilometres, rounded down")
+        # the distance line holds the whole distance; the "davon" lines below it split it by means of transport
+        if w.commute_by_car:
+            add("n.commute_km_car", km, f"{wb}.commute_km", KM, note=_NOTE_KM_CAR)
+        else:
+            add("n.commute_km_public_transport", km, f"{wb}.commute_km", KM, note=_NOTE_KM_OTHER)
     add("n.commute_public_transport_cost", w.commute_public_transport_cost, f"{wb}.commute_public_transport_cost")
     variant, alts = _pick("n.homeoffice_days", year, "other_workplace_available", ("no_other_workplace",))
     add("n.homeoffice_days", w.homeoffice_days, f"{wb}.homeoffice_days", DAYS, variant=variant,
@@ -272,6 +297,13 @@ def _person_values(ret: TaxReturn, i: int, p: Person) -> list[LineValue]:
         total, src = _sum([(f"{base}.employments[{j}].{field}", getattr(e, field))
                            for j, e in enumerate(p.employments)])
         add(concept, total, src)
+    if not p.health_with_sick_pay:
+        total, src = _sum([(f"{base}.employments[{j}].health_employee", e.health_employee)
+                           for j, e in enumerate(p.employments)])
+        add("va.health_without_sick_pay", total, src, note=_NOTE_NO_SICK_PAY)
+    total, src = _sum([(f"{base}.employments[{j}].private_health_employer_subsidy", e.private_health_employer_subsidy)
+                       for j, e in enumerate(p.employments)])
+    add("va.employer_health_subsidy", total, src, note="as printed in Nr. 24 b of the wage-tax certificate")
     variant, alts = _pick("va.private_health", year, None, ("care",))
     add("va.private_health", p.private_health, f"{base}.private_health", variant=variant, alternatives=alts,
         note=_NOTE_PRIVATE_HEALTH if alts else "")
@@ -292,6 +324,14 @@ def _person_values(ret: TaxReturn, i: int, p: Person) -> list[LineValue]:
         add(f"kap.{field}", getattr(c, field), f"{cb}.{field}")
     if c.guenstigerpruefung:
         add("kap.guenstigerpruefung", 1, f"{cb}.guenstigerpruefung", FLAG)
+    if c.withheld_kest:
+        reasons = _review_reasons(ret, p)
+        if reasons:
+            add("kap.review_withholding", 1, f"{cb}.withheld_kest", FLAG,
+                note="§ 32d Abs. 4 EStG: " + "; ".join(reasons) + ". The estimate assumes this review.")
+        if p.church_member and not c.withheld_church:
+            add("kap.church_tax_not_withheld", 1, f"{base}.church_member + {cb}.withheld_church", FLAG,
+                note=_NOTE_CHURCH_NOT_WITHHELD)
 
     # Anlage EÜR, one per business (the profit also goes on Anlage S or G: see open_items)
     for j, b in enumerate(p.businesses):
@@ -321,6 +361,28 @@ def _person_values(ret: TaxReturn, i: int, p: Person) -> list[LineValue]:
     return out
 
 
+def _review_reasons(ret: TaxReturn, p: Person) -> list[str]:
+    """Why the review of the capital tax withheld (Anlage KAP, § 32d Abs. 4 EStG) may refund some of it; [] if no
+    reason is visible in the return. The Sparer-Pauschbetrag is checked for the whole return (joint: one allowance)."""
+    c, out = p.capital, []
+    key = "sparer_pauschbetrag_joint" if ret.filing == "joint" else "sparer_pauschbetrag_single"
+    used = sum(q.capital.sparer_used for q in ret.persons)
+    income = sum(q.capital.income_with_withholding for q in ret.persons)
+    if not law.has(key, ret.year):
+        out.append(f"steuerkit has no verified Sparer-Pauschbetrag for {ret.year}: check whether the banks used it "
+                   "in full")
+    else:
+        allowance = float(law.value(key, ret.year))
+        if used < allowance and income > used:
+            out.append(f"the banks used {format_amount_de(used)} € of the Sparer-Pauschbetrag of "
+                       f"{format_amount_de(allowance)} €" + (" for both spouses" if ret.filing == "joint" else ""))
+    if c.losses_other or c.losses_shares:
+        out.append("losses certified by a bank can be offset against income taxed at another bank")
+    if c.foreign_tax_paid:
+        out.append("foreign tax not yet credited by the bank can be credited")
+    return out
+
+
 def _business_name(j: int, description: str) -> str:
     return f"Betrieb {j + 1}" + (f": {description}" if description else "")
 
@@ -346,7 +408,20 @@ def values_from_return(ret: TaxReturn) -> list[LineValue]:
     total, src = _sum([(f"persons[{i}].other_insurance", p.other_insurance) for i, p in enumerate(ret.persons)])
     add("va.other_insurance", total, src)
     s = ret.special
-    add("sa.church_tax_paid", s.church_tax_paid, "special.church_tax_paid")
+    # Zeile 4 asks for all church tax paid in the year, including the church tax withheld by the employer
+    # (Anleitung zur Anlage Sonderausgaben); church tax withheld on capital income does not go there.
+    withheld = [(f"persons[{i}].employments[{j}].church_tax", e.church_tax)
+                for i, p in enumerate(ret.persons) for j, e in enumerate(p.employments)]
+    wage_church, _ = _sum(withheld)
+    total, src = _sum(withheld + [("special.church_tax_paid", s.church_tax_paid)])
+    note = ""
+    if wage_church:
+        note = (f"church tax withheld by the employer ({format_amount_de(wage_church)} €, wage-tax certificate "
+                "Nr. 6, also entered on Anlage N)"
+                + (f" plus church tax paid otherwise ({format_amount_de(s.church_tax_paid)} €)"
+                   if s.church_tax_paid else "")
+                + "; church tax withheld on capital income does not go here")
+    add("sa.church_tax_paid", total, src, note=note)
     add("sa.church_tax_refunded", s.church_tax_refunded, "special.church_tax_refunded")
     variant, alts = _pick("sa.donations", ret.year, None, ("eu_eea",))
     add("sa.donations", s.donations, "special.donations", variant=variant, alternatives=alts,
@@ -390,6 +465,10 @@ def open_items(ret: TaxReturn) -> list[OpenItem]:
             out.append(OpenItem("Anlage N-AUS / Anlage AUS", "Foreign income exempt under a tax treaty",
                                 _num(p.foreign_exempt_income), EUR, f"{base}.foreign_exempt_income", person=p.id,
                                 note="raises the rate on your other income (Progressionsvorbehalt)"))
+        if p.disability_marks:
+            out.append(OpenItem("Anlage Außergewöhnliche Belastungen", "Merkzeichen on the disability certificate",
+                                ", ".join(p.disability_marks), CHOICE, f"{base}.disability_marks", person=p.id,
+                                note="answer the Merkzeichen questions next to the Grad der Behinderung"))
         if p.care_for_pflegegrad:
             out.append(OpenItem("Anlage Außergewöhnliche Belastungen", "Unpaid care at home for a person with "
                                 "Pflegegrad (Pflege-Pauschbetrag)", p.care_for_pflegegrad, "Pflegegrad",
@@ -491,11 +570,111 @@ def format_de(value: float | int | str, unit: str) -> str:
 
 # ------------------------------------------------------------------------------------------ shared notes
 
-NOT_ADVICE = ("Not tax advice and no Hilfeleistung in Steuersachen: steuerkit is self-help software that arranges "
-              "your own data on your own computer. It does not examine your case. You are responsible for your "
-              "return and for checking every value before you send it.")
+NOT_ADVICE = ("Not tax advice. steuerkit is self-help software that processes your own data; its authors examine no "
+              "individual case. § 2 Abs. 2 StBerG defines Hilfeleistung in Steuersachen as '… jede Tätigkeit in "
+              "fremden Angelegenheiten …, sobald sie eine rechtliche Prüfung des Einzelfalls erfordert'. You are "
+              "responsible for your return.")
 ESTIMATE_NOTE = ("The estimate is computed from your inputs with the simplifications listed in it; the Finanzamt's "
                  "assessment (Bescheid) is binding.")
+
+
+# ------------------------------------------------------------------------------------ identifier check
+
+class IdentifierInPackage(ValueError):
+    """A text field of the return, or a file about to be written, holds something that looks like an identifier."""
+
+
+def _patterns() -> tuple[list[re.Pattern[str]], list[re.Pattern[str]]]:
+    """The default sensitive-value patterns: as written (one whole value) and as searches over free text (the same
+    patterns unanchored, not glued to neighbouring words or numbers). Case-sensitive: an IBAN is printed in
+    capitals, and a name such as "DB12 Services" must not read as one."""
+    from steuerkit.config import DEFAULT_SENSITIVE_VALUE_PATTERNS
+
+    whole, inside = [], []
+    for p in DEFAULT_SENSITIVE_VALUE_PATTERNS:
+        whole.append(re.compile(p))
+        core = p.removeprefix("^").removesuffix("$")
+        inside.append(re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+") if core == "@"
+                      else re.compile(rf"(?<![\w/.,-]){core}(?!\w|[/.,-]\w)"))
+    return whole, inside
+
+
+def _normalise(text: str) -> str:
+    t = unicodedata.normalize("NFKC", text)
+    t = "".join(ch for ch in t if unicodedata.category(ch) != "Cf" and ch != "\u00ad")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _placeholder(found: str) -> bool:
+    """The demo's all-zero placeholder (e.g. the IBAN DE00 0000 0000 0000 0000 00) belongs to nobody."""
+    digits = re.sub(r"\D", "", found)
+    return bool(digits) and not digits.strip("0") and "@" not in found
+
+
+def _identifier_in(text: str, *, whole_value: bool) -> bool:
+    """`text` holds an IBAN, Steuer-ID, Steuernummer, ELSTER number or e-mail address. A whole value (a text
+    field of the return) is also tried with the separators between digits (spaces, dashes, dots, slashes) taken
+    out, so "12-345-678-901" or "DE89-3704-0044-…" count too."""
+    whole, inside = _patterns()
+    t = _normalise(text)
+    variants = {t}
+    if whole_value:
+        variants.add(re.sub(r"(?<=\d)[\s\-./]+(?=\d)", "", t))
+        for v in variants:
+            if any(rx.search(v) and not _placeholder(v) for rx in whole):
+                return True
+    return any(not _placeholder(m.group(0)) for v in variants if v for rx in inside for m in rx.finditer(v))
+
+
+def _text_fields(data: object, path: str = "") -> Iterator[tuple[str, str]]:
+    if isinstance(data, dict):
+        for k, v in data.items():
+            yield from _text_fields(v, f"{path}.{k}" if path else k)
+    elif isinstance(data, list):
+        for i, v in enumerate(data):
+            yield from _text_fields(v, f"{path}[{i}]")
+    elif isinstance(data, str) and data:
+        yield path, data
+
+
+def check_no_identifiers(ret: TaxReturn) -> None:
+    """Raise `IdentifierInPackage` naming the field if a text field of `ret` (employer, labels, descriptions …)
+    looks like an identifier: packages never contain IBANs, tax numbers or e-mail addresses."""
+    for path, value in _text_fields(ret.model_dump(mode="json")):
+        if _identifier_in(value, whole_value=True):
+            raise IdentifierInPackage(
+                f"{path} looks like it contains an identifier (IBAN, Steuer-ID, Steuernummer, ELSTER number or "
+                "e-mail address). Packages never contain identifiers: remove it from that field and render again.")
+
+
+def write_package_files(folder: Path, texts: dict[str, str], ret: TaxReturn) -> list[Path]:
+    """Write the files of one package under `folder` (name -> text), after checking that none of them holds an
+    identifier: if one does, nothing is written."""
+    for name, text in texts.items():
+        _scan(folder / name, text, ret)
+    folder.mkdir(parents=True, exist_ok=True)
+    out = []
+    for name, text in texts.items():
+        (folder / name).write_text(text, encoding="utf-8")
+        out.append(folder / name)
+    return out
+
+
+def write_package_file(path: Path, text: str, ret: TaxReturn) -> Path:
+    """Write one package file, after checking that its text holds no identifier."""
+    _scan(path, text, ret)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def _scan(path: Path, text: str, ret: TaxReturn) -> None:
+    if _identifier_in(text, whole_value=False):
+        culprits = [p for p, v in _text_fields(ret.model_dump(mode="json")) if _normalise(v) in _normalise(text)
+                    and _identifier_in(v, whole_value=False)]
+        where = f" (from {', '.join(culprits)})" if culprits else ""
+        raise IdentifierInPackage(
+            f"{path.name} would contain an identifier (IBAN, Steuer-ID, Steuernummer, ELSTER number or e-mail "
+            f"address){where}; nothing was written. Remove the identifier from the return and render again.")
 
 
 # --------------------------------------------------------------------------------------- adapter registry
@@ -549,6 +728,7 @@ def render_all(ret: TaxReturn, out_dir: Path, targets: tuple[str, ...] | list[st
     from steuerkit.estimate import compare_filing, estimate
 
     adapters = [get_adapter(t) for t in targets]
+    check_no_identifiers(ret)  # before anything is computed or written
     est = estimate(ret)
     comparison = compare_filing(ret) if ret.filing == "joint" else None
     files: list[Path] = []
