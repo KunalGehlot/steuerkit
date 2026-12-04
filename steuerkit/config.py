@@ -16,25 +16,48 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 # and logout always stay with the human.
 DEFAULT_STOP_TERMS: list[str] = [
     # German: submission
-    r"\babgeben\b", r"\babgabe\b", r"\babschicken\b", r"\babsenden\b", r"\beinreichen\b", r"übermitteln",
+    r"\babgeben\b", r"\babgabe\b", r"\b(?:ab|ver)?schicken\b", r"\babsenden\b", r"\beinreichen\b", r"übermitteln",
     r"\bversenden\b", r"(?<!mitteilungen )(?<!benachrichtigungen )\bsenden\b",
-    # German: payment and subscriptions
+    r"erklärung\s+(?:jetzt\s+)?(?:abschließen|übertragen|fertigstellen)\b", r"finanzamt\s+übertragen\b",
+    # German: payment and subscriptions ("Zahlungen erhalten?", "Unterhaltszahlungen" and "Zahlen prüfen" stay
+    # allowed: only the bare noun "Zahlung" and "Zahlung <verb>" are stops)
     r"\bkaufen\b", r"bezahlen", r"jetzt zahlen", r"zahlungspflichtig", r"kostenpflichtig", r"\bbestellen\b",
-    r"\bzur\s+zahlung\b", r"\bzahlung\s+(?:abschließen|bestätigen|ausführen|starten)\b", r"zahlungs(?:art|methode)",
+    r"\bzur\s+zahlung\b", r"^\W*zahlung\W*$",
+    r"\bzahlung\s+(?:abschließen|bestätigen|ausführen|starten|freigeben|autorisieren|durchführen)\b",
+    r"zahlungs(?:art|methode)", r"(?:\bund|&)\s+zahlen\W*$",
     r"(?:€|\beur\b|\beuro\b)\s*zahlen\b", r"\bzur\s+kasse\b", r"kauf\s+(?:abschließen|bestätigen)",
     r"abonnieren", r"abonnement", r"abo\b", r"kostenlos\s+testen", r"apple pay", r"paypal", r"kreditkarte",
-    r"lastschrift",
+    r"lastschrift", r"freischalten", r"\b(?:plan|tarif|paket)\s+(?:aus)?wählen\b",
+    r"\bwähle\s+(?:deinen|dein|einen|ein)\s+(?:plan|tarif|paket)\b",
+    r"\bpremium\s+(?:holen|kaufen|freischalten|testen|abschließen|aktivieren|werden|sichern)\b",
+    r"\b(?:auf|zu)\s+premium\b", r"\b(?:face|touch)\s*id\b",
     # German: deletion, logout, legal declarations
     r"löschen", r"\bentfernen\b", r"\babmelden\b", r"ausloggen", r"versichere", r"vollmacht",
     r"bestätige.*(?:richtig|wahrheit|vollständig|korrekt)", r"\bstimme\b.{0,40}\bzu\b", r"akzeptier", r"\bagb\b",
-    # English (Taxfix can run in English)
+    r"nicht\s+rückgängig",
+    # English (Taxfix can run in English; "Payments received" and "severance payment" stay allowed: only the bare
+    # noun "Payment" and "<verb> payment" are stops)
     r"\bsubmit\b", r"\bsubmission\b", r"\bsend\b(?!\s+(?:you\s+)?notifications)", r"\bfile\s+now\b",
-    r"\bfile\s+(?:my|your|the)\s+(?:tax\s+)?return\b",
+    r"\bfile\s+(?:my|your|the)\s+(?:tax\s+)?return\b", r"(?:\band|&)\s+file\b", r"^\W*file\W*$",
     r"\bpay\b", r"\bpurchase\b(?!\s+(?:of\s+work|date|price|amount|value))", r"\bbuy\b", r"checkout",
-    r"\b(?:continue|proceed|go)\s+to\s+(?:payment|checkout)\b", r"\bpayment\s+method\b",
-    r"subscribe", r"\btrial\b", r"\bupgrade\b",
+    r"\b(?:continue|proceed|go)\s+to\s+(?:payment|checkout)\b", r"\bpayment\s+(?:method|details|info|information)\b",
+    r"^\W*payment\W*$",
+    r"\b(?:make|complete|confirm|authori[sz]e|submit|start|finish|process)\s+(?:the\s+|a\s+|your\s+|my\s+)?payment\b",
+    r"subscribe", r"\bsubscription", r"\btrial\b", r"\bupgrade\b", r"\bunlock\b",
+    r"\b(?:get|try|go)\s+premium\b", r"\b(?:choose|select|pick)\s+(?:a\s+|your\s+|this\s+|the\s+)?plan\b",
     r"\bdelete\b", r"\bremove\b", r"sign ?out", r"sign\s?off", r"log ?out", r"log\s?off",
     r"\baccept\s+(?:the\s+)?(?:terms|conditions)\b", r"\bi\s+(?:hereby\s+)?(?:confirm|declare|certify|agree)\b",
+    r"can(?:not|'t|’t|\s+not)\s+be\s+undone",
+]
+
+# The element being tapped (or text inside it), or a control (Button, Cell, Link ... by type) under or next to a
+# blind tap, that shows a euro amount with cents or "für/for <amount>" is a price button ("Für 39,99 €
+# freischalten", "Unlock for €39.99", "Weiter für 39 €") and is refused like a stop term. Plain text showing an
+# amount (a refund estimate, a question) is not. Not configurable.
+DEFAULT_PRICE_PATTERNS: list[str] = [
+    r"\d[,.]\d{2}\s*(?:€|\beur\b|\beuro\b)",
+    r"(?:€|\beur\b|\beuro\b)\s*\d+(?:[.,]\d{3})*[,.]\d{2}(?!\d)",
+    r"\b(?:für|for)\s+(?:nur\s+|only\s+)?(?:(?:€|\beur\b)\s*\d|\d+(?:[.,]\d+)*\s*(?:€|\beur\b|\beuro\b))",
 ]
 
 # Typing into a field whose label, name or nearby question matches these goes to the human.
@@ -49,13 +72,18 @@ DEFAULT_SENSITIVE_FIELD_TERMS: list[str] = [
 ]
 
 # Values that look like identifiers are treated as sensitive whatever the field is called. Each pattern is tried
-# (case-insensitively) on the value and on a copy without spaces, dashes, dots and slashes and without a leading "IBAN".
+# (case-insensitively) on the value, on a copy without separators (spaces, any dash, underscores, dots, slashes)
+# and without a leading "IBAN", and on every number found inside the value (so "StNr 12/345/6789" is caught by
+# the anchored Steuernummer pattern too). On top of these, steuerkit.adapters.taxfix.guardrails always refuses
+# a value containing an IBAN that passes the ISO 13616 mod-97 check (any country, any separators) and any run of
+# 10 or more digits (Steuer-ID, Steuernummer, ELSTER or account number; groups joined by one separator count as
+# one run; dates such as 01.02.2025 and amounts such as 1.234,56 do not).
 DEFAULT_SENSITIVE_VALUE_PATTERNS: list[str] = [
-    r"^[A-Z]{2}\d{2}(?:\s?[A-Z0-9]){11,30}$",   # IBAN
+    r"^[A-Z]{2}\d{2}(?=(?:\s?[A-Z0-9])*?\d(?:\s?\d){5})(?:\s?[A-Z0-9]){11,30}$",  # IBAN (6+ digits in a row)
     r"^\d{2}\s?\d{3}\s?\d{3}\s?\d{3}$",         # Steuer-ID (11 digits)
     r"^\d{2,3}/\d{3,4}/\d{4,5}$",               # Steuernummer
     r"^\d{10,13}$",                              # Steuer-ID, Steuernummer or ELSTER number without separators
-    r"@",                                        # e-mail
+    r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+",             # e-mail address
 ]
 
 # On an alert about submission/payment/deletion (or one whose text cannot be read) the only button that may be

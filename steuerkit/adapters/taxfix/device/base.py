@@ -60,7 +60,8 @@ class Driver(Protocol):
         ...
 
     def hide_keyboard(self) -> None:
-        """Close the on-screen keyboard if it is shown."""
+        """Close the on-screen keyboard if it is shown, by pressing its Fertig/Done/Return key. In some apps that key
+        also confirms (submits) the current field."""
         ...
 
     def alert(self, action: str, button_label: str | None = None) -> None:

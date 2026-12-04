@@ -634,3 +634,50 @@ def test_drivers_implement_the_protocol():
     for drv in (IOSAppiumDriver(DeviceConfig()), interview()):
         missing = [n for n in names if not hasattr(drv, n)]
         assert not missing, (type(drv).__name__, missing)
+
+
+# ---------------------------------------------------------------------- audit fixes
+def test_identifiers_inside_text_never_reach_the_device(tmp_path):
+    for value in ("Steuer-ID 12345678901", "12345678901 (meine ID)", "Konto DE89 3704 0044 0532 0130 00",
+                  "DE89–3704–0044–0532–0130–00", "12_345_678_901", "StNr 2181508150"):
+        r, drv = runner(tmp_path)
+        assert "REFUSED" in r.run([["typet", "Gross salary", value]]), value
+        assert acts(drv) == [], value
+    r, drv = runner(tmp_path)
+    assert r.run([["typet", "Gross salary", "41250,00"]]) is None and acts(drv) == [("type", 2, "41250,00")]
+
+
+def test_control_characters_never_reach_the_device(tmp_path):
+    for value in ("663,30\n", "663\t30", "663,30"):
+        r, drv = runner(tmp_path)
+        err = r.run([["typet", "Gross salary", value]])
+        assert "REFUSED" in err and "control characters are not typed" in err and "type plain text" in err
+        assert acts(drv) == []
+
+
+def test_tap_n_on_an_icon_button_next_to_a_stop_caption_is_refused(tmp_path):
+    xml = app_xml(el("StaticText", "Jetzt kostenpflichtig abgeben", x=16, y=700, w=300, h=44),
+                  el("Button", "", x=320, y=700, w=44, h=44, name=""),
+                  el("Button", "", x=320, y=300, w=44, h=44, name="info"))
+    drv = FakeDriver(xml)
+    r = phone.Runner(drv, Guardrails(GuardrailConfig()), pause=0, out=tmp_path)
+    r.refresh()
+    near = next(e for e in r.screen.elements if e.type == "Button" and e.y == 700)
+    far = next(e for e in r.screen.elements if e.type == "Button" and e.y == 300)
+    drv.calls.clear()
+    assert "next to" in r.run([["tap", str(near.idx)]])
+    assert r.run([["tap", str(far.idx)]]) is None
+    assert acts(drv) == [("tap", "info")]
+
+
+def test_hidekb_presses_done_keys_but_never_weiter():
+    sent = []
+
+    class WD:
+        def execute_script(self, name, args):
+            sent.append((name, args))
+
+    d = IOSAppiumDriver(DeviceConfig(udid="x"))
+    d.d = WD()
+    d.hide_keyboard()
+    assert sent == [("mobile: hideKeyboard", {"keys": ["Fertig", "Done", "Return"]})]

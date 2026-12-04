@@ -11,7 +11,7 @@
     phone.py dragxy X1 Y1 X2 Y2         # drag inside a sheet/list; both ends guarded like tapxy
     phone.py scroll down|up
     phone.py back                       # edge swipe back
-    phone.py hidekb
+    phone.py hidekb                     # press the keyboard's Fertig/Done/Return key (may confirm the field)
     phone.py alert accept|dismiss [button label]   # payment/submit or unreadable alert: alert dismiss Abbrechen
     phone.py do "tap 3; type 5 663,30; tapt Weiter; screen"   # batch, one call
     phone.py close                      # end the Appium session (otherwise it is reused by the next call)
@@ -36,12 +36,15 @@ the first tap and re-checks each option before tapping it.
 Speed: the Appium session id is kept in <state>/session.json and reused (no new WDA session per call).
 
 Guardrails (steuerkit.adapters.taxfix.guardrails) check every tap, typed value, blind tap, drag and alert against the live screen
-before it reaches the phone: submit/pay/subscribe/legal-declaration/delete/logout controls are refused, blind taps
-and drags next to them too, and identifiers (Steuer-ID, IBAN, Steuernummer, passwords, codes, e-mail) are never
-typed. While an alert is open, taps, typing, blind taps, drags and select are refused: handle it with `alert`. On an
-alert about submitting/paying/deleting, or one whose text cannot be read, only an explicit cancel button may be
-pressed (`alert dismiss Abbrechen`); a plain accept/dismiss is refused there. scroll, back and hidekb press no
-control and are not checked. Refused steps stay with you.
+before it reaches the phone: submit/pay/subscribe/legal-declaration/delete/logout controls and buttons showing a
+euro price are refused, blind taps and drags next to them too, and so are taps on a control without text of its own
+(an icon) next to one. Identifiers (Steuer-ID, IBAN, Steuernummer, passwords, codes, e-mail) are never typed, also
+inside other text, and neither are control characters (newline, tab, WebDriver key codes). While an alert is open,
+taps, typing, blind taps, drags and select are refused: handle it with `alert`. On an alert about
+submitting/paying/deleting, or one whose text cannot be read, only an explicit cancel button may be pressed (`alert
+dismiss Abbrechen`); a plain accept/dismiss is refused there. scroll and back press no control and are not
+checked. hidekb is not checked either: it presses the keyboard's Fertig/Done/Return key, which in some apps also
+confirms the current field. Refused steps stay with you.
 """
 from __future__ import annotations
 
@@ -218,6 +221,9 @@ class Runner:
             raise Refused(v.reason)
 
     def _type_el(self, el: Element, text: str, live: Screen) -> None:
+        v = self.guard.check_typed_text(text)
+        if not v.ok:
+            raise Refused(v.reason)
         self._check_tap(el, live)
         if self.guard.is_sensitive_value(text) or self.guard.is_sensitive_field(el, live):
             raise Refused("sensitive field/value (Steuer-ID, IBAN, password, code) - leave it for the owner to type")
@@ -291,7 +297,7 @@ class Runner:
                 self._check_point(x1, y1, live)  # a short drag is a press: both ends must be safe to touch
                 self._check_point(x2, y2, live)
                 self.drv.drag(x1, y1, x2, y2)
-            elif cmd in ("scroll", "back", "hidekb"):  # press no control: not guarded
+            elif cmd in ("scroll", "back", "hidekb"):  # not guarded: no control (hidekb: a keyboard key) is pressed
                 self.fresh = False
                 if cmd == "scroll":
                     self.drv.scroll(a[0])

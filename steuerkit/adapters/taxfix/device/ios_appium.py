@@ -222,8 +222,11 @@ class IOSAppiumDriver:
                               {"duration": 0.3, "fromX": x1, "fromY": y, "toX": x2, "toY": y})
 
     def hide_keyboard(self) -> None:
+        """Press the keyboard key named Fertig, Done or Return (a key press, which in some apps also confirms the
+        current field); "Weiter"/"Next" is deliberately not named: it moves on to the next question. If none of
+        them can be pressed, Appium's own hideKeyboard is tried, which picks its own way (a key or a tap)."""
         try:
-            self.d.execute_script("mobile: hideKeyboard", {"keys": ["Fertig", "Done", "Return", "Weiter"]})
+            self.d.execute_script("mobile: hideKeyboard", {"keys": ["Fertig", "Done", "Return"]})
         except Exception:
             try:
                 self.d.hide_keyboard()
