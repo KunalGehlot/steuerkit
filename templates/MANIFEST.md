@@ -27,7 +27,7 @@ Rows marked EXAMPLE are placeholders. Delete them.
 
 | Staged file | What it holds | Retrieved on |
 |---|---|---|
-| EXAMPLE - delete: elster_<year>_Belege.md + the PDFs | Lohnsteuerbescheinigung(en), health-insurance and pension certificates as transcribed | <date> |
+| EXAMPLE - delete: the certificate PDFs; keep any markdown transcript (elster_<year>_Belege.md) outside `input/<year>/documents/`, e.g. in `work/<year>/`, or stage only one of PDF and transcript, else ingest extracts the certificate twice | Lohnsteuerbescheinigung(en), health-insurance and pension certificates as transcribed | <date> |
 
 ## Left out on purpose (and why)
 

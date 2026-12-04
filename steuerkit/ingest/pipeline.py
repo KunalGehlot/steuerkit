@@ -1,4 +1,5 @@
-"""ingest: documents + statements + your config answers -> work/ledger.json + work/review.md.
+"""ingest: documents + statements + your config answers -> work/<year>/ledger.json + work/<year>/review.md
+(then: review -> intake -> estimate -> package for any frontend).
 
 Re-running ingest keeps everything you already reviewed: facts are matched to the previous ledger
 by fingerprint (see identity.py), and matches keep their old id, status and (edited) value. A ledger

@@ -1,11 +1,11 @@
 """The ledger: every fact found for a tax year, with where it came from and whether you confirmed it.
 
-Only facts with status == "confirmed" count: they feed the entry sheet and the advice. Proposed facts
+Only facts with status == "confirmed" count: they feed the return (intake), the estimate, the packages for
+any frontend and the advice. Proposed facts
 wait for your review. A re-run of ingest keeps every decision, so rejected facts stay rejected.
 """
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 from typing import Any, Literal
@@ -150,6 +150,3 @@ class Ledger(BaseModel):
             # a fingerprint that comes back gets its old id; otherwise the next free number
             fact.id = known if known and self.get(known) is None else self.next_id(prefix)
         return self.adopt(fact)
-
-    def to_json(self) -> str:
-        return json.dumps(self.model_dump(), indent=2, ensure_ascii=False, default=str)

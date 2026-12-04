@@ -1,8 +1,9 @@
 """advise: profile + every statement + all ledgers -> savings, obligations, challenges, questions.
 
 Round 1 analyses; you answer the questions; round 2 re-analyses with your answers. Answers tied to
-a year become confirmed facts in that year's ledger (and from there the entry sheet); situation answers
+a year become confirmed facts in that year's ledger (and from there intake, the estimate and the packages); situation answers
 go to work/profile.json. Output: work/advice.md and work/advice.json.
+Next steps: intake -> estimate -> package.
 """
 from __future__ import annotations
 

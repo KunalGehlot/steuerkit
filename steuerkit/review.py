@@ -1,4 +1,5 @@
-"""Human review: nothing reaches the phone until you have confirmed it here."""
+"""Human review: only facts you confirm here count. Confirmed facts feed the return (intake), the estimate and
+the filing packages for any frontend (Mein ELSTER, generic, Taxfix)."""
 from __future__ import annotations
 
 from pathlib import Path

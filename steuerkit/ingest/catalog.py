@@ -1,7 +1,8 @@
-"""Field catalog for an employee's German income tax return, grouped the way Taxfix asks.
+"""Field catalog for an employee's German income tax return, grouped by the sections of the German return
+(the names match what Mein ELSTER, Taxfix and similar software ask).
 
 The catalog only names *what* to capture. It deliberately holds no tax rules (rates, caps,
-flat amounts): the filing software applies the law; ingest only supplies facts from your documents.
+flat amounts): the estimate and your filing software apply the law; ingest only supplies facts from your documents.
 """
 from __future__ import annotations
 
