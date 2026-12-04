@@ -13,7 +13,7 @@ llm:
 # Your history across years: decides which years are worth filing and which rules apply.
 # Anything left out is asked by `advise` and saved to work/profile.json. Values here win.
 profile:
-  arrived_in_germany: null           # YYYY-MM-DD of your first Anmeldung
+  arrived_in_germany: null           # "YYYY-MM-DD" of your first Anmeldung (quote it)
   home_country: null                 # selects a country preset (steuerkit/countries.py) that adds
                                      # home-country bank, remittance and airline patterns to the
                                      # statement detectors. Ships with: India. Any other country
@@ -25,7 +25,7 @@ profile:
   #   - {employer: "<employer>", type: werkstudent, country: DE, start: "YYYY-MM", end: "YYYY-MM"}
   #   - {employer: "<employer>", type: fulltime, country: DE, start: "YYYY-MM"}
   #   # type: fulltime | werkstudent | minijob | internship | freelance | abroad
-  # prior_returns: {"YYYY": none}    # per year: none | filed | assessed (Bescheid received)
+  # prior_returns: {"YYYY": none}   # quote the year and any date: "2019-10-01"    # per year: none | filed | assessed (Bescheid received)
 
 paths:
   # {year} is replaced by tax_year (or --year). `advise` reads the statements of every year folder.

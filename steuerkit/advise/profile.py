@@ -5,13 +5,14 @@ here in code, not by the model.
 """
 from __future__ import annotations
 
+import difflib
 import json
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any, Callable
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from steuerkit.config import Config
 from steuerkit.numbers import parse_date
@@ -38,6 +39,15 @@ def parse_month(s: str | None, *, end: bool = False) -> date | None:
     return date.fromordinal(nxt.toordinal() - 1)
 
 
+def _as_text(v: Any) -> Any:
+    """YAML turns an unquoted 2019-10-01 into a date and 2019 into an int; the profile stores text."""
+    if isinstance(v, date):  # datetime is a date too
+        return v.isoformat()
+    if isinstance(v, int) and not isinstance(v, bool):
+        return str(v)
+    return v
+
+
 class Degree(BaseModel):
     name: str = ""
     institution: str = ""
@@ -46,6 +56,8 @@ class Degree(BaseModel):
     end: str | None = None  # YYYY-MM (completion / expected end)
     completed: bool | None = None
     full_time: bool | None = None
+
+    _text = field_validator("start", "end", mode="before")(_as_text)
 
     def overlaps(self, year: int) -> bool:
         s = parse_month(self.start)
@@ -62,6 +74,8 @@ class Job(BaseModel):
     start: str | None = None
     end: str | None = None
 
+    _text = field_validator("start", "end", mode="before")(_as_text)
+
     def overlaps(self, year: int) -> bool:
         s = parse_month(self.start)
         e = parse_month(self.end, end=True) if self.end else None
@@ -72,6 +86,8 @@ class Job(BaseModel):
 
 
 class Profile(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
     arrived_in_germany: str | None = None  # date of first Anmeldung
     home_country: str | None = None
     first_degree: Degree | None = None
@@ -81,6 +97,13 @@ class Profile(BaseModel):
     prior_returns: dict[str, str] = Field(default_factory=dict)  # "2023": none | filed | assessed
     flags: dict[str, Any] = Field(default_factory=dict)
     answers: list[dict] = Field(default_factory=list)  # every advisor Q&A, for dedupe and context
+
+    _text = field_validator("arrived_in_germany", mode="before")(_as_text)
+
+    @field_validator("prior_returns", mode="before")
+    @classmethod
+    def _year_keys(cls, v: Any) -> Any:
+        return {str(k): val for k, val in v.items()} if isinstance(v, dict) else v
 
     # ------------------------------------------------------------------ dates
     @property
@@ -212,9 +235,27 @@ def profile_path(cfg: Config) -> Path:
     return cfg.work_root / "profile.json"
 
 
+def profile_error(source: str, e: ValidationError, prefix: str = "") -> str:
+    """One line per bad key, naming the file and the key; unknown keys get a 'did you mean'."""
+    known = list(Profile.model_fields)
+    lines = []
+    for err in e.errors():
+        loc = ".".join(str(x) for x in err["loc"])
+        if err["type"] == "extra_forbidden" and len(err["loc"]) == 1:
+            near = difflib.get_close_matches(str(err["loc"][0]), known, n=1)
+            hint = f" (did you mean {near[0]}?)" if near else f" (allowed: {', '.join(known)})"
+            lines.append(f"{source}: unknown key {prefix}{loc}{hint}")
+        else:
+            lines.append(f"{source}: {prefix}{loc}: {err['msg']}")
+    return "\n".join(lines)
+
+
 def load_profile(cfg: Config) -> Profile:
     p = profile_path(cfg)
-    prof = Profile.model_validate_json(p.read_text(encoding="utf-8")) if p.exists() else Profile()
+    try:
+        prof = Profile.model_validate_json(p.read_text(encoding="utf-8")) if p.exists() else Profile()
+    except ValidationError as e:
+        raise SystemExit(profile_error(str(p), e)) from None
     if cfg.profile:  # values written in config.yaml win over stored ones
         merged = prof.model_dump()
         for k, v in cfg.profile.items():
@@ -222,7 +263,10 @@ def load_profile(cfg: Config) -> Profile:
                 merged[k] = v
         if cfg.profile.get("jobs"):
             merged["jobs_complete"] = True
-        prof = Profile.model_validate(merged)
+        try:
+            prof = Profile.model_validate(merged)
+        except ValidationError as e:
+            raise SystemExit(profile_error("config.yaml", e, "profile.")) from None
     return prof
 
 
