@@ -87,8 +87,8 @@ re-verified against the PDF page it cites:
 2. every word of the label occurs on that page, and each `: `/`; `-separated part of the label
    occurs there in order (allowing column text and Kennzahlen in between).
 
-`checked: full` means the line was also read in the printed form during research; `confirmed`
-means the line was spot-checked in research or read off the page during curation, and both
+`checked: full` means the line was also read in the printed form when the data was compiled;
+`confirmed` means the line was spot-checked or read off the page during curation, and both
 automated checks passed. Lines that were only parsed automatically are not included.
 
 Lines added after an independent tax audit (Anlage N "davon mit eigenem oder zur Nutzung überlassenem
