@@ -123,6 +123,9 @@ class Person(_Model):
     private_health: float = 0            # basic private health and care insurance premiums paid
     other_insurance: float = 0           # liability, accident, term life … (sonstige Vorsorgeaufwendungen)
     ruerup: float = 0                    # Basisrente contributions
+    riester: float = 0                   # Riester contributions (Anlage AV; Zulage vs. deduction is not estimated)
+    foreign_exempt_income: float = 0     # foreign income exempt under a tax treaty, e.g. wages taxed abroad
+                                         # (Anlage N-AUS / AUS): raises the rate via the Progressionsvorbehalt
     loss_carryforward: float = 0         # remaining loss from the last Verlustfeststellungsbescheid
 
     @property
