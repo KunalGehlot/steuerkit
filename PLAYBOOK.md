@@ -1,9 +1,11 @@
 # Playbook: from a folder of documents to a return ready to submit
 
-> **Disclaimer.** Nothing here is tax advice or *Hilfeleistung in Steuersachen* within the meaning of § 2 StBerG.
-> This is a procedure for preparing your **own** return with self-help software that processes your data on your
-> own computer (except that `ingest` and `advise` send document contents to a model provider, see the README); its
-> authors examine no individual case. You are responsible for what you submit. For complex cases,
+> **Disclaimer.** Nothing here is tax advice. This is a procedure for preparing your **own** return with self-help
+> software that processes your data on your own computer (except that `ingest` and `advise` send document contents
+> to a model provider, see the README); its authors examine no individual case. § 2 Abs. 2 StBerG defines
+> *Hilfeleistung in Steuersachen* as "jede Tätigkeit in fremden Angelegenheiten im Anwendungsbereich dieses
+> Gesetzes, sobald sie eine rechtliche Prüfung des Einzelfalls erfordert"; who may give tax help as a business is
+> set by §§ 3 and 4 StBerG. You are responsible for what you submit. For complex cases,
 > consult a Steuerberater or, within its limits, a Lohnsteuerhilfeverein. steuerkit is not affiliated with,
 > endorsed or sponsored by the German tax administration or the operators of ELSTER, Taxfix SE, Buhl Data Service
 > GmbH (WISO Steuer), Verbraucherportal Deutschland GmbH (CHECK24 Steuer) or forium GmbH (SteuerGo); ELSTER® is a
@@ -89,8 +91,10 @@ app behaves, rules of judgement, review checklists, what happens after submissio
   why; password-protected files; and what is still missing.
   - Mask order, customer, account and policy numbers in staged file names and in the source paths in
     the manifest.
-- For ELSTER Belegabruf data (Lohnsteuerbescheinigung, health-insurer certificates), stage the PDF
-  plus a markdown transcript.
+- For ELSTER Belegabruf data (Lohnsteuerbescheinigung, health-insurer certificates), stage the PDF. If you also
+  write a markdown transcript of it, keep the transcript outside `input/<Y>/documents/` (for example in
+  `work/<Y>/`), or stage only one of the two: `ingest` reads both the PDF and a `.md` file in `documents/` and
+  would extract the same certificate twice.
 - Missing accounts show up only in the statements. A transfer to or from an account that isn't staged
   means one more statement to get.
 - **Leave out:**
@@ -202,7 +206,14 @@ app behaves, rules of judgement, review checklists, what happens after submissio
   - *Have a Steuerberater look at this*: something the estimator does not model or could not compute. Take these to
     a Steuerberater or a Lohnsteuerhilfeverein, or leave the item out with a written reason.
   - *Please check*: a rule applied with an assumption; confirm or correct the input.
-  - *Good to know*: context, such as a loss year or a carry-back option.
+  - *Good to know*: context, such as a loss year or a likely filing duty.
+  - Read the *Loss carry-back* flag if the year is a loss year. By law the loss is carried back first and deducted
+    from the two previous years before Sonderausgaben, even if those years owed no tax, so it can be used up without
+    a benefit. The carry-back is waived only on application and then entirely. The estimate assumes the waiver;
+    the owner decides before filing.
+  - A joint return with one church member (glaubensverschiedene Ehe) gets no church-tax estimate: the church tax is
+    shown as 0 and what was withheld is taken as final; the Finanzamt decides. The comparison `--compare` assumes
+    the joint application for the 50/50 split of shared deductions on separate assessment (§ 26a Abs. 2 EStG).
 - Read the **simplifications** at the end. They explain small differences to what your frontend or the Finanzamt
   will compute.
 - The estimate is the **expected result**: the loss or the income, tax, Soli, church tax and the refund or payment.
@@ -319,8 +330,11 @@ in A.
     `paths.work`). Run `python scripts/phone.py` without arguments for the command list.
   - It needs a Mac, Appium running and a signed WebDriverAgent (README, "Mac and iPhone setup"); check with
     `python -m steuerkit doctor`.
+  - `scripts/phone.py` is in the repository only. With a wheel install run the same runner as
+    `python -m steuerkit.adapters.taxfix.phone …`.
   - **Guardrails (code).** Every tap, typing, blind tap, drag and alert is checked before it reaches
-    the phone; `scroll`, `back` and `hidekb` press no control and are not checked.
+    the phone; `scroll`, `back` and `hidekb` press no control of the app and are not checked. `hidekb` presses
+    the keyboard's Fertig/Done/Return key, which in some apps also confirms the current field.
     - *Live re-read.* Before every acting step (tap, tapt, select, type, typet, tapxy, dragxy, alert)
       the runner re-reads the live screen and checks it, so a batch can't tap something that appeared
       after an earlier step. Ids in `tap N` / `type N` refer to the screen you last listed (`screen`);
@@ -330,25 +344,43 @@ in A.
       re-read at the end.
     - *Stop terms.* Taps, typing targets, `tapxy` and both `dragxy` endpoints whose visible label or
       value matches a stop term are refused, including blind points next to such a control. The terms
-      cover submit ("Zur Abgabe vorbereiten" / "Prepare for submission" included), sending or filing
-      ("Senden", "Send", "File now"), pay, payment and checkout steps ("Weiter zur Zahlung", "Zur
-      Kasse", "Continue to payment", "... € zahlen"), buy, subscriptions, trials and upgrades,
-      removing ("Entfernen", "Remove"), consent and declarations ("Ich stimme zu", "Vollmacht", "AGB
-      akzeptieren", "I confirm/declare/agree ..."), delete and log out, in German and English. Labels
-      are Unicode-normalised before matching (zero-width characters and non-breaking spaces don't hide
-      a term).
-    - *Alerts.* A named button whose label matches a stop term is refused. On an alert whose text is
+      cover submit ("Zur Abgabe vorbereiten" / "Prepare for submission" included), sending and filing
+      ("Senden", "(Ab/Ver)schicken", "Steuererklärung abschließen / übertragen / fertigstellen", "An das
+      Finanzamt übertragen", "File now", "... and file", a bare "File"), pay, payment and checkout steps
+      ("Weiter zur Zahlung", "Zur Kasse", "Continue to payment", a bare "Zahlung" / "Payment", "Zahlung" or
+      "payment" with a verb such as "bestätigen" / "confirm", "... und zahlen" at the end, "... € zahlen"),
+      buy, subscriptions and plans ("subscription", trials, upgrades, "freischalten" / "unlock", choosing a
+      plan, Tarif or Paket, "Premium holen" / "get premium"), "Face ID" / "Touch ID", irreversible steps
+      ("nicht rückgängig" / "cannot be undone"), removing and deleting ("Entfernen", "Remove", "löschen"),
+      consent and declarations ("Ich stimme zu", "Vollmacht", "AGB akzeptieren", "I confirm/declare/agree
+      ..."), and log out, in German and English. Labels are Unicode-normalised before matching
+      (zero-width characters and non-breaking spaces don't hide a term).
+    - *Prices and icons.* A tap on a control showing a euro price (an amount with cents, or "für / for
+      <amount>") is refused, and so is a tap on a control without text of its own (an icon) next to a stop
+      label.
+    - *Alerts.* A named button must exactly match one of the alert's buttons (`alert dismiss Zurück` is
+      refused when the button reads "Zurück zur Zahlung"), and a button whose label matches a stop term is
+      refused. On an alert whose text is
       about submitting, paying or deleting, or whose text can't be read, only a press of an explicit
       cancel button is allowed, e.g. `alert dismiss Abbrechen` (cancel terms: Abbrechen, Cancel, Nein,
       No, Zurück, Back, Nicht jetzt, Not now, Später, Later, Schließen, Close, Nicht erlauben, Don't
       allow; `guardrails.cancel_terms`). A plain `alert dismiss` or `alert accept` is refused there,
       because a plain dismiss presses a button by position and with three or more buttons that need
       not be Cancel. Harmless alerts (a notification permission prompt) can be accepted or dismissed.
-    - *Sensitive data.* Typing into identifier fields (IBAN, BIC, Steuer-ID, Steuernummer,
+    - *Sensitive fields.* Typing into identifier fields (IBAN, BIC, Steuer-ID, Steuernummer,
       Kontonummer, Tax ID, Tax number, Account number, Bank account, passwords, PINs, TANs, codes,
-      e-mail, secure text fields) is refused; a label to the left of a field on the same row counts.
-      So is typing a value that looks like an IBAN (any case, with spaces, dashes or an "IBAN" prefix),
-      a Steuer-ID, a Steuernummer (10 to 13 digit tax numbers too) or an e-mail address.
+      e-mail, secure text fields) is refused. A field counts by its label, also when the label sits to the
+      left on the same row, when the field is an accessible text container (type Other), when a question
+      further up has nothing in between, or when its internal name says so (for example `field_iban_value`).
+    - *Sensitive values.* A value is refused in any field, also inside other text ("Steuer-ID 12345678901",
+      "Konto DE89 ..."), if it contains an IBAN (any country, ISO 13616 checksum, any case or
+      separators), a Steuer-ID, a Steuernummer, any number of 10 or more digits (spaces, dashes,
+      underscores, dots and slashes between groups don't hide it) or an e-mail address. Amounts
+      ("41250,00", "1.234,56") and dates pass. Control characters (newline, tab, WebDriver key codes) are
+      never typed.
+    - *Known over-refusals.* An English deductions row containing "subscription", a label ending in
+      "... und Zahlen", a tappable summary row that shows an amount with cents, and a list of numbers
+      whose digits total 10 or more are refused although harmless; the owner does that step by hand.
     - *Config.* `guardrails.extra_stop_terms`, `extra_sensitive_field_terms` and
       `extra_sensitive_value_patterns` add to the defaults; `stop_terms` etc. replace them (rarely
       wanted). Unknown keys in `config.yaml` are an error naming the key.
@@ -439,7 +471,7 @@ Taxfix changes its screens over time; Mein ELSTER and other frontends behave dif
 - The address of the filing year is not asked again in Personal details. It appears elsewhere (journeys, workplace).
 
 ### A.8 Loss years, "legally required to file", freelance
-- **Loss carry-forward:** in Personal details, when the result is negative, Taxfix asks how to offset the loss. Choose "Set off against next tax year(s)" when there was no income in the previous years (carry-back gives nothing). With a positive result the question is not asked. There is no separate loss line on the result screen. The loss equals total income (Gesamtbetrag der Einkünfte), not taxable income. Special expenses do not increase a loss.
+- **Loss carry-forward:** in Personal details, when the result is negative, Taxfix asks how to offset the loss. Choose "Set off against next tax year(s)" (the waiver of the carry-back) unless you want the loss set against the previous years' income: by law the carry-back is the default, comes before Sonderausgaben and is applied even when those years owed no tax, so the loss can be used up there without a benefit. The estimate assumes the waiver. With a positive result the question is not asked. There is no separate loss line on the result screen. The loss equals total income (Gesamtbetrag der Einkünfte), not taxable income. Special expenses do not increase a loss.
 - **Taxfix does not know other years' losses.** For a later year it shows a refund as if no loss existed. The Finanzamt applies the determined loss afterwards.
 - **"You are legally required to file":** the result screen can show this label (with a reason such as "more than 410 EUR wage replacement benefits") even when no wage replacement exists and the tax equals the plain tariff. In practice it behaved like a generic label that is not driven by an entry and does not change the calculation. Check it against your own filing-duty analysis. Do not change entries to make it disappear. Whether the return is truly mandatory comes from §46 EStG (see B.12).
 - **Adding freelance income later:** About you -> Main activities -> add "Freelance/business". Follow-ups appear, prefilled "Answer from <year>": small-business rule (Kleinunternehmer) yes/no, special circumstances, specific conditions. Read each. A new category "Self-employed" appears. Fill: description, trips/home/training/phone for self-employment (No unless true), equipment, other expenses. "Type of business activity": start date, "registered" No, profession (Taxfix may say the profession counts as freelance work; confirm with Ok if right). "Income -> Enter total amount" takes cents. No Steuernummer was asked. Taxfix rounds the profit down in the breakdown and offsets a small side income through the hardship compensation (Härteausgleich).

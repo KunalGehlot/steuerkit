@@ -10,15 +10,15 @@ frontend.
 
 > **Please read first.**
 >
-> - **Not tax advice and no Hilfeleistung in Steuersachen.** § 2 Abs. 2 StBerG defines *Hilfeleistung in
->   Steuersachen* as "jede Tätigkeit in fremden Angelegenheiten im Anwendungsbereich dieses Gesetzes, sobald sie eine
->   rechtliche Prüfung des Einzelfalls erfordert". steuerkit is self-help software: it processes your own data on
->   your own computer (only `ingest` and `advise` send document contents to a model provider, see
->   [Models, cost, privacy](#models-cost-privacy)), and its authors examine no individual case. Under the StBerG, tax help as a business is
->   reserved to those authorised to give it, such as the persons named in § 3 StBerG (among others
->   Steuerberater, Steuerbevollmächtigte, Rechtsanwälte, Wirtschaftsprüfer, vereidigte Buchprüfer) and, within their limits,
->   Lohnsteuerhilfevereine (§ 4 StBerG). For a complex case, consult one of them. Don't use steuerkit to prepare
->   other people's returns as a business. **You are responsible for your return** and for every value you submit.
+> - **Not tax advice.** steuerkit is self-help software that processes your own data on your own computer (only
+>   `ingest` and `advise` send document contents to a model provider, see
+>   [Models, cost, privacy](#models-cost-privacy)); its authors examine no individual case. § 2 Abs. 2 StBerG
+>   defines *Hilfeleistung in Steuersachen* as "jede Tätigkeit in fremden Angelegenheiten im Anwendungsbereich
+>   dieses Gesetzes, sobald sie eine rechtliche Prüfung des Einzelfalls erfordert". Who may give tax help as a
+>   business is set by § 3 StBerG (among others Steuerberater, Steuerbevollmächtigte, Rechtsanwälte,
+>   Wirtschaftsprüfer, vereidigte Buchprüfer) and, within their limits, § 4 StBerG (Lohnsteuerhilfevereine). For a
+>   complex case, consult one of them. Don't use steuerkit to prepare other people's returns as a business.
+>   **You are responsible for your return** and for every value you submit.
 > - **Not affiliated.** steuerkit is not affiliated with, endorsed or sponsored by the German tax administration
 >   (Bundeszentralamt für Steuern, the tax authorities of the Länder, the operators of ELSTER), Taxfix SE, Buhl Data
 >   Service GmbH (WISO Steuer), Verbraucherportal Deutschland GmbH (CHECK24 Steuer) or forium GmbH (SteuerGo).
@@ -139,9 +139,28 @@ runner needs a Mac, Xcode and Appium ([Taxfix adapter](#taxfix-adapter-optional)
 | Anlage EÜR | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Anlage S, Anlage G | no official PDF (electronic only), so no lines | | | | |
 
+Lines worth knowing about, all verified against the printed forms:
+
+- **Anlage KAP** Zeile 5 (Kz 202 / 402): the application to review the withholding on certain capital income
+  (§ 32d Abs. 4 EStG); Zeile 6 (Kz 203 / 403): the declaration of a church member whose banks withheld
+  Kapitalertragsteuer but no church tax.
+- **Anlage Vorsorgeaufwand** Zeile 12 (Kz 322 / 422): the contributions in Zeile 11 that give no claim to
+  Krankengeld; the employer's tax-free subsidy to private health insurance (Nr. 24 b of the wage-tax certificate,
+  Kz 361 / 461).
+- **Anlage N** commute: the kilometres by car (Kz 112) and, for 2023 to 2025, the kilometres by public transport
+  (printed without a Kennzahl). The public-transport kilometres are not mapped for 2022, where the form prints them
+  as a column of Zeile 35.
+- **Anlage Sonderausgaben** Zeile 4: the church tax withheld by the employer (from the wage-tax certificate) plus
+  any church tax you paid directly. Church tax withheld on capital income does not go there.
+
 Not mapped in any year: Anlage S/G (the profit is listed with its Anlage, without a Zeile), Anlage AV (no line for
-the contribution amount), the costs of a doppelte Haushaltsführung (several lines, no total), Anlage N-AUS. See
+the contribution amount), Anlage KAP-INV (investment funds), the costs of a doppelte Haushaltsführung (several
+lines, no total), Anlage N-AUS, and the own-share lines of a single parent on Anlage Kind. See
 `steuerkit/forms/data/SOURCES.md`.
+
+A package is not written if a text field of the return holds something that looks like an identifier (an IBAN, a
+Steuer-ID or Steuernummer, a long number, an e-mail address): the CLI prints `nothing written: …` with the field.
+Identifiers are typed by you, never carried in the return file.
 
 ### What the estimator computes
 
@@ -155,17 +174,28 @@ shows its amount and its legal basis with the source URL.
     and cap, actual public-transport costs, Homeoffice-Tagespauschale, Arbeitsmittel, training, travel, union fees
     and others, less employer reimbursements);
   - Progressionsvorbehalt (§ 32b) for wage replacement benefits and treaty-exempt foreign income;
-  - Vorsorgeaufwendungen (Altersvorsorge, basic health and care insurance, other insurance within its cap);
+  - Vorsorgeaufwendungen (Altersvorsorge, basic health and care insurance, other insurance within its cap); the
+    employer's tax-free subsidy to private health insurance is subtracted from the premiums (§ 10 Abs. 2 Satz 1
+    Nr. 1 EStG);
   - Sonderausgaben: church tax, donations, party donations (§ 34g reduction first), first-degree costs, childcare
     costs, Schulgeld, Sonderausgaben-Pauschbetrag;
-  - außergewöhnliche Belastungen above the zumutbare Belastung, Behinderten-Pauschbetrag, Pflege-Pauschbetrag;
+  - außergewöhnliche Belastungen above the zumutbare Belastung, Behinderten-Pauschbetrag (by Grad der
+    Behinderung, or the higher amount for Merkzeichen H, Bl or TBl), the Fahrtkostenpauschale for disabled people
+    (§ 33 Abs. 2a EStG, counted with the außergewöhnliche Belastungen) and the Pflege-Pauschbetrag;
   - Entlastungsbetrag für Alleinerziehende; Kinderfreibetrag and BEA-Freibetrag against Kindergeld
     (Günstigerprüfung, § 31);
   - loss year (Verlustfeststellung) and loss carried forward with the Mindestbesteuerung (§ 10d);
   - § 35a reductions; Soli; church tax by Land;
   - capital income: Abgeltungsteuer with Sparer-Pauschbetrag, loss offset, foreign tax credit, and the
-    Günstigerprüfung (§ 32d Abs. 6) when requested;
-  - joint vs. separate assessment for a married couple (`estimate --compare`).
+    Günstigerprüfung (§ 32d Abs. 6) when requested. For church members the Abgeltungsteuer is reduced by a share of
+    the church tax (§ 32d Abs. 1 Satz 3 to 5) and the church tax on it is computed (§ 51a Abs. 2d); the church tax
+    the banks withheld is credited against it;
+  - a "filing is likely mandatory" note when the figures show a case of § 46 Abs. 2 Nr. 1, 2 or 3a EStG (side income
+    or benefits above the limit, tax class VI, a couple with tax class V or VI); the other cases of § 46 are not
+    checked;
+  - joint vs. separate assessment for a married couple (`estimate --compare`). Separate assessment assumes the joint
+    application for the 50/50 split of Sonderausgaben, außergewöhnliche Belastungen and § 35a amounts (§ 26a
+    Abs. 2 EStG).
 - **With stated simplifications:** listed at the end of every `estimate.md`, for example: amounts kept in cents
   where the Finanzamt rounds to full euros; home-office and commute days assumed not to overlap; a business profit
   taken as receipts minus expenses; child ages from the birth year only; church tax without Kappung, Kirchgeld or
@@ -180,16 +210,29 @@ Steuerberater flags are:
 |---|---|
 | Value not verified | a statutory value has no sourced entry for the year; the item that needs it is left out |
 | Tax not computed | the tariff of the year is not verified (a year outside 2022–2026) |
-| Capital income | the capital tax could not be computed; withholding is taken as final |
+| Capital income | the capital tax could not be computed; the banks' withholding is taken as final |
 | Foreign income (Anlage N-AUS / AUS) | treaty-exempt foreign income: treaty allocation, the 183-day rule and foreign Werbungskosten are not checked |
-| Foreign income (Anlage AUS) | foreign capital income: the foreign tax credit is simplified and treaty rates are not checked |
+| Foreign capital income (Anlage KAP) | foreign capital income without German withholding: declare it on Anlage KAP (the foreign tax under the creditable-tax line); the foreign tax credit is simplified and treaty rates are not checked |
 | Double household | doppelte Haushaltsführung is not modelled in detail |
 | VAT | a business that charges VAT: VAT return, input tax and VAT in the EÜR are not modelled |
 | Trade tax | a trade (Anlage G): Gewerbesteuer and its credit (§ 35 EStG) are not modelled |
 | Rental income | Anlage V: depreciation (AfA), the split of Werbungskosten and maintenance spreading are not modelled |
 | Child allowance transfer | the other parent's allowances are taken as transferred to you; the conditions are not checked |
-| Church tax (konfessionsverschiedene Ehe) | only one spouse is a church member: the split of the base and Kirchgeld are not modelled |
+| Church tax (glaubensverschiedene Ehe) | a joint return with only one church member: no church tax is estimated (shown as 0) and the church tax withheld is taken as final; the Land church-tax law decides what falls on that spouse, and a besonderes Kirchgeld may apply |
 | Top tax rate | the zvE reaches the top tariff zone |
+
+Examples of the other two levels (the full set is in `estimate.md`):
+
+- *Please check:* **Loss carry-back.** By law a loss is first carried back to the two previous years (§ 10d Abs. 1
+  EStG; the amount is capped), and deducted there before Sonderausgaben and außergewöhnliche Belastungen, even if
+  those years owed no tax and the loss is used up without a benefit. The carry-back is waived only on application,
+  and then entirely. The estimate assumes that application and shows the whole loss as carried forward; decide
+  before filing. Further *check* flags: a church member without a Bundesland, church tax on capital income that
+  could not be computed, private health insurance premiums without an employer subsidy entered (or a subsidy above
+  the premiums), Riester contributions (the Zulage comparison is not done), and the child-age cases.
+- *Good to know:* **Filing is likely mandatory** (§ 46 Abs. 2 Nr. 1, 2, 3a as implemented), loss determination,
+  unused deductions, capital losses that remain, and a note that maintenance payments (Unterhalt, Realsplitting),
+  pensions, Versorgungsbezüge and the Altersentlastungsbetrag are not modelled.
 
 ## Statutory data and verification
 
@@ -205,8 +248,8 @@ Steuerberater flags are:
 - **Tests check the data.** Every entry must be complete; a numeric value must appear in its own quote (with
   listed, separately checked exceptions); tariff coefficients must appear in the quoted formulas; and the tariff and
   Soli must reproduce all 110 cases of `tests/data/bmf_golden.json`, taken from the BMF calculator
-  (bmf-steuerrechner.de), Grundtarif and Splitting, 2022–2026. A sample of values is also cross-checked against the
-  research reports, and some entries carry corroborating sources from Land finance administrations.
+  (bmf-steuerrechner.de), Grundtarif and Splitting, 2022–2026. Some entries also carry
+  corroborating sources from Land finance administrations (`corroborating_sources`).
 - **Form lines come from the official forms.** `steuerkit/forms/data/<year>.json` maps each value to the Zeile and
   Kennzahl of the official Vordruck, with the label as printed, the PDF's URL and page, and the form version and
   sha256 in `forms.json`. Every line was checked against the PDF page it cites (the Kennzahl next to the printed line
@@ -231,7 +274,7 @@ Global options come before the command: `-c/--config PATH` (default `config.yaml
 | `python -m steuerkit package RETURN.yaml [--target elster\|generic\|taxfix\|all] [--out DIR]` | write filing packages (default target `elster`, default folder `work/<year>/package`) |
 | `python -m steuerkit demo [--out DIR] [--persona NAME]` | offline demo on synthetic data |
 | `python -m steuerkit doctor` | Taxfix adapter: check the Appium/WebDriverAgent connection to the iPhone |
-| `python scripts/phone.py …` | Taxfix adapter: guarded phone runner ([Driving the phone](#driving-the-phone)) |
+| `python scripts/phone.py …` | Taxfix adapter: guarded phone runner ([Driving the phone](#driving-the-phone)); with a wheel install `python -m steuerkit.adapters.taxfix.phone …` |
 
 A typical year:
 
@@ -330,7 +373,9 @@ and the lessons about the app's behaviour.
 #### Driving the phone
 
 `scripts/phone.py` drives the real Taxfix app on your iPhone; it is the only way steuerkit touches the phone. It
-runs **one command or one batch at a time**, so whoever enters the data looks at the screen between steps:
+runs **one command or one batch at a time**, so whoever enters the data looks at the screen between steps. With a
+wheel install (`pip install`) `scripts/phone.py` is not there (it is in the repository only); the same runner is
+`python -m steuerkit.adapters.taxfix.phone …`, with the same commands:
 
 ```bash
 python scripts/phone.py screen [--shot]          # numbered element list (+ screenshot)
@@ -344,7 +389,7 @@ python scripts/phone.py tapxy 196 700            # tap a point (guarded like tap
 python scripts/phone.py dragxy 200 600 200 300   # drag (both ends guarded)
 python scripts/phone.py scroll down|up
 python scripts/phone.py back
-python scripts/phone.py hidekb
+python scripts/phone.py hidekb                   # presses the keyboard's Fertig/Done/Return key
 python scripts/phone.py alert accept|dismiss [label]   # on a payment/submit alert only: alert dismiss Abbrechen
 python scripts/phone.py do "tap 3; type 5 663,30; tapt Weiter; screen"   # batch
 python scripts/phone.py close                    # end the Appium session
@@ -353,8 +398,9 @@ python scripts/phone.py close                    # end the Appium session
 - `-c/--config PATH` selects the config file (default: `config.yaml` in the current directory). State (last screen,
   Appium session, screenshots) is kept in `<work>/phone/`. Run `python scripts/phone.py` without arguments for the
   command list.
-- Every tap, typing, blind tap, drag and alert passes the guardrails below; `scroll`, `back` and `hidekb` do not.
-  The runner re-reads the live screen before each acting step. A refusal or a driver error stops the batch; you then
+- Every tap, typing, blind tap, drag and alert passes the guardrails below. `scroll`, `back` and `hidekb` press no
+  control of the app and are not checked; but `hidekb` presses the keyboard's Fertig/Done/Return key, which in some
+  apps also confirms the current field. The runner re-reads the live screen before each acting step. A refusal or a driver error stops the batch; you then
   do that step yourself on the phone. List the screen (`screen`) before using ids from it.
 - Device layer: `steuerkit/adapters/taxfix/device/base.py` defines a `Driver` protocol. `IOSAppiumDriver` drives the
   real iPhone through Appium XCUITest/WebDriverAgent; `FixtureDriver` replays synthetic screens offline (demo and
@@ -364,17 +410,24 @@ python scripts/phone.py close                    # end the Appium session
 #### Guardrails enforced by code
 
 Every tap, typing, blind tap, drag and alert passes these checks before it reaches the device
-(`steuerkit/adapters/taxfix/guardrails.py`, `steuerkit/adapters/taxfix/phone.py`). `scroll`, `back` and `hidekb`
-press no control and are **not** checked.
+(`steuerkit/adapters/taxfix/guardrails.py`, `steuerkit/adapters/taxfix/phone.py`). `scroll` and `back` press no
+control and are **not** checked; neither is `hidekb`, which presses the keyboard's Fertig/Done/Return key (in some
+apps that also confirms the current field).
 
 | Risk | What happens |
 |---|---|
-| Submitting (including *Zur Abgabe vorbereiten* / *Prepare for submission*), sending or filing (*Senden*, *Send*, *File now*), paying and checkout steps (*Weiter zur Zahlung*, *Zur Kasse*, *Continue to payment*, *… € zahlen*), buying, subscriptions, trials and upgrades, removing (*Entfernen*, *Remove*), consent and declarations (*Ich stimme zu*, *Vollmacht*, *AGB akzeptieren*, *I confirm/declare/agree …*), deleting, logging out | A tap or typing target, a `tapxy` point or either end of a `dragxy` whose visible label or value matches a stop term (German and English) is refused, including a blind point next to such a control. Labels are Unicode-normalised before matching, so zero-width characters and non-breaking spaces don't hide a term. Internal accessibility names (e.g. `answer::submit`) and text inputs are deliberately not stops. |
+| Submitting, sending, filing and payment | A tap or typing target, a `tapxy` point or either end of a `dragxy` whose visible label or value matches a stop term (German and English) is refused. The terms cover submitting (*Abgeben*, *Zur Abgabe vorbereiten*, *Submit*, *Prepare for submission*), sending and filing (*Senden*, *(Ab/Ver)schicken*, *Steuererklärung abschließen / übertragen / fertigstellen*, *An das Finanzamt übertragen*, *File now*, *… and file*, a bare *File*), payment and checkout (*Weiter zur Zahlung*, *Zur Kasse*, *Continue to payment*, a bare *Zahlung* / *Payment*, *Zahlung* or *payment* with a verb such as *bestätigen* / *confirm*, *… und zahlen* at the end, *… € zahlen*), buying, subscriptions and plans (*Abonnement*, *subscription*, *trial*, *upgrade*, *freischalten* / *unlock*, choosing a plan, Tarif or Paket, *Premium holen* / *get premium*), *Face ID* / *Touch ID*, irreversible steps (*nicht rückgängig* / *cannot be undone*), removing and deleting (*Entfernen*, *Remove*, *löschen*), consent and declarations (*Ich stimme zu*, *Vollmacht*, *AGB akzeptieren*, *I confirm/declare/agree …*) and logging out. Labels are Unicode-normalised before matching, so zero-width characters and non-breaking spaces don't hide a term. Internal accessibility names (e.g. `answer::submit`) and text inputs are deliberately not stops. |
+| Price buttons and icons | A tap on a control showing a euro price (an amount with cents, or *für / for <amount>*) is refused, as is a blind tap next to one. A tap on a control without text of its own (an icon, such as a chevron) next to a stop label is refused, because the icon would trigger the same action. |
 | The live screen | Before every acting step (`tap`, `tapt`, `select`, `type`, `typet`, `tapxy`, `dragxy`, `alert`) the runner re-reads the live screen and checks it, so a batch can't tap something that appeared after an earlier step. Ids in `tap N` / `type N` refer to the screen you last listed with `screen`; the runner finds that element again on the live screen and refuses with "the screen changed since [N] was listed; run screen" if it isn't there. While an alert is open, taps and typing are refused; handle the alert first. A driver error also stops the batch, and the screen is always re-read at the end. |
-| Alerts | A named alert button whose label matches a stop term is refused. On an alert whose text is about submitting, paying or deleting, or whose text can't be read, only a press of an explicit cancel button is allowed, e.g. `alert dismiss Abbrechen` (cancel terms: Abbrechen, Cancel, Nein, No, Zurück, Back, Nicht jetzt, Not now, Später, Later, Schließen, Close, Nicht erlauben, Don't allow; configurable as `guardrails.cancel_terms`). A plain `alert dismiss` or `alert accept` is refused there, because a plain dismiss presses a button by position and with three or more buttons that need not be Cancel. Harmless alerts (e.g. a notification permission prompt) can be accepted or dismissed. |
-| IBAN, BIC, Steuer-ID, Steuernummer, Kontonummer, passwords, PINs/TANs, codes, e-mail | Typing into such a field is refused (by label, German or English: *Tax ID*, *Tax number*, *Account number*, *Bank account*; a label to the left of a field on the same row counts; secure text fields too). So is typing a value that looks like an IBAN (any case, with spaces, dashes or an "IBAN" prefix), a Steuer-ID, a Steuernummer (including 10 to 13 digit tax numbers) or an e-mail address. **You** type those on the phone. |
+| Alerts | A named button must exactly match one of the alert's buttons (`alert dismiss Zurück` is refused when the button reads *Zurück zur Zahlung*), and a button whose label matches a stop term is refused. On an alert whose text is about submitting, paying or deleting, or whose text can't be read, only a press of an explicit cancel button is allowed, e.g. `alert dismiss Abbrechen` (cancel terms: Abbrechen, Cancel, Nein, No, Zurück, Back, Nicht jetzt, Not now, Später, Later, Schließen, Close, Nicht erlauben, Don't allow; configurable as `guardrails.cancel_terms`). A plain `alert dismiss` or `alert accept` is refused there, because a plain dismiss presses a button by position and with three or more buttons that need not be Cancel. Harmless alerts (e.g. a notification permission prompt) can be accepted or dismissed. |
+| IBAN, BIC, Steuer-ID, Steuernummer, Kontonummer, passwords, PINs/TANs, codes, e-mail | Typing into such a field is refused. The field counts as sensitive by its label (German or English, e.g. *Tax ID*, *Tax number*, *Account number*, *Bank account*), also when the label sits to the left on the same row, when it is an accessible text container (type *Other*), when it is a question further up with nothing in between, or when its internal name says so (e.g. `field_iban_value`); secure text fields too. **You** type those on the phone. |
+| Identifiers inside what is typed | A value is refused, in any field and also inside other text (*"Steuer-ID 12345678901"*, *"Konto DE89 …"*), if it contains an IBAN (any country, with the ISO 13616 checksum; any case, spaces, dashes or other separators), a Steuer-ID, a Steuernummer, any number of 10 or more digits (spaces, dashes, underscores, dots and slashes between groups don't hide it) or an e-mail address. Amounts (*41250,00*, *1.234,56*) and dates pass. Control characters (newline, tab, WebDriver key codes) are never typed. |
 | A refused step in a batch | The rest of the batch is not run, and the refusal is printed first. |
 | Wiping app data | The Appium session runs with `noReset: true`, so Taxfix is never reinstalled or cleared. `device.extra_capabilities` can't override safety settings (`noReset`, `fullReset`, `autoAcceptAlerts`, `autoDismissAlerts`, `bundleId`, `udid`): starting the session fails with an error. |
+
+Known over-refusals (the guard errs on the side of stopping; you do that step by hand): an English deductions row
+containing *subscription*, a label ending in *… und Zahlen*, a tappable summary row that shows an amount with cents,
+and a list of numbers whose digits total 10 or more.
 
 Configuration under `guardrails:` in `config.yaml` (defaults in `steuerkit/config.py`): `extra_stop_terms`,
 `extra_sensitive_field_terms` and `extra_sensitive_value_patterns` **add** to the defaults; use these. `stop_terms`,
@@ -395,7 +448,8 @@ These controls are how the workflow is meant to be used. No code enforces them:
   plan, submits or pays. (The code refuses those controls when their label matches a stop term; the procedure
   covers whatever a future app version labels differently.)
 - Don't scroll, drag or swipe on plan or payment screens. `scroll`, `back` and `hidekb` are not guarded, and a drag
-  over a price card can select it.
+  over a price card can select it. `hidekb` presses the keyboard's Fertig/Done/Return key, which in some apps also
+  confirms the field.
 - No ELSTER import, bank linking or uploads into Taxfix.
 
 #### Mac and iPhone setup (phone runner only)
@@ -460,9 +514,11 @@ again.
 **Rulebook areas** (each rule marked *settled* or *arguable*): study (second degree, loss carryforward, the 7-year
 loss window), arriving (foreign income before arrival, costs before moving, blocked account), working (Werkstudent
 refunds, first job mid-year, job move, job search, work expenses), abroad (foreign capital income, support for
-relatives abroad) and guards (language courses, payment-year rule § 11 EStG, reimbursements and scholarships). Some
-rules also note how the Taxfix app handles the case. The rulebook was last checked against its sources in November
-2026.
+relatives abroad) and guards (language courses, payment-year rule § 11 EStG, reimbursements and scholarships), plus
+short general rules for self-paid medical costs, household services (§ 35a), donations and wage-replacement benefits.
+Some rules also note how the Taxfix app handles the case. The rulebook was built for people who arrived in Germany,
+study or start a first job, and has no rules for, among others, children, rental income, a business or investment
+funds. The rulebook was last checked against its sources in November 2026.
 
 **Country presets.** `profile.home_country` selects a preset in `steuerkit/countries.py`, which adds home-country
 patterns to the statement detectors (banks, remittance channels, airlines, platforms, education lenders) and a few
@@ -531,13 +587,23 @@ sourced facts to the analysis (for example the BMF country group for support pay
 ## Limits
 
 - **Not modelled by the estimator** (flagged where it applies): maintenance payments (Unterhalt, § 33a Abs. 1;
-  Realsplitting), pensions, Versorgungsbezüge and the Altersentlastungsbetrag, church tax on capital income (the
-  banks' withholding is taken as final), Gewerbesteuer and its credit (§ 35 EStG), VAT, depreciation and the details
-  of rental income, the details of a doppelte Haushaltsführung, the Ausbildungsfreibetrag (§ 33a Abs. 2), the
-  Riester Zulage comparison (nothing is deducted for Riester), a loss carry-back (§ 10d Abs. 1), Kappung and
-  Kirchgeld, and the conditions of a child-allowance transfer.
-- **Forms:** no lines for 2026 except Anlage EÜR (forms not yet published on 2026-12-04), none for Anlage S/G, AV and
-  N-AUS. Anlage Kind covers childcare costs and Schulgeld; the child's details are typed by you.
+  Realsplitting), pensions, Versorgungsbezüge and the Altersentlastungsbetrag, Gewerbesteuer and its credit (§ 35
+  EStG), VAT, depreciation and the details of rental income, the details of a doppelte Haushaltsführung, the
+  Ausbildungsfreibetrag (§ 33a Abs. 2), the Riester Zulage comparison (nothing is deducted for Riester), and the
+  conditions of a child-allowance transfer. Church tax is computed without Kappung and Kirchgeld, and not at all for
+  a joint return with only one church member (glaubensverschiedene Ehe). A loss carry-back (§ 10d Abs. 1) is not
+  computed: the estimate assumes you waive it, which is possible only on application and then for the whole
+  carry-back ("insgesamt", § 10d Abs. 1 Satz 6 EStG).
+- **Absent, not even flagged:** investment funds (Anlage KAP-INV, Vorabpauschale, Teilfreistellung) are neither
+  modelled nor mapped to a line; the own-share lines of a single parent on Anlage Kind are not used. Enter such
+  items in your frontend by hand.
+- **Forms:** no lines for 2026 except Anlage EÜR (the 2026 Vordrucke were not yet published on 2026-12-04), none for
+  Anlage S/G, AV, N-AUS and KAP-INV. Anlage Kind covers childcare costs and Schulgeld; the child's details are typed
+  by you. The public-transport kilometres on Anlage N are not mapped for 2022.
+- **No check of a finished return for unclaimed deductions.** Nothing deterministic compares a completed return with
+  what you might still claim. `intake` asks a fixed set of questions and the bank-statement detectors in `advise`
+  are code, but the opportunity analysis in `advise` is done by a model against the rulebook, whose scope is
+  limited (see [`advise`](#advise-across-all-your-years)).
 - **Model output is checked, not trusted:** every ingested fact cites its source and waits for your review; the
   advice is a starting point with its evidence, not a decision.
 - **Frontends:** the generic sheet was not tested against WISO Steuer, CHECK24 Steuer or SteuerGo. Taxfix changes its
