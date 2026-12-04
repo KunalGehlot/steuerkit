@@ -99,3 +99,18 @@ def test_demo_persona_writes_packages(offline, tmp_path, capsys):  # noqa: F811
 def test_demo_rejects_an_unknown_persona(offline, tmp_path):  # noqa: F811
     with pytest.raises(SystemExit, match="unknown persona"):
         cli.main(["demo", "--out", str(tmp_path / "d"), "--persona", "nobody"])
+
+
+def test_package_refuses_an_identifier_in_a_text_field_without_traceback(tmp_path, capsys):
+    import yaml
+
+    from steuerkit import cli
+
+    ret = {"year": 2024, "persons": [{"id": "A", "employments": [
+        {"employer": "Muster GmbH DE89 3704 0044 0532 0130 00", "gross_wage": 30000}]}]}
+    path = tmp_path / "return.yaml"
+    path.write_text(yaml.safe_dump(ret), encoding="utf-8")
+    assert cli.main(["package", str(path), "--out", str(tmp_path / "pkg")]) == 1
+    err = capsys.readouterr().err
+    assert "nothing written" in err and "employer" in err
+    assert not (tmp_path / "pkg").exists() or not any((tmp_path / "pkg").rglob("*.md"))

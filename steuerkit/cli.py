@@ -143,12 +143,17 @@ def cmd_estimate(args: argparse.Namespace) -> int:
 
 
 def cmd_package(args: argparse.Namespace) -> int:
-    from steuerkit.adapters.base import ADAPTERS, render_all
+    from steuerkit.adapters.base import ADAPTERS, IdentifierInPackage, render_all
 
     ret = _read_return(args.return_file)
     targets = list(ADAPTERS) if args.target == "all" else [args.target]
     out = Path(args.out) if args.out else Path("work") / str(ret.year) / "package"
-    for f in render_all(ret, out, targets):
+    try:
+        files = render_all(ret, out, targets)
+    except IdentifierInPackage as e:
+        print(f"nothing written: {e}", file=sys.stderr)
+        return 1
+    for f in files:
         print(f)
     return 0
 
