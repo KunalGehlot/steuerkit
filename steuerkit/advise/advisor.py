@@ -308,8 +308,9 @@ def write_advice(work_root: Path, advice: dict, rows: list[YearRow], analysis: A
         L += ["", "## Next", ""]
         for y in file_years:
             L.append(f"- {y}: put that year's documents and statements in `input/{y}/`, then "
-                     f"`python -m steuerkit --year {y} ingest && python -m steuerkit --year {y} review`, "
-                     f"then write `work/{y}/taxfix-entry.md` (see PLAYBOOK.md)")
+                     f"`python -m steuerkit --year {y} ingest && python -m steuerkit --year {y} review && "
+                     f"python -m steuerkit --year {y} intake`, then `python -m steuerkit estimate "
+                     f"work/{y}/return.yaml` and `python -m steuerkit package work/{y}/return.yaml` (see PLAYBOOK.md)")
     path = work_root / "advice.md"
     path.write_text("\n".join(L) + "\n", encoding="utf-8")
     return path
