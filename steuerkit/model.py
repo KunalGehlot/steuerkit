@@ -39,6 +39,7 @@ class Employment(_Model):
     unemployment_employee: float = 0     # employee's unemployment insurance contributions
     wage_replacement: float = 0          # e.g. Kurzarbeitergeld shown on the certificate (Progressionsvorbehalt)
     tax_free_commute_benefits: float = 0  # tax-free or flat-taxed employer benefits for the commute
+    private_health_employer_subsidy: float = 0  # employer's tax-free subsidy to private health/care insurance
 
 
 class WorkExpenses(_Model):
@@ -111,6 +112,7 @@ class Person(_Model):
     label: str = ""                      # how the outputs name this person, e.g. "Person A"
     church_member: bool = False
     disability_degree: int = Field(0, ge=0, le=100)
+    disability_marks: list[Literal["G", "aG", "Bl", "TBl", "H"]] = Field(default_factory=list)  # Merkzeichen
     care_for_pflegegrad: int = Field(0, ge=0, le=5)   # Pflegegrad of a person you care for unpaid at home
     health_with_sick_pay: bool = True    # statutory health insurance includes Krankengeld (reduces the deduction)
     employments: list[Employment] = Field(default_factory=list)
