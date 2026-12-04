@@ -22,10 +22,11 @@ Rows and examples below are fictitious placeholders (Max Mustermann, Muster GmbH
 
 ## 1. Facts, in ledger order
 
-Table format (the parser reads exactly these five cells; the id must look like `D001`, `S012` or `U001`):
+Table format (the parser needs at least the first four cells (id, label, value, do); write the fifth, the reason, as well; the id must look like `D001`, `S012` or `U001`):
 
 - `do` is one of `confirm`, `reject`, `edit → <new value>`, `skip`, `merged`, or `—` (nothing).
 - Use `\|` for a pipe inside a cell.
+- Numbers: German (`1.234,56`, `663,30`) or English (`1,234.56`, `1234.56`) format, optional minus and a short unit such as `EUR`.
 - Reason: one short line. Say who paid, which document, which rule. "arguable" = no clear ruling: claim only if the owner wants it, keep the proof.
 
 | id | label | value | do | reason |

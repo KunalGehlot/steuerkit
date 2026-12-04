@@ -79,3 +79,12 @@ def test_default_no_changes_nothing(tmp_path):
     led, saved = make(), []
     assert run_plan(led, p, lambda: saved.append(1), inp=lambda q: "", out=lambda s: None) == 0
     assert not saved and all(f.status == "proposed" for f in led.facts if f.origin != "user")
+
+
+def test_plan_number_reads_german_and_english_formats():
+    from steuerkit.plan import _plan_number
+    assert _plan_number("663,30") == 663.30
+    assert _plan_number("1.234,56") == 1234.56
+    assert _plan_number("1234.56") == 1234.56
+    assert _plan_number("1,234.56") == 1234.56
+    assert _plan_number("`89,00 EUR`") == 89.0

@@ -12,11 +12,11 @@ from pathlib import Path
 from typing import Callable
 
 from steuerkit.ledger import Fact, Ledger
+from steuerkit.numbers import parse_number
 from steuerkit.review import _is_numeric
 
 ID_RE = re.compile(r"[DSU]\d{3,}")
 ACTIONS = ("confirm", "reject", "edit", "skip", "merged")
-NUM_RE = re.compile(r"[-+−]?\d[\d,]*(?:\.\d+)?|[-+−]?\.\d+")
 UNIT_RE = re.compile(r"\s+[A-Za-z]{2,5}$")
 
 
@@ -74,7 +74,7 @@ def parse_plan(text: str) -> PlanResult:
 
 def _plan_number(s: str) -> float | None:
     t = UNIT_RE.sub("", s.strip().strip("`"))
-    return float(t.replace(",", "").replace("−", "-")) if NUM_RE.fullmatch(t) else None
+    return parse_number(t)  # German 1.234,56 and English 1,234.56
 
 
 def _norm(s: object) -> str:
