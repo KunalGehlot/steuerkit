@@ -1,0 +1,588 @@
+{
+ "2022": [
+  {
+   "form_code": "ESt1A",
+   "form": "ESt 1 A",
+   "title": "Hauptvordruck ESt 1 A (2022) – Einkommensteuererklärung 2022 für unbeschränkt steuerpflichtige Personen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F034037_22",
+   "version": "2022ESt1A011NET - Juli 2022",
+   "sha256": "b725bdb423034b4679d42d0eff3d68bcd312744c58b42457eb41d4f73a9eccd1",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "N",
+   "form": "Anlage N",
+   "title": "Anlage N",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F034027_22",
+   "version": "2022AnlN031NET - Juli 2022",
+   "sha256": "28c3eb44727cc1c186641480715b7d9bd69011d09d0daa4000ea500975545b45",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "Vorsorgeaufwand",
+   "form": "Anlage Vorsorgeaufwand",
+   "title": "Anlage Vorsorgeaufwand",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F034098_22",
+   "version": "2022AnlVor241NET",
+   "sha256": "0aa183f5d43a949edf1695d579a08451585220492e50ce2b489777c4541c3837",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "SA",
+   "form": "Anlage Sonderausgaben",
+   "title": "Anlage Sonderausgaben (2022) - Angaben zu Sonderausgaben wie Kirchensteuer, Zuwendungen (Spenden und Mitgliedsbeiträge), Berufsausbildungskosten und weitere Aufwendungen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F035006_22",
+   "version": "2022AnlSonderausgaben401NET - Juli 2022",
+   "sha256": "919d8fef450b478ba749872ab8b63f0b8d6cc2bb5558d52e2513c348d06bdfaf",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "HH",
+   "form": "Anlage Haushaltsnahe Aufwendungen",
+   "title": "Anlage Haushaltsnahe Aufwendungen (2022) – Haushaltsnahe Beschäftigungsverhältnisse, Dienstleistungen und Handwerkerleistungen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F035009_22",
+   "version": "2022Anl35a381NET - Juli 2022",
+   "sha256": "2648c661ad86304c0b626fc66715e181fbd919d6539f26a2c4c3d5c5bfece237",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "AGB",
+   "form": "Anlage Außergewöhnliche Belastungen",
+   "title": "Anlage Außergewöhnliche Belastungen (2022) - Außergewöhnliche Belastungen, Behinderten-Pauschbetrag, Hinterbliebenen-Pauschbetrag, Pflege-Pauschbetrag",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F035007_22",
+   "version": "2022Anl-agB391NET - Juli 2022",
+   "sha256": "1877802607c3fc59ab321f60d98da5db8725495eb2f320a962d12fb10844e4b3",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "KIND",
+   "form": "Anlage Kind",
+   "title": "Anlage Kind (2022)",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest22%2F034025_22",
+   "version": "2022AnlKind021NET - Juli 2022",
+   "sha256": "9457e70f83b62f40f6af4e4e057bca06aa41c2ffd435d46cceef76f8f85136d4",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "KAP",
+   "form": "Anlage KAP",
+   "title": "Anlage KAP",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est22/034024_22",
+   "version": "2022AnlKAP051NET - Sept. 2022",
+   "sha256": "4535059398fd3906120e4a94ff6e3dd7be26d57e35b158ca4ce582548723475d",
+   "pdf": "official",
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034024_22",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "V",
+   "form": "Anlage V",
+   "title": "Anlage V",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est22/034032_22",
+   "version": "2022AnlV101NET - Juli2022",
+   "sha256": "f508389d615c7a8f3af75434bccc21316a6d03e737fc591be783f8124f2333d8",
+   "pdf": "official",
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034032_22",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "EUER",
+   "form": "Anlage EÜR",
+   "title": "Anlage EÜR",
+   "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2022-09-01-standardisierte-einnahmenueberschussrechnung-nach-paragraf-60-absatz-4-EStDV-anlage-EUER-2022.pdf?__blob=publicationFile&v=3",
+   "version": "1. September 2022",
+   "sha256": "2fc7138fc97c24392c775332f921bb7812d9aa9c0cb02b60f03d0fe185236b9d",
+   "pdf": "official",
+   "archived_copy": "https://web.archive.org/web/20220903201115id_/https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2022-09-01-standardisierte-einnahmenueberschussrechnung-nach-paragraf-60-absatz-4-EStDV-anlage-EUER-2022.pdf?__blob=publicationFile&v=3",
+   "note": "BMF letter (Bekanntmachung) incl. Vordruckmuster Anlage EÜR, AVEÜR, SZ, LuF, ER, SE, AVSE + Anleitungen; Anlage EÜR itself = 4 letter pages (AnlEÜR801-804); live BMF URL returns 404 (superseded) so the bytes were fetched from web.archive.org copy of that exact URL",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "G",
+   "form": "Anlage G",
+   "title": "Anlage G",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034094_22",
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "S",
+   "form": "Anlage S",
+   "title": "Anlage S",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034095_22",
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  }
+ ],
+ "2023": [
+  {
+   "form_code": "ESt1A",
+   "form": "ESt 1 A",
+   "title": "Hauptvordruck ESt 1 A (2023) – Einkommensteuererklärung 2023 für unbeschränkt steuerpflichtige Personen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest23%2F034037_23",
+   "version": "2023ESt1A011NET - September 2023",
+   "sha256": "90c63d19f11b390471621264491e4454ac6614ebf81b864db872e9f3335cd76b",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "N",
+   "form": "Anlage N",
+   "title": "Anlage N",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest23%2F034027_23",
+   "version": "2023AnlN031NET - September 2023",
+   "sha256": "46284d2e66797adf94e69943abcefe29bac999aae99d8bcc933e7c634da44cf9",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "N-DHF",
+   "form": "Anlage N-Doppelte Haushaltsführung",
+   "title": "Anlage N-Doppelte Haushaltsführung",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest23%2F034027d_23",
+   "version": "2023AnlN-DHF481NET - September 2023",
+   "sha256": "9d845a58aaab5f67f9f63156422d9f0b7e3b0753c214e9769a456ac923420c16",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "Vorsorgeaufwand",
+   "form": "Anlage Vorsorgeaufwand",
+   "title": "Anlage Vorsorgeaufwand",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest23%2F034098_23",
+   "version": "2023AnlVor241NET - September 2023",
+   "sha256": "2be7590efd688da1725e9de13cae4d2e8e5f245af5cc79547833ac44631f6268",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "SA",
+   "form": "Anlage Sonderausgaben",
+   "title": "Anlage Sonderausgaben (2023) - Angaben zu Sonderausgaben wie Kirchensteuer, Zuwendungen (Spenden und Mitgliedsbeiträge), Berufsausbildungskosten und weitere Aufwendungen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest23%2F035006_23",
+   "version": "2023AnlSonderausgaben401NET - September 2023",
+   "sha256": "8f4231a87f92fa6c65e46b5f562ef4d1ee3235da9e9225797ffcaf53c61001da",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "HH",
+   "form": "Anlage Haushaltsnahe Aufwendungen",
+   "title": "Anlage Haushaltsnahe Aufwendungen (2023) – Haushaltsnahe Beschäftigungsverhältnisse, Dienstleistungen und Handwerkerleistungen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest23%2F035009_23",
+   "version": "2023Anl35a381NET - September 2023",
+   "sha256": "04bcf510f03698e7d2f45775ddf01f275ad751f627a290dbcec8777d087b1137",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "AGB",
+   "form": "Anlage Außergewöhnliche Belastungen",
+   "title": "Anlage Außergewöhnliche Belastungen (2023) - Außergewöhnliche Belastungen, Behinderten-Pauschbetrag, Hinterbliebenen-Pauschbetrag, Pflege-Pauschbetrag",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest23%2F035007_23",
+   "version": "2023Anl-agB391NET - September 2023",
+   "sha256": "55ec6fb43c06b9cc4443e4a580df7ee80448e27a9038d8b545d064f65320a371",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "KIND",
+   "form": "Anlage Kind",
+   "title": "Anlage Kind (2023)",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest23%2F034025_23",
+   "version": "2023AnlKind021NET - September 2023",
+   "sha256": "6c584470827a52f450853c5d8ee8ea1c73a7c96c562c14f504107889dea7e6c8",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "KAP",
+   "form": "Anlage KAP",
+   "title": "Anlage KAP",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est23/034024_23",
+   "version": "2023AnlKAP051NET - September 2023",
+   "sha256": "2b243790d2cf45d03235373dab6525c27dbf1f5cf81b70a690b78cabe284d17f",
+   "pdf": "official",
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034024_23",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "V",
+   "form": "Anlage V",
+   "title": "Anlage V",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est23/034032_23",
+   "version": "2023AnlV101NET - September 2023",
+   "sha256": "24dfc8d87b1ba24058551ab6da1ff2b374c7d06ae04615326f6b59628d4bd1d0",
+   "pdf": "official",
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034032_23",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "EUER",
+   "form": "Anlage EÜR",
+   "title": "Anlage EÜR",
+   "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2023-08-31-standardisierte-einnahmenueberschussrechnung-nach-paragraf-60-absatz-4-EStDV-anlage-EUER-2023.pdf?__blob=publicationFile&v=2",
+   "version": "2023AnlEÜR801 - August 2023",
+   "sha256": "c668f58839939abf3431a7dd7e7ff8ef7f56e757a411b95e8e142fde7115271b",
+   "pdf": "official",
+   "archived_copy": "https://web.archive.org/web/20231023150945id_/https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2023-08-31-standardisierte-einnahmenueberschussrechnung-nach-paragraf-60-absatz-4-EStDV-anlage-EUER-2023.pdf?__blob=publicationFile&v=2",
+   "note": "BMF letter (Bekanntmachung) incl. Vordruckmuster Anlage EÜR, AVEÜR, SZ, LuF, ER, SE, AVSE + Anleitungen; Anlage EÜR itself = 4 letter pages (AnlEÜR801-804); live BMF URL returns 404 (superseded) so the bytes were fetched from web.archive.org copy of that exact URL",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "G",
+   "form": "Anlage G",
+   "title": "Anlage G",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034094_23",
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "S",
+   "form": "Anlage S",
+   "title": "Anlage S",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034095_23",
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  }
+ ],
+ "2024": [
+  {
+   "form_code": "ESt1A",
+   "form": "ESt 1 A",
+   "title": "Hauptvordruck ESt 1 A (2024) – Einkommensteuererklärung 2024 für unbeschränkt steuerpflichtige Personen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest24%2F034037_24",
+   "version": "2024ESt1A011NET - September 2024",
+   "sha256": "a432886fdd718791cd50f05b0ea054108a48272a2067b4ed435d34b2e826b0dc",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "N",
+   "form": "Anlage N",
+   "title": "Anlage N",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest24%2F034027_24",
+   "version": "2024AnlN031NET - September 2024",
+   "sha256": "eb306016dccc658ba8ad76e6f71fdaee2eef8bc499daca78c60f27894b281bb3",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "N-DHF",
+   "form": "Anlage N-Doppelte Haushaltsführung",
+   "title": "Anlage N-Doppelte Haushaltsführung",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest24%2F034027d_24",
+   "version": "2024AnlN-DHF481NET - September 2024",
+   "sha256": "0349b0099053bf96629037631bf04e05f884c9c7b15975d8302527c2d53223b8",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "Vorsorgeaufwand",
+   "form": "Anlage Vorsorgeaufwand",
+   "title": "Anlage Vorsorgeaufwand",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest24%2F034098_24",
+   "version": "2024AnlVor241NET - September 2024",
+   "sha256": "4614c89f5e2f85834a46742148fe76b2cfc6ac8ce76537a1729e6ef8987969eb",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "SA",
+   "form": "Anlage Sonderausgaben",
+   "title": "Anlage Sonderausgaben (2024) - Angaben zu Sonderausgaben wie Kirchensteuer, Zuwendungen (Spenden und Mitgliedsbeiträge), Berufsausbildungskosten und weitere Aufwendungen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest24%2F035006_24",
+   "version": "2024AnlSonderausgaben401NET - September 2024",
+   "sha256": "2814baba07b1529235257516819770b511278c5e1e87f2dd5afcb75a3ddf2856",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "HH",
+   "form": "Anlage Haushaltsnahe Aufwendungen",
+   "title": "Anlage Haushaltsnahe Aufwendungen (2024) – Haushaltsnahe Beschäftigungsverhältnisse, Dienstleistungen und Handwerkerleistungen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest24%2F035009_24",
+   "version": "2024Anl35a381NET - September 2024",
+   "sha256": "6c7a09efae8e5d5ca3cb1db5494e8d3d62d512a7860708b38c5e095787300609",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "AGB",
+   "form": "Anlage Außergewöhnliche Belastungen",
+   "title": "Anlage Außergewöhnliche Belastungen (2024) - Außergewöhnliche Belastungen, Behinderten-Pauschbetrag, Hinterbliebenen-Pauschbetrag, Pflege-Pauschbetrag",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest24%2F035007_24",
+   "version": "2024Anl-agB391NET - September 2024",
+   "sha256": "0eb0f1f9f5d0ef47dc176c3081bc87f829e30573665dae983b09cafc54ec6c20",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "KIND",
+   "form": "Anlage Kind",
+   "title": "Anlage Kind (2024)",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest24%2F034025_24",
+   "version": "2024AnlKind021NET - September 2024",
+   "sha256": "7df241d7efc38bbed16e4359b412d768c7524c7ae2c43026be4b3ecfb8785984",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "KAP",
+   "form": "Anlage KAP",
+   "title": "Anlage KAP",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est24/034024_24",
+   "version": "2024AnlKAP051NET - September 2024",
+   "sha256": "89712ecb8fc3615e2a2d7b96640bccd4eddcf58dd79439455d9d84825b7bf3ad",
+   "pdf": "official",
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034024_24",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "V",
+   "form": "Anlage V",
+   "title": "Anlage V",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est24/034032_24",
+   "version": "2024AnlV101NET - September 2024",
+   "sha256": "b13de710e4e5b6a6ae2e11e129f25842b92ab01f08b489be5ac04b32e6f15b82",
+   "pdf": "official",
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034032_24",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "EUER",
+   "form": "Anlage EÜR",
+   "title": "Anlage EÜR",
+   "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2024-09-02-anlage-EUER-2024.pdf?__blob=publicationFile&v=4",
+   "version": "2024AnlEÜR801 - August 2024",
+   "sha256": "8d1384f1a43f646b79a8be53a254d940828e0431cc7042145b9274ea871d45a8",
+   "pdf": "official",
+   "archived_copy": "https://web.archive.org/web/20240902184118id_/https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2024-09-02-anlage-EUER-2024.pdf?__blob=publicationFile&v=4",
+   "note": "BMF letter (Bekanntmachung) incl. Vordruckmuster Anlage EÜR, AVEÜR, SZ, LuF, ER, SE, AVSE + Anleitungen; Anlage EÜR itself = 4 letter pages (AnlEÜR801-804); live BMF URL returns 404 (superseded) so the bytes were fetched from web.archive.org copy of that exact URL",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "G",
+   "form": "Anlage G",
+   "title": "Anlage G",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034094_24",
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "S",
+   "form": "Anlage S",
+   "title": "Anlage S",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034095_24",
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  }
+ ],
+ "2025": [
+  {
+   "form_code": "ESt1A",
+   "form": "ESt 1 A",
+   "title": "Hauptvordruck ESt 1 A (2025) – Einkommensteuererklärung 2025 für unbeschränkt steuerpflichtige Personen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest25%2F034037_25",
+   "version": "2025ESt1A011NET - September 2025",
+   "sha256": "aff22c17bde43733a4a80f6a816a6a9eda4a53e95f758d8ddec609c19dcece72",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "N",
+   "form": "Anlage N",
+   "title": "Anlage N",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest25%2F034027_25",
+   "version": "2025AnlN031NET - Oktober 2025",
+   "sha256": "30022f91b64d002eeca0bd61bf4dfa5b9720c0cf009453649eac780f21afb040",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "N-DHF",
+   "form": "Anlage N-Doppelte Haushaltsführung",
+   "title": "Anlage N-Doppelte Haushaltsführung",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest25%2F034027d_25",
+   "version": "2025AnlN-DHF481NET - September 2025",
+   "sha256": "09c23501cb679b6e96e174c7513835af72ad518cc74e94fa8272d6005de72b92",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "Vorsorgeaufwand",
+   "form": "Anlage Vorsorgeaufwand",
+   "title": "Anlage Vorsorgeaufwand",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest25%2F034098_25",
+   "version": "2025AnlVor241NET - Oktober 2025",
+   "sha256": "99640cc97500cc097713713551221d4d032ebcfd1d704406082618d126b3e517",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "SA",
+   "form": "Anlage Sonderausgaben",
+   "title": "Anlage Sonderausgaben (2025) - Angaben zu Sonderausgaben wie Kirchensteuer, Zuwendungen (Spenden und Mitgliedsbeiträge), Berufsausbildungskosten und weitere Aufwendungen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest25%2F035006_25",
+   "version": "2025AnlSonderausgaben401NET - September 2025",
+   "sha256": "904a4ef60b1ae5b6b530444e715302c304fd51eb30d005fc68686e16a78befac",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "HH",
+   "form": "Anlage Haushaltsnahe Aufwendungen",
+   "title": "Anlage Haushaltsnahe Aufwendungen (2025) – Haushaltsnahe Beschäftigungsverhältnisse, Dienstleistungen und Handwerkerleistungen",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest25%2F035009_25",
+   "version": "2025Anl35a381NET - September 2025",
+   "sha256": "3aba3a8d3b9efe9dffad300c6ea2dcc0cd7bd592e6f28d8427e07fa96096af5c",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "AGB",
+   "form": "Anlage Außergewöhnliche Belastungen",
+   "title": "Anlage Außergewöhnliche Belastungen (2025) - Außergewöhnliche Belastungen, Behinderten-Pauschbetrag, Hinterbliebenen-Pauschbetrag, Pflege-Pauschbetrag",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest25%2F035007_25",
+   "version": "2025Anl-agB391NET - September 2025",
+   "sha256": "f1ef0531a50067e6fbb7b9a676f38cba6366a790005ba4d5af821a1040f1d1ac",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "KIND",
+   "form": "Anlage Kind",
+   "title": "Anlage Kind (2025)",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog%3A%2F%2FSteuerformulare%2Fest%2Fest25%2F034025_25",
+   "version": "2025AnlKind021NET - September 2025",
+   "sha256": "dac630c08178ccc3f950780df37a86da04d843b330c0057e31d3a883fc709a5c",
+   "pdf": "official",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "KAP",
+   "form": "Anlage KAP",
+   "title": "Anlage KAP",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est25/034024_25",
+   "version": "2025AnlKAP051NET",
+   "sha256": "475d4851ef93b2fcda8bc6e2210df16d4e95a639190311c59a98d8ac6adb9c40",
+   "pdf": "official",
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034024_25",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "V",
+   "form": "Anlage V",
+   "title": "Anlage V",
+   "source_url": "https://www.formulare-bfinv.de/ffw/catalog/makePDF.do?path=catalog://Steuerformulare/est/est25/034032_25",
+   "version": "2025AnlV101NET - September 2025",
+   "sha256": "6407e747b256e3fb9c1ec3ba43394dd6488d693a39f311dbcb108ad8d62f86bf",
+   "pdf": "official",
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034032_25",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "EUER",
+   "form": "Anlage EÜR",
+   "title": "Anlage EÜR",
+   "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2025-08-29-anlage-EUER-2025.pdf?__blob=publicationFile&v=3",
+   "version": "2025AnlEÜR801 - August 2025",
+   "sha256": "b69b5cf0a982d28cbce20644e67677a36be0bc494bed4fae2310dc08230a1599",
+   "pdf": "official",
+   "note": "BMF letter (Bekanntmachung) incl. Vordruckmuster Anlage EÜR, AVEÜR, SZ, LuF, ER, SE, AVSE + Anleitungen; Anlage EÜR itself = 4 letter pages (AnlEÜR801-804)",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "G",
+   "form": "Anlage G",
+   "title": "Anlage G",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034094_25",
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "S",
+   "form": "Anlage S",
+   "title": "Anlage S",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": "https://www.formulare-bfinv.de/ffw/action/invoke.do?id=034095_25",
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  }
+ ],
+ "2026": [
+  {
+   "form_code": "EUER",
+   "form": "Anlage EÜR",
+   "title": "Anlage EÜR",
+   "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile&v=4",
+   "version": "2026AnlEÜR801 - August 2026",
+   "sha256": "03d3033acc5c5a126729e58743128596ae39193759c55b207872da9432b83a8f",
+   "pdf": "official",
+   "note": "BMF letter (Bekanntmachung) incl. Vordruckmuster Anlage EÜR, AVEÜR, SZ, LuF, ER, SE, AVSE + Anleitungen; Anlage EÜR itself = 4 letter pages (AnlEÜR801-804)",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "G",
+   "form": "Anlage G",
+   "title": "Anlage G",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": null,
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  },
+  {
+   "form_code": "S",
+   "form": "Anlage S",
+   "title": "Anlage S",
+   "source_url": null,
+   "version": null,
+   "sha256": null,
+   "pdf": null,
+   "fms_form_page": null,
+   "reason": "No official PDF: the FMS states that Vordrucke for Gewinneinkünfte are filed only electronically (§ 25 Abs. 4 EStG) and are no longer provided as PDF. No lines are recorded for this form.",
+   "retrieved": "2026-12-04"
+  }
+ ]
+}

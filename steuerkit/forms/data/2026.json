@@ -1,0 +1,72 @@
+[
+ {
+  "concept": "euer.receipts",
+  "form": "Anlage EÜR",
+  "form_code": "EUER",
+  "line": 12,
+  "kz": "111",
+  "person": "per_anlage",
+  "variant": "kleinunternehmer",
+  "label_de": "Betriebseinnahmen als umsatzsteuerlicher Kleinunternehmer (nach § 19 Abs. 1 UStG) ohne Beträge laut Zeilen 18 bis 22",
+  "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile&v=4",
+  "page": 3,
+  "retrieved": "2026-12-04",
+  "checked": "full"
+ },
+ {
+  "concept": "euer.receipts",
+  "form": "Anlage EÜR",
+  "form_code": "EUER",
+  "line": 15,
+  "kz": "112",
+  "person": "per_anlage",
+  "variant": "taxable",
+  "label_de": "Umsatzsteuerpflichtige Betriebseinnahmen (ohne solche zum ermäßigten Steuersatz von 0 %)",
+  "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile&v=4",
+  "page": 3,
+  "retrieved": "2026-12-04",
+  "checked": "full"
+ },
+ {
+  "concept": "euer.receipts",
+  "form": "Anlage EÜR",
+  "form_code": "EUER",
+  "line": 23,
+  "kz": "159",
+  "person": "per_anlage",
+  "variant": null,
+  "label_de": "Summe Betriebseinnahmen",
+  "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile&v=4",
+  "page": 3,
+  "retrieved": "2026-12-04",
+  "checked": "full"
+ },
+ {
+  "concept": "euer.expenses",
+  "form": "Anlage EÜR",
+  "form_code": "EUER",
+  "line": 76,
+  "kz": "199",
+  "person": "per_anlage",
+  "variant": null,
+  "label_de": "Summe Betriebsausgaben",
+  "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile&v=4",
+  "page": 5,
+  "retrieved": "2026-12-04",
+  "checked": "full"
+ },
+ {
+  "concept": "euer.profit",
+  "form": "Anlage EÜR",
+  "form_code": "EUER",
+  "line": 98,
+  "kz": "219",
+  "person": "per_anlage",
+  "variant": null,
+  "label_de": "Steuerpflichtiger Gewinn/Verlust",
+  "source_url": "https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Einkommensteuer/2026-09-01-anlage-EUER-2026.pdf?__blob=publicationFile&v=4",
+  "page": 6,
+  "retrieved": "2026-12-04",
+  "checked": "full"
+ }
+]
