@@ -300,6 +300,116 @@
   "kind": "value"
  },
  {
+  "key": "abgeltungsteuer_kirchensteuer_minderung_percent",
+  "year": 2022,
+  "value": 25,
+  "unit": "percent",
+  "basis": "§ 32d Abs. 1 Satz 3 bis 5 EStG (last amended 2021, JStG 2020)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+  "retrieved": "2026-12-04",
+  "quote": "Im Fall der Kirchensteuerpflicht ermäßigt sich die Steuer nach den Sätzen 1 und 2 um 25 Prozent der auf die Kapitalerträge entfallenden Kirchensteuer.",
+  "notes": "Satz 4 states the result as the formula (e − 4q) / (4 + k), with e the capital income (§ 20), q the creditable foreign tax and k the church-tax rate as a fraction (e.g. 0.09). It is Sätze 1-3 solved for the tax T: T = 25 % × e − q − 25 % × k × T, i.e. T = (r × e − q) / (1 + s × k) with r = abgeltungsteuer_rate and s = this value; the estimator computes it that way. § 32d Abs. 1 unchanged 2022-2026 (buzer history: last change mWv 1.1.2021).",
+  "kind": "value",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+    "quote": "Dabei sind „e“ die nach den Vorschriften des § 20 ermittelten Einkünfte, „q“ die nach Maßgabe des Absatzes 5 anrechenbare ausländische Steuer und „k“ der für die Kirchensteuer erhebende Religionsgesellschaft (Religionsgemeinschaft) geltende Kirchensteuersatz."
+   },
+   {
+    "url": "https://www.buzer.de/32d_EStG.htm",
+    "quote": "Die Einkommensteuer beträgt damit (e - 4q) / (4 + k)."
+   }
+  ]
+ },
+ {
+  "key": "abgeltungsteuer_kirchensteuer_minderung_percent",
+  "year": 2023,
+  "value": 25,
+  "unit": "percent",
+  "basis": "§ 32d Abs. 1 Satz 3 bis 5 EStG (last amended 2021, JStG 2020)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+  "retrieved": "2026-12-04",
+  "quote": "Im Fall der Kirchensteuerpflicht ermäßigt sich die Steuer nach den Sätzen 1 und 2 um 25 Prozent der auf die Kapitalerträge entfallenden Kirchensteuer.",
+  "notes": "Satz 4 states the result as the formula (e − 4q) / (4 + k), with e the capital income (§ 20), q the creditable foreign tax and k the church-tax rate as a fraction (e.g. 0.09). It is Sätze 1-3 solved for the tax T: T = 25 % × e − q − 25 % × k × T, i.e. T = (r × e − q) / (1 + s × k) with r = abgeltungsteuer_rate and s = this value; the estimator computes it that way. § 32d Abs. 1 unchanged 2022-2026 (buzer history: last change mWv 1.1.2021).",
+  "kind": "value",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+    "quote": "Dabei sind „e“ die nach den Vorschriften des § 20 ermittelten Einkünfte, „q“ die nach Maßgabe des Absatzes 5 anrechenbare ausländische Steuer und „k“ der für die Kirchensteuer erhebende Religionsgesellschaft (Religionsgemeinschaft) geltende Kirchensteuersatz."
+   },
+   {
+    "url": "https://www.buzer.de/32d_EStG.htm",
+    "quote": "Die Einkommensteuer beträgt damit (e - 4q) / (4 + k)."
+   }
+  ]
+ },
+ {
+  "key": "abgeltungsteuer_kirchensteuer_minderung_percent",
+  "year": 2024,
+  "value": 25,
+  "unit": "percent",
+  "basis": "§ 32d Abs. 1 Satz 3 bis 5 EStG (last amended 2021, JStG 2020)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+  "retrieved": "2026-12-04",
+  "quote": "Im Fall der Kirchensteuerpflicht ermäßigt sich die Steuer nach den Sätzen 1 und 2 um 25 Prozent der auf die Kapitalerträge entfallenden Kirchensteuer.",
+  "notes": "Satz 4 states the result as the formula (e − 4q) / (4 + k), with e the capital income (§ 20), q the creditable foreign tax and k the church-tax rate as a fraction (e.g. 0.09). It is Sätze 1-3 solved for the tax T: T = 25 % × e − q − 25 % × k × T, i.e. T = (r × e − q) / (1 + s × k) with r = abgeltungsteuer_rate and s = this value; the estimator computes it that way. § 32d Abs. 1 unchanged 2022-2026 (buzer history: last change mWv 1.1.2021).",
+  "kind": "value",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+    "quote": "Dabei sind „e“ die nach den Vorschriften des § 20 ermittelten Einkünfte, „q“ die nach Maßgabe des Absatzes 5 anrechenbare ausländische Steuer und „k“ der für die Kirchensteuer erhebende Religionsgesellschaft (Religionsgemeinschaft) geltende Kirchensteuersatz."
+   },
+   {
+    "url": "https://www.buzer.de/32d_EStG.htm",
+    "quote": "Die Einkommensteuer beträgt damit (e - 4q) / (4 + k)."
+   }
+  ]
+ },
+ {
+  "key": "abgeltungsteuer_kirchensteuer_minderung_percent",
+  "year": 2025,
+  "value": 25,
+  "unit": "percent",
+  "basis": "§ 32d Abs. 1 Satz 3 bis 5 EStG (last amended 2021, JStG 2020)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+  "retrieved": "2026-12-04",
+  "quote": "Im Fall der Kirchensteuerpflicht ermäßigt sich die Steuer nach den Sätzen 1 und 2 um 25 Prozent der auf die Kapitalerträge entfallenden Kirchensteuer.",
+  "notes": "Satz 4 states the result as the formula (e − 4q) / (4 + k), with e the capital income (§ 20), q the creditable foreign tax and k the church-tax rate as a fraction (e.g. 0.09). It is Sätze 1-3 solved for the tax T: T = 25 % × e − q − 25 % × k × T, i.e. T = (r × e − q) / (1 + s × k) with r = abgeltungsteuer_rate and s = this value; the estimator computes it that way. § 32d Abs. 1 unchanged 2022-2026 (buzer history: last change mWv 1.1.2021).",
+  "kind": "value",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+    "quote": "Dabei sind „e“ die nach den Vorschriften des § 20 ermittelten Einkünfte, „q“ die nach Maßgabe des Absatzes 5 anrechenbare ausländische Steuer und „k“ der für die Kirchensteuer erhebende Religionsgesellschaft (Religionsgemeinschaft) geltende Kirchensteuersatz."
+   },
+   {
+    "url": "https://www.buzer.de/32d_EStG.htm",
+    "quote": "Die Einkommensteuer beträgt damit (e - 4q) / (4 + k)."
+   }
+  ]
+ },
+ {
+  "key": "abgeltungsteuer_kirchensteuer_minderung_percent",
+  "year": 2026,
+  "value": 25,
+  "unit": "percent",
+  "basis": "§ 32d Abs. 1 Satz 3 bis 5 EStG (last amended 2021, JStG 2020)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+  "retrieved": "2026-12-04",
+  "quote": "Im Fall der Kirchensteuerpflicht ermäßigt sich die Steuer nach den Sätzen 1 und 2 um 25 Prozent der auf die Kapitalerträge entfallenden Kirchensteuer.",
+  "notes": "Satz 4 states the result as the formula (e − 4q) / (4 + k), with e the capital income (§ 20), q the creditable foreign tax and k the church-tax rate as a fraction (e.g. 0.09). It is Sätze 1-3 solved for the tax T: T = 25 % × e − q − 25 % × k × T, i.e. T = (r × e − q) / (1 + s × k) with r = abgeltungsteuer_rate and s = this value; the estimator computes it that way. § 32d Abs. 1 unchanged 2022-2026 (buzer history: last change mWv 1.1.2021).",
+  "kind": "value",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__32d.html",
+    "quote": "Dabei sind „e“ die nach den Vorschriften des § 20 ermittelten Einkünfte, „q“ die nach Maßgabe des Absatzes 5 anrechenbare ausländische Steuer und „k“ der für die Kirchensteuer erhebende Religionsgesellschaft (Religionsgemeinschaft) geltende Kirchensteuersatz."
+   },
+   {
+    "url": "https://www.buzer.de/32d_EStG.htm",
+    "quote": "Die Einkommensteuer beträgt damit (e - 4q) / (4 + k)."
+   }
+  ]
+ },
+ {
   "key": "abgeltungsteuer_rate",
   "year": 2022,
   "value": 25,
@@ -2130,6 +2240,236 @@
   "kind": "value"
  },
  {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min",
+  "year": 2022,
+  "value": 80,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that alone gives the basic behinderungsbedingte Fahrtkostenpauschale.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min",
+  "year": 2023,
+  "value": 80,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that alone gives the basic behinderungsbedingte Fahrtkostenpauschale.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min",
+  "year": 2024,
+  "value": 80,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that alone gives the basic behinderungsbedingte Fahrtkostenpauschale.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min",
+  "year": 2025,
+  "value": 80,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that alone gives the basic behinderungsbedingte Fahrtkostenpauschale.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min",
+  "year": 2026,
+  "value": 80,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that alone gives the basic behinderungsbedingte Fahrtkostenpauschale.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min_with_g",
+  "year": 2022,
+  "value": 70,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that gives the basic Fahrtkostenpauschale together with Merkzeichen G.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min_with_g",
+  "year": 2023,
+  "value": 70,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that gives the basic Fahrtkostenpauschale together with Merkzeichen G.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min_with_g",
+  "year": 2024,
+  "value": 70,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that gives the basic Fahrtkostenpauschale together with Merkzeichen G.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min_with_g",
+  "year": 2025,
+  "value": 70,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that gives the basic Fahrtkostenpauschale together with Merkzeichen G.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_gdb_min_with_g",
+  "year": 2026,
+  "value": 70,
+  "unit": "GdB",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 1 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit einem Grad der Behinderung von mindestens 80 oder mit einem Grad der Behinderung von mindestens 70 und dem Merkzeichen „G“,",
+  "notes": "Lowest GdB that gives the basic Fahrtkostenpauschale together with Merkzeichen G.",
+  "kind": "value"
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_rule",
+  "year": 2022,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 2, Satz 5 und 7 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit dem Merkzeichen „aG“, mit dem Merkzeichen „Bl“, mit dem Merkzeichen „TBl“ oder mit dem Merkzeichen „H“.",
+  "notes": "Nr. 2 (aG, Bl, TBl, H) gives the higher Pauschale instead of the basic one (Satz 5). The Pauschale is part of the § 33 costs: only the part above the zumutbare Belastung is deducted (Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "In diesem Fall kann die Pauschale nach Satz 3 nicht zusätzlich in Anspruch genommen werden."
+   },
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "Die Pauschale ist bei der Ermittlung des Teils der Aufwendungen im Sinne des Absatzes 1, der die zumutbare Belastung übersteigt, einzubeziehen."
+   }
+  ]
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_rule",
+  "year": 2023,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 2, Satz 5 und 7 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit dem Merkzeichen „aG“, mit dem Merkzeichen „Bl“, mit dem Merkzeichen „TBl“ oder mit dem Merkzeichen „H“.",
+  "notes": "Nr. 2 (aG, Bl, TBl, H) gives the higher Pauschale instead of the basic one (Satz 5). The Pauschale is part of the § 33 costs: only the part above the zumutbare Belastung is deducted (Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "In diesem Fall kann die Pauschale nach Satz 3 nicht zusätzlich in Anspruch genommen werden."
+   },
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "Die Pauschale ist bei der Ermittlung des Teils der Aufwendungen im Sinne des Absatzes 1, der die zumutbare Belastung übersteigt, einzubeziehen."
+   }
+  ]
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_rule",
+  "year": 2024,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 2, Satz 5 und 7 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit dem Merkzeichen „aG“, mit dem Merkzeichen „Bl“, mit dem Merkzeichen „TBl“ oder mit dem Merkzeichen „H“.",
+  "notes": "Nr. 2 (aG, Bl, TBl, H) gives the higher Pauschale instead of the basic one (Satz 5). The Pauschale is part of the § 33 costs: only the part above the zumutbare Belastung is deducted (Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "In diesem Fall kann die Pauschale nach Satz 3 nicht zusätzlich in Anspruch genommen werden."
+   },
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "Die Pauschale ist bei der Ermittlung des Teils der Aufwendungen im Sinne des Absatzes 1, der die zumutbare Belastung übersteigt, einzubeziehen."
+   }
+  ]
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_rule",
+  "year": 2025,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 2, Satz 5 und 7 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit dem Merkzeichen „aG“, mit dem Merkzeichen „Bl“, mit dem Merkzeichen „TBl“ oder mit dem Merkzeichen „H“.",
+  "notes": "Nr. 2 (aG, Bl, TBl, H) gives the higher Pauschale instead of the basic one (Satz 5). The Pauschale is part of the § 33 costs: only the part above the zumutbare Belastung is deducted (Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "In diesem Fall kann die Pauschale nach Satz 3 nicht zusätzlich in Anspruch genommen werden."
+   },
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "Die Pauschale ist bei der Ermittlung des Teils der Aufwendungen im Sinne des Absatzes 1, der die zumutbare Belastung übersteigt, einzubeziehen."
+   }
+  ]
+ },
+ {
+  "key": "fahrtkosten_pauschale_behinderung_rule",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 33 Abs. 2a Satz 2 Nr. 2, Satz 5 und 7 EStG (since VZ 2021)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__33.html",
+  "retrieved": "2026-12-04",
+  "quote": "Menschen mit dem Merkzeichen „aG“, mit dem Merkzeichen „Bl“, mit dem Merkzeichen „TBl“ oder mit dem Merkzeichen „H“.",
+  "notes": "Nr. 2 (aG, Bl, TBl, H) gives the higher Pauschale instead of the basic one (Satz 5). The Pauschale is part of the § 33 costs: only the part above the zumutbare Belastung is deducted (Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "In diesem Fall kann die Pauschale nach Satz 3 nicht zusätzlich in Anspruch genommen werden."
+   },
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__33.html",
+    "quote": "Die Pauschale ist bei der Ermittlung des Teils der Aufwendungen im Sinne des Absatzes 1, der die zumutbare Belastung übersteigt, einzubeziehen."
+   }
+  ]
+ },
+ {
   "key": "freigrenze_22_nr3",
   "year": 2022,
   "value": 256,
@@ -3512,6 +3852,96 @@
   "quote": "Bemessungsgrundlage ist die Einkommensteuer, die abweichend von § 2 Absatz 6 unter Berücksichtigung von Freibeträgen nach § 32 Absatz 6 in allen Fällen des § 32 festzusetzen wäre.",
   "notes": "Kirchensteuer (like Soli) is computed on the income tax after deducting Kinderfreibetrag + BEA, regardless of the Günstigerprüfung; § 51a Abs. 2 Satz 2: zvE is increased by § 3 Nr. 40 tax-free amounts and reduced by § 3c Abs. 2 non-deductible amounts (Teileinkünfteverfahren); Satz 3: § 35 (Gewerbesteuer credit) not applied. Kappung (cap on a percentage of zvE) is Land/church-specific and not covered here.",
   "kind": "rule"
+ },
+ {
+  "key": "kirchensteuer_capital_income_rule",
+  "year": 2022,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 51a Abs. 2d Satz 1, Abs. 2b Satz 1 EStG (Abs. 2d wording identical in the buzer versions a.F. bis 1.1.2022 and bis 1.1.2023 and in the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+  "retrieved": "2026-12-04",
+  "quote": "wird sie nach Ablauf des Kalenderjahres nach dem Kapitalertragsteuerbetrag veranlagt, der sich ergibt, wenn die Steuer auf Kapitalerträge nach § 32d Absatz 1 Satz 4 und 5 errechnet wird",
+  "notes": "Church tax on capital income taxed at the flat rate = the church-tax rate of the member's church × the § 32d Abs. 1 Satz 4/5 tax (reduced for church members). It is a surcharge per member (Abs. 2b), so on a joint return it follows the spouse whose capital income it is.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+    "quote": "wird die darauf entfallende Kirchensteuer nach dem Kirchensteuersatz der Religionsgemeinschaft, der der Kirchensteuerpflichtige angehört, als Zuschlag zur Kapitalertragsteuer erhoben."
+   }
+  ]
+ },
+ {
+  "key": "kirchensteuer_capital_income_rule",
+  "year": 2023,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 51a Abs. 2d Satz 1, Abs. 2b Satz 1 EStG (Abs. 2d wording identical in the buzer versions a.F. bis 1.1.2022 and bis 1.1.2023 and in the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+  "retrieved": "2026-12-04",
+  "quote": "wird sie nach Ablauf des Kalenderjahres nach dem Kapitalertragsteuerbetrag veranlagt, der sich ergibt, wenn die Steuer auf Kapitalerträge nach § 32d Absatz 1 Satz 4 und 5 errechnet wird",
+  "notes": "Church tax on capital income taxed at the flat rate = the church-tax rate of the member's church × the § 32d Abs. 1 Satz 4/5 tax (reduced for church members). It is a surcharge per member (Abs. 2b), so on a joint return it follows the spouse whose capital income it is.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+    "quote": "wird die darauf entfallende Kirchensteuer nach dem Kirchensteuersatz der Religionsgemeinschaft, der der Kirchensteuerpflichtige angehört, als Zuschlag zur Kapitalertragsteuer erhoben."
+   }
+  ]
+ },
+ {
+  "key": "kirchensteuer_capital_income_rule",
+  "year": 2024,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 51a Abs. 2d Satz 1, Abs. 2b Satz 1 EStG (Abs. 2d wording identical in the buzer versions a.F. bis 1.1.2022 and bis 1.1.2023 and in the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+  "retrieved": "2026-12-04",
+  "quote": "wird sie nach Ablauf des Kalenderjahres nach dem Kapitalertragsteuerbetrag veranlagt, der sich ergibt, wenn die Steuer auf Kapitalerträge nach § 32d Absatz 1 Satz 4 und 5 errechnet wird",
+  "notes": "Church tax on capital income taxed at the flat rate = the church-tax rate of the member's church × the § 32d Abs. 1 Satz 4/5 tax (reduced for church members). It is a surcharge per member (Abs. 2b), so on a joint return it follows the spouse whose capital income it is.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+    "quote": "wird die darauf entfallende Kirchensteuer nach dem Kirchensteuersatz der Religionsgemeinschaft, der der Kirchensteuerpflichtige angehört, als Zuschlag zur Kapitalertragsteuer erhoben."
+   }
+  ]
+ },
+ {
+  "key": "kirchensteuer_capital_income_rule",
+  "year": 2025,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 51a Abs. 2d Satz 1, Abs. 2b Satz 1 EStG (Abs. 2d wording identical in the buzer versions a.F. bis 1.1.2022 and bis 1.1.2023 and in the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+  "retrieved": "2026-12-04",
+  "quote": "wird sie nach Ablauf des Kalenderjahres nach dem Kapitalertragsteuerbetrag veranlagt, der sich ergibt, wenn die Steuer auf Kapitalerträge nach § 32d Absatz 1 Satz 4 und 5 errechnet wird",
+  "notes": "Church tax on capital income taxed at the flat rate = the church-tax rate of the member's church × the § 32d Abs. 1 Satz 4/5 tax (reduced for church members). It is a surcharge per member (Abs. 2b), so on a joint return it follows the spouse whose capital income it is.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+    "quote": "wird die darauf entfallende Kirchensteuer nach dem Kirchensteuersatz der Religionsgemeinschaft, der der Kirchensteuerpflichtige angehört, als Zuschlag zur Kapitalertragsteuer erhoben."
+   }
+  ]
+ },
+ {
+  "key": "kirchensteuer_capital_income_rule",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 51a Abs. 2d Satz 1, Abs. 2b Satz 1 EStG (Abs. 2d wording identical in the buzer versions a.F. bis 1.1.2022 and bis 1.1.2023 and in the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+  "retrieved": "2026-12-04",
+  "quote": "wird sie nach Ablauf des Kalenderjahres nach dem Kapitalertragsteuerbetrag veranlagt, der sich ergibt, wenn die Steuer auf Kapitalerträge nach § 32d Absatz 1 Satz 4 und 5 errechnet wird",
+  "notes": "Church tax on capital income taxed at the flat rate = the church-tax rate of the member's church × the § 32d Abs. 1 Satz 4/5 tax (reduced for church members). It is a surcharge per member (Abs. 2b), so on a joint return it follows the spouse whose capital income it is.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__51a.html",
+    "quote": "wird die darauf entfallende Kirchensteuer nach dem Kirchensteuersatz der Religionsgemeinschaft, der der Kirchensteuerpflichtige angehört, als Zuschlag zur Kapitalertragsteuer erhoben."
+   }
+  ]
  },
  {
   "key": "kirchensteuer_rate_bb",
@@ -7987,6 +8417,186 @@
   "kind": "value"
  },
  {
+  "key": "veranlagung_pflicht_46_2_nr2_rule",
+  "year": 2022,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 2 EStG [buzer a.F. bis 1.1.2023; next change Art. 2 InflAusG v. 8.12.2022, BGBl. I S. 2230]",
+  "source_url": "https://www.buzer.de/gesetz/4499/al170568-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "wenn der Steuerpflichtige nebeneinander von mehreren Arbeitgebern Arbeitslohn bezogen hat;",
+  "notes": "Mandatory assessment for employees who had wages from several employers at the same time (a tax class VI certificate is the usual sign), unless the wages were combined for withholding (§ 38 Abs. 3a Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.buzer.de/gesetz/4499/al170568-0.htm",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
+  "key": "veranlagung_pflicht_46_2_nr2_rule",
+  "year": 2023,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 2 EStG",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__46.html",
+  "retrieved": "2026-12-04",
+  "quote": "wenn der Steuerpflichtige nebeneinander von mehreren Arbeitgebern Arbeitslohn bezogen hat;",
+  "notes": "Mandatory assessment for employees who had wages from several employers at the same time (a tax class VI certificate is the usual sign), unless the wages were combined for withholding (§ 38 Abs. 3a Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__46.html",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
+  "key": "veranlagung_pflicht_46_2_nr2_rule",
+  "year": 2024,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 2 EStG",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__46.html",
+  "retrieved": "2026-12-04",
+  "quote": "wenn der Steuerpflichtige nebeneinander von mehreren Arbeitgebern Arbeitslohn bezogen hat;",
+  "notes": "Mandatory assessment for employees who had wages from several employers at the same time (a tax class VI certificate is the usual sign), unless the wages were combined for withholding (§ 38 Abs. 3a Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__46.html",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
+  "key": "veranlagung_pflicht_46_2_nr2_rule",
+  "year": 2025,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 2 EStG",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__46.html",
+  "retrieved": "2026-12-04",
+  "quote": "wenn der Steuerpflichtige nebeneinander von mehreren Arbeitgebern Arbeitslohn bezogen hat;",
+  "notes": "Mandatory assessment for employees who had wages from several employers at the same time (a tax class VI certificate is the usual sign), unless the wages were combined for withholding (§ 38 Abs. 3a Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__46.html",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
+  "key": "veranlagung_pflicht_46_2_nr2_rule",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 2 EStG",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__46.html",
+  "retrieved": "2026-12-04",
+  "quote": "wenn der Steuerpflichtige nebeneinander von mehreren Arbeitgebern Arbeitslohn bezogen hat;",
+  "notes": "Mandatory assessment for employees who had wages from several employers at the same time (a tax class VI certificate is the usual sign), unless the wages were combined for withholding (§ 38 Abs. 3a Satz 7).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__46.html",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
+  "key": "veranlagung_pflicht_46_2_nr3a_rule",
+  "year": 2022,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 3a EStG [buzer a.F. bis 1.1.2023; next change Art. 2 InflAusG v. 8.12.2022, BGBl. I S. 2230]",
+  "source_url": "https://www.buzer.de/gesetz/4499/al170568-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "wenn von Ehegatten, die nach den §§ 26, 26b zusammen zur Einkommensteuer zu veranlagen sind, beide Arbeitslohn bezogen haben und einer für den Veranlagungszeitraum oder einen Teil davon nach der Steuerklasse V oder VI besteuert oder bei Steuerklasse IV der Faktor (§ 39f) eingetragen worden ist;",
+  "notes": "Mandatory assessment for a jointly assessed couple who both earned wages when one was taxed under class V or VI (or class IV with the factor).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.buzer.de/gesetz/4499/al170568-0.htm",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
+  "key": "veranlagung_pflicht_46_2_nr3a_rule",
+  "year": 2023,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 3a EStG",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__46.html",
+  "retrieved": "2026-12-04",
+  "quote": "wenn von Ehegatten, die nach den §§ 26, 26b zusammen zur Einkommensteuer zu veranlagen sind, beide Arbeitslohn bezogen haben und einer für den Veranlagungszeitraum oder einen Teil davon nach der Steuerklasse V oder VI besteuert oder bei Steuerklasse IV der Faktor (§ 39f) eingetragen worden ist;",
+  "notes": "Mandatory assessment for a jointly assessed couple who both earned wages when one was taxed under class V or VI (or class IV with the factor).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__46.html",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
+  "key": "veranlagung_pflicht_46_2_nr3a_rule",
+  "year": 2024,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 3a EStG",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__46.html",
+  "retrieved": "2026-12-04",
+  "quote": "wenn von Ehegatten, die nach den §§ 26, 26b zusammen zur Einkommensteuer zu veranlagen sind, beide Arbeitslohn bezogen haben und einer für den Veranlagungszeitraum oder einen Teil davon nach der Steuerklasse V oder VI besteuert oder bei Steuerklasse IV der Faktor (§ 39f) eingetragen worden ist;",
+  "notes": "Mandatory assessment for a jointly assessed couple who both earned wages when one was taxed under class V or VI (or class IV with the factor).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__46.html",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
+  "key": "veranlagung_pflicht_46_2_nr3a_rule",
+  "year": 2025,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 3a EStG",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__46.html",
+  "retrieved": "2026-12-04",
+  "quote": "wenn von Ehegatten, die nach den §§ 26, 26b zusammen zur Einkommensteuer zu veranlagen sind, beide Arbeitslohn bezogen haben und einer für den Veranlagungszeitraum oder einen Teil davon nach der Steuerklasse V oder VI besteuert oder bei Steuerklasse IV der Faktor (§ 39f) eingetragen worden ist;",
+  "notes": "Mandatory assessment for a jointly assessed couple who both earned wages when one was taxed under class V or VI (or class IV with the factor).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__46.html",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
+  "key": "veranlagung_pflicht_46_2_nr3a_rule",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 46 Abs. 2 Nr. 3a EStG",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__46.html",
+  "retrieved": "2026-12-04",
+  "quote": "wenn von Ehegatten, die nach den §§ 26, 26b zusammen zur Einkommensteuer zu veranlagen sind, beide Arbeitslohn bezogen haben und einer für den Veranlagungszeitraum oder einen Teil davon nach der Steuerklasse V oder VI besteuert oder bei Steuerklasse IV der Faktor (§ 39f) eingetragen worden ist;",
+  "notes": "Mandatory assessment for a jointly assessed couple who both earned wages when one was taxed under class V or VI (or class IV with the factor).",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__46.html",
+    "quote": "Besteht das Einkommen ganz oder teilweise aus Einkünften aus nichtselbständiger Arbeit, von denen ein Steuerabzug vorgenommen worden ist, so wird eine Veranlagung nur durchgeführt,"
+   }
+  ]
+ },
+ {
   "key": "veranlagung_trigger_nebeneinkuenfte_46_2_nr1",
   "year": 2022,
   "value": 410,
@@ -8165,6 +8775,96 @@
   "quote": "sind bis zu einem Betrag von 1 000 000 Euro, bei Ehegatten, die nach den §§ 26, 26b zusammenveranlagt werden, bis zu einem Betrag von 2 000 000 Euro",
   "notes": "",
   "kind": "value"
+ },
+ {
+  "key": "verlustruecktrag_rule",
+  "year": 2022,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10d Abs. 1 Satz 1 und 6 EStG i.d.F. Art. 3 Viertes Corona-Steuerhilfegesetz v. 19.6.2022 (BGBl. I S. 911)",
+  "source_url": "https://www.buzer.de/gesetz/4499/al189252-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "vom Gesamtbetrag der Einkünfte des unmittelbar vorangegangenen Veranlagungszeitraums vorrangig vor Sonderausgaben, außergewöhnlichen Belastungen und sonstigen Abzugsbeträgen abzuziehen (Verlustrücktrag).",
+  "notes": "The loss is deducted from the earlier years' Gesamtbetrag der Einkünfte before Sonderausgaben and außergewöhnliche Belastungen, whether or not those years owed tax; the carry-back is waived only on application and then entirely (Satz 6). The second preceding year follows under Satz 2.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.buzer.de/gesetz/4499/al189252-0.htm",
+    "quote": "Auf Antrag des Steuerpflichtigen ist von der Anwendung des Verlustrücktrags nach den Sätzen 1 und 2 insgesamt abzusehen."
+   }
+  ]
+ },
+ {
+  "key": "verlustruecktrag_rule",
+  "year": 2023,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10d Abs. 1 Satz 1 und 6 EStG i.d.F. Art. 3 Viertes Corona-Steuerhilfegesetz v. 19.6.2022 (BGBl. I S. 911)",
+  "source_url": "https://www.buzer.de/gesetz/4499/al189252-0.htm",
+  "retrieved": "2026-12-04",
+  "quote": "vom Gesamtbetrag der Einkünfte des unmittelbar vorangegangenen Veranlagungszeitraums vorrangig vor Sonderausgaben, außergewöhnlichen Belastungen und sonstigen Abzugsbeträgen abzuziehen (Verlustrücktrag).",
+  "notes": "The loss is deducted from the earlier years' Gesamtbetrag der Einkünfte before Sonderausgaben and außergewöhnliche Belastungen, whether or not those years owed tax; the carry-back is waived only on application and then entirely (Satz 6). The second preceding year follows under Satz 2.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.buzer.de/gesetz/4499/al189252-0.htm",
+    "quote": "Auf Antrag des Steuerpflichtigen ist von der Anwendung des Verlustrücktrags nach den Sätzen 1 und 2 insgesamt abzusehen."
+   }
+  ]
+ },
+ {
+  "key": "verlustruecktrag_rule",
+  "year": 2024,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10d Abs. 1 Satz 1 und 6 EStG (current)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10d.html",
+  "retrieved": "2026-12-04",
+  "quote": "vom Gesamtbetrag der Einkünfte des unmittelbar vorangegangenen Veranlagungszeitraums vorrangig vor Sonderausgaben, außergewöhnlichen Belastungen und sonstigen Abzugsbeträgen abzuziehen (Verlustrücktrag).",
+  "notes": "The loss is deducted from the earlier years' Gesamtbetrag der Einkünfte before Sonderausgaben and außergewöhnliche Belastungen, whether or not those years owed tax; the carry-back is waived only on application and then entirely (Satz 6). The second preceding year follows under Satz 2.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__10d.html",
+    "quote": "Auf Antrag des Steuerpflichtigen ist von der Anwendung des Verlustrücktrags nach den Sätzen 1 und 2 insgesamt abzusehen."
+   }
+  ]
+ },
+ {
+  "key": "verlustruecktrag_rule",
+  "year": 2025,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10d Abs. 1 Satz 1 und 6 EStG (current)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10d.html",
+  "retrieved": "2026-12-04",
+  "quote": "vom Gesamtbetrag der Einkünfte des unmittelbar vorangegangenen Veranlagungszeitraums vorrangig vor Sonderausgaben, außergewöhnlichen Belastungen und sonstigen Abzugsbeträgen abzuziehen (Verlustrücktrag).",
+  "notes": "The loss is deducted from the earlier years' Gesamtbetrag der Einkünfte before Sonderausgaben and außergewöhnliche Belastungen, whether or not those years owed tax; the carry-back is waived only on application and then entirely (Satz 6). The second preceding year follows under Satz 2.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__10d.html",
+    "quote": "Auf Antrag des Steuerpflichtigen ist von der Anwendung des Verlustrücktrags nach den Sätzen 1 und 2 insgesamt abzusehen."
+   }
+  ]
+ },
+ {
+  "key": "verlustruecktrag_rule",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10d Abs. 1 Satz 1 und 6 EStG (current)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10d.html",
+  "retrieved": "2026-12-04",
+  "quote": "vom Gesamtbetrag der Einkünfte des unmittelbar vorangegangenen Veranlagungszeitraums vorrangig vor Sonderausgaben, außergewöhnlichen Belastungen und sonstigen Abzugsbeträgen abzuziehen (Verlustrücktrag).",
+  "notes": "The loss is deducted from the earlier years' Gesamtbetrag der Einkünfte before Sonderausgaben and außergewöhnliche Belastungen, whether or not those years owed tax; the carry-back is waived only on application and then entirely (Satz 6). The second preceding year follows under Satz 2.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__10d.html",
+    "quote": "Auf Antrag des Steuerpflichtigen ist von der Anwendung des Verlustrücktrags nach den Sätzen 1 und 2 insgesamt abzusehen."
+   }
+  ]
  },
  {
   "key": "verlustvortrag_sockel_joint",
@@ -8465,6 +9165,96 @@
   "quote": "14 Euro für den Kalendertag, an dem der Arbeitnehmer ohne Übernachtung außerhalb seiner Wohnung mehr als 8 Stunden von seiner Wohnung und der ersten Tätigkeitsstätte abwesend ist;",
   "notes": "Domestic rate; 14 € also for An-/Abreisetag with overnight stay (Nr. 2).",
   "kind": "value"
+ },
+ {
+  "key": "vorsorge_steuerfreie_zuschuesse_rule",
+  "year": 2022,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10 Abs. 2 Satz 1 Nr. 1 EStG (same wording in the Fassung bis 21.12.2022, buzer, and the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10.html",
+  "retrieved": "2026-12-04",
+  "quote": "steuerfreie Zuschüsse zu einer Kranken- oder Pflegeversicherung stehen insgesamt in unmittelbarem wirtschaftlichen Zusammenhang mit den Vorsorgeaufwendungen im Sinne des Absatzes 1 Nummer 3",
+  "notes": "Vorsorgeaufwendungen are deductible only if they are not directly linked to tax-free receipts; a tax-free employer subsidy to private health / care insurance (§ 3 Nr. 62 EStG; Lohnsteuerbescheinigung Nr. 24) is linked to the Nr. 3 premiums as a whole, so the deductible premiums are reduced by it.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__10.html",
+    "quote": "Voraussetzung für den Abzug der in Absatz 1 Nummer 2, 3 und 3a bezeichneten Beträge (Vorsorgeaufwendungen) ist, dass sie 1. nicht in unmittelbarem wirtschaftlichen Zusammenhang mit steuerfreien Einnahmen stehen;"
+   }
+  ]
+ },
+ {
+  "key": "vorsorge_steuerfreie_zuschuesse_rule",
+  "year": 2023,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10 Abs. 2 Satz 1 Nr. 1 EStG (same wording in the Fassung bis 21.12.2022, buzer, and the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10.html",
+  "retrieved": "2026-12-04",
+  "quote": "steuerfreie Zuschüsse zu einer Kranken- oder Pflegeversicherung stehen insgesamt in unmittelbarem wirtschaftlichen Zusammenhang mit den Vorsorgeaufwendungen im Sinne des Absatzes 1 Nummer 3",
+  "notes": "Vorsorgeaufwendungen are deductible only if they are not directly linked to tax-free receipts; a tax-free employer subsidy to private health / care insurance (§ 3 Nr. 62 EStG; Lohnsteuerbescheinigung Nr. 24) is linked to the Nr. 3 premiums as a whole, so the deductible premiums are reduced by it.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__10.html",
+    "quote": "Voraussetzung für den Abzug der in Absatz 1 Nummer 2, 3 und 3a bezeichneten Beträge (Vorsorgeaufwendungen) ist, dass sie 1. nicht in unmittelbarem wirtschaftlichen Zusammenhang mit steuerfreien Einnahmen stehen;"
+   }
+  ]
+ },
+ {
+  "key": "vorsorge_steuerfreie_zuschuesse_rule",
+  "year": 2024,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10 Abs. 2 Satz 1 Nr. 1 EStG (same wording in the Fassung bis 21.12.2022, buzer, and the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10.html",
+  "retrieved": "2026-12-04",
+  "quote": "steuerfreie Zuschüsse zu einer Kranken- oder Pflegeversicherung stehen insgesamt in unmittelbarem wirtschaftlichen Zusammenhang mit den Vorsorgeaufwendungen im Sinne des Absatzes 1 Nummer 3",
+  "notes": "Vorsorgeaufwendungen are deductible only if they are not directly linked to tax-free receipts; a tax-free employer subsidy to private health / care insurance (§ 3 Nr. 62 EStG; Lohnsteuerbescheinigung Nr. 24) is linked to the Nr. 3 premiums as a whole, so the deductible premiums are reduced by it.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__10.html",
+    "quote": "Voraussetzung für den Abzug der in Absatz 1 Nummer 2, 3 und 3a bezeichneten Beträge (Vorsorgeaufwendungen) ist, dass sie 1. nicht in unmittelbarem wirtschaftlichen Zusammenhang mit steuerfreien Einnahmen stehen;"
+   }
+  ]
+ },
+ {
+  "key": "vorsorge_steuerfreie_zuschuesse_rule",
+  "year": 2025,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10 Abs. 2 Satz 1 Nr. 1 EStG (same wording in the Fassung bis 21.12.2022, buzer, and the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10.html",
+  "retrieved": "2026-12-04",
+  "quote": "steuerfreie Zuschüsse zu einer Kranken- oder Pflegeversicherung stehen insgesamt in unmittelbarem wirtschaftlichen Zusammenhang mit den Vorsorgeaufwendungen im Sinne des Absatzes 1 Nummer 3",
+  "notes": "Vorsorgeaufwendungen are deductible only if they are not directly linked to tax-free receipts; a tax-free employer subsidy to private health / care insurance (§ 3 Nr. 62 EStG; Lohnsteuerbescheinigung Nr. 24) is linked to the Nr. 3 premiums as a whole, so the deductible premiums are reduced by it.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__10.html",
+    "quote": "Voraussetzung für den Abzug der in Absatz 1 Nummer 2, 3 und 3a bezeichneten Beträge (Vorsorgeaufwendungen) ist, dass sie 1. nicht in unmittelbarem wirtschaftlichen Zusammenhang mit steuerfreien Einnahmen stehen;"
+   }
+  ]
+ },
+ {
+  "key": "vorsorge_steuerfreie_zuschuesse_rule",
+  "year": 2026,
+  "value": null,
+  "unit": "rule",
+  "basis": "§ 10 Abs. 2 Satz 1 Nr. 1 EStG (same wording in the Fassung bis 21.12.2022, buzer, and the current text)",
+  "source_url": "https://www.gesetze-im-internet.de/estg/__10.html",
+  "retrieved": "2026-12-04",
+  "quote": "steuerfreie Zuschüsse zu einer Kranken- oder Pflegeversicherung stehen insgesamt in unmittelbarem wirtschaftlichen Zusammenhang mit den Vorsorgeaufwendungen im Sinne des Absatzes 1 Nummer 3",
+  "notes": "Vorsorgeaufwendungen are deductible only if they are not directly linked to tax-free receipts; a tax-free employer subsidy to private health / care insurance (§ 3 Nr. 62 EStG; Lohnsteuerbescheinigung Nr. 24) is linked to the Nr. 3 premiums as a whole, so the deductible premiums are reduced by it.",
+  "kind": "rule",
+  "corroborating_sources": [
+   {
+    "url": "https://www.gesetze-im-internet.de/estg/__10.html",
+    "quote": "Voraussetzung für den Abzug der in Absatz 1 Nummer 2, 3 und 3a bezeichneten Beträge (Vorsorgeaufwendungen) ist, dass sie 1. nicht in unmittelbarem wirtschaftlichen Zusammenhang mit steuerfreien Einnahmen stehen;"
+   }
+  ]
  },
  {
   "key": "werbungskosten_pauschbetrag_versorgungsbezuege",
