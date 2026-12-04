@@ -61,7 +61,7 @@ def vorsorge(ctx: Ctx, persons: list[Person], joint: bool) -> Decimal:
             health = sum((D(e.health_employee) for e in p.employments), ZERO)
             if p.health_with_sick_pay:
                 health = health * (ONE - reduction)
-            basic += health + sum((D(e.care_employee) for e in p.employments), ZERO) + D(p.private_health)
+            basic += health + sum((D(e.care_employee) for e in p.employments), ZERO) + _private_health(ctx, p)
             other += sum((D(e.unemployment_employee) for e in p.employments), ZERO) + D(p.other_insurance)
             cap_key = "sonstige_vorsorge_cap_employee" if p.employments else "sonstige_vorsorge_cap_self"
             caps += ctx.d(cap_key)
@@ -79,6 +79,27 @@ def vorsorge(ctx: Ctx, persons: list[Person], joint: bool) -> Decimal:
         ctx.simplify("Sonstige Vorsorge: the lower cap applies to anyone with an employment, the higher cap to "
                      "everyone else (family-insured spouses also get the lower cap by law).")
     return total
+
+
+def _private_health(ctx: Ctx, p: Person) -> Decimal:
+    """Private basic health / care premiums less the employer's tax-free subsidy to them (§ 10 Abs. 2 S. 1 Nr. 1)."""
+    premiums = D(p.private_health)
+    subsidy = sum((D(e.private_health_employer_subsidy) for e in p.employments), ZERO)
+    rule = "vorsorge_steuerfreie_zuschuesse_rule"
+    if subsidy:
+        cut = min(subsidy, premiums)
+        ctx.step(f"Private health/care insurance {eur(premiums)} less the employer's tax-free subsidy "
+                 f"{eur(subsidy)} (not below 0) — {p.name}", premiums - cut, rule, person=p.id)
+        if subsidy > premiums:
+            ctx.flag("check", "Private health insurance", f"{p.name}: the employer's subsidy ({eur(subsidy)}) is "
+                     f"higher than the private premiums entered ({eur(premiums)}); check both amounts.",
+                     ctx.cite(rule))
+        return premiums - cut
+    if premiums and any(e.gross_wage for e in p.employments):
+        ctx.flag("check", "Private health insurance", f"{p.name}: private health insurance premiums entered but "
+                 "no employer subsidy. Did your employer pay a tax-free subsidy (Lohnsteuerbescheinigung Nr. 24)? "
+                 "Enter it as private_health_employer_subsidy: it reduces the deductible premiums.", ctx.cite(rule))
+    return premiums
 
 
 # -- other Sonderausgaben ----------------------------------------------------------------------------------
@@ -227,28 +248,39 @@ def extraordinary(ctx: Ctx, persons: list[Person], joint: bool, ex: Extraordinar
                   n_children: int, factor: Decimal) -> Decimal:
     total = ZERO
     costs = (D(ex.illness_costs) + D(ex.care_costs) + D(ex.other) - D(ex.reimbursed)) * factor
-    if costs > 0:
+    travel = sum((_disability_travel(ctx, p) for p in persons), ZERO)
+    if costs > 0 or travel:
         with ctx.guard():
             zb = zumutbare_belastung(ctx, gde, joint, n_children)
-            amount = max(ZERO, costs - zb)
-            ctx.step(f"Außergewöhnliche Belastungen {eur(costs)} minus zumutbare Belastung {eur(zb)} "
+            claimed = max(costs, ZERO) + travel
+            amount = max(ZERO, claimed - zb)
+            incl = f", incl. Fahrtkostenpauschale {eur(travel)}" if travel else ""
+            ctx.step(f"Außergewöhnliche Belastungen {eur(claimed)}{incl} minus zumutbare Belastung {eur(zb)} "
                      f"(stepwise; {n_children} child(ren))", amount, "za_belastung_table", "za_belastung_stepwise")
             total += amount
     for p in persons:
-        if p.disability_degree:
+        hilflos = sorted(_HILFLOS_BLIND & set(p.disability_marks))
+        if hilflos:
+            with ctx.guard():
+                key = "behinderten_pauschbetrag_hilflos_blind"
+                amount = ctx.d(key)
+                ctx.step(f"Behinderten-Pauschbetrag for a person who is hilflos, blind or taubblind (Merkzeichen "
+                         f"{', '.join(hilflos)}; instead of the GdB amount) — {p.name}", amount, key, person=p.id)
+                total += amount
+        elif p.disability_degree:
             steps = _suffix_keys("behinderten_pauschbetrag_gdb_", ctx.year)
             eligible = [k for k in steps if len(k) == 1 and k[0] <= p.disability_degree]
             if not eligible:
                 if not steps:
                     ctx.flag("steuerberater", "Value not verified", "behinderten_pauschbetrag_gdb_* has no sourced "
                              f"value for {ctx.year}; the Behinderten-Pauschbetrag was left out.")
-                continue
-            key = steps[max(eligible)]
-            with ctx.guard():
-                amount = ctx.d(key)
-                ctx.step(f"Behinderten-Pauschbetrag (GdB {p.disability_degree}) — {p.name}", amount, key,
-                         person=p.id)
-                total += amount
+            else:
+                key = steps[max(eligible)]
+                with ctx.guard():
+                    amount = ctx.d(key)
+                    ctx.step(f"Behinderten-Pauschbetrag (GdB {p.disability_degree}) — {p.name}", amount, key,
+                             person=p.id)
+                    total += amount
         if p.care_for_pflegegrad:
             steps = _suffix_keys("pflege_pauschbetrag_pg", ctx.year)
             match = [k for k in steps if (k[0] <= p.care_for_pflegegrad <= k[-1])]
@@ -262,6 +294,42 @@ def extraordinary(ctx: Ctx, persons: list[Person], joint: bool, ex: Extraordinar
                 ctx.simplify("Pflege-Pauschbetrag: taken in full (it is shared if several people provide the "
                              "care).")
     return total
+
+
+_HILFLOS_BLIND = {"H", "Bl", "TBl"}          # § 33b Abs. 3 Satz 3: hilflos, blind, taubblind
+_TRAVEL_HIGH = {"aG", "Bl", "TBl", "H"}       # § 33 Abs. 2a Satz 2 Nr. 2
+
+
+def _disability_travel(ctx: Ctx, p: Person) -> Decimal:
+    """Behinderungsbedingte Fahrtkostenpauschale (§ 33 Abs. 2a); part of the § 33 costs (Satz 7)."""
+    marks = set(p.disability_marks)
+    if not marks and not p.disability_degree:
+        return ZERO
+    try:
+        rule = "fahrtkosten_pauschale_behinderung_rule"
+        ctx.v(rule)
+        high = sorted(_TRAVEL_HIGH & marks)
+        if high:
+            key, why = "fahrtkosten_pauschale_behinderung_ag_bl_h", f"Merkzeichen {', '.join(high)}"
+            keys = (key, rule)
+        else:
+            gdb_key, gdb_g_key = ("fahrtkosten_pauschale_behinderung_gdb_min",
+                                  "fahrtkosten_pauschale_behinderung_gdb_min_with_g")
+            gdb = p.disability_degree
+            if gdb >= ctx.d(gdb_key):
+                why = f"GdB {gdb}"
+            elif gdb >= ctx.d(gdb_g_key) and "G" in marks:
+                why = f"GdB {gdb} with Merkzeichen G"
+            else:
+                return ZERO
+            key = "fahrtkosten_pauschale_behinderung_basic"
+            keys = (key, gdb_key, gdb_g_key, rule)
+        amount = ctx.d(key)
+    except Skip:
+        return ZERO
+    ctx.step(f"Behinderungsbedingte Fahrtkostenpauschale ({why}), counted as a cost below — {p.name}", amount,
+             *keys, person=p.id)
+    return amount
 
 
 # -- Steuerermäßigungen ----------------------------------------------------------------------------------

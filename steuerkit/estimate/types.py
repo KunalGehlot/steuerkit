@@ -39,7 +39,8 @@ class Estimate:
     income_tax: int                   # festzusetzende Einkommensteuer
     soli: float
     church_tax: float
-    capital_tax: float                # flat-rate tax on capital income minus withholding (negative = refund)
+    capital_tax: float                # flat-rate tax, its Soli and church tax on capital income minus withholding
+                                      # (negative = refund)
     withheld: float                   # wage tax + Soli + church tax withheld per certificates
     balance: float                    # > 0 = refund expected
     loss_carryforward: float

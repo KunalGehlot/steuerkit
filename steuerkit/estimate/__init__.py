@@ -62,10 +62,11 @@ def estimate(ret: TaxReturn) -> Estimate:
 def compare_filing(ret: TaxReturn) -> dict:
     """Joint assessment (§ 26b) vs. separate assessment (§ 26a) for a married couple.
 
-    Separate: each spouse with their own income and own personal deductions; the shared items
-    (Sonderausgaben not tied to a person, außergewöhnliche Belastungen, § 35a, childcare and school fees) are
-    split half and half (§ 26a Abs. 2 Satz 2); each spouse gets half the child allowances and is compared
-    with half the Kindergeld.
+    Separate: each spouse with their own income and own personal deductions. By § 26a Abs. 2 Satz 1 the shared
+    items (Sonderausgaben not tied to a person, außergewöhnliche Belastungen, § 35a, childcare and school fees) go
+    to the spouse who bore them; only on a joint application of both spouses (Satz 2) are they deducted half and
+    half. The comparison assumes that application and splits them half and half; each spouse gets half the child
+    allowances and is compared with half the Kindergeld.
     """
     if ret.filing != "joint":
         raise ValueError("compare_filing needs a joint return")
@@ -77,9 +78,13 @@ def compare_filing(ret: TaxReturn) -> dict:
                     household=ret.household, special=ret.special, extraordinary=ret.extraordinary,
                     shared_factor=_HALF)
         est = _run(unit)
-        est.simplifications.append("Separate assessment: shared Sonderausgaben, außergewöhnliche Belastungen and "
-                                   "§ 35a amounts are split half and half; personal insurance, pension and "
-                                   "training costs stay with the person who paid them.")
+        est.simplifications.append("Separate assessment (§ 26a Abs. 2 EStG): Sonderausgaben, außergewöhnliche "
+                                   "Belastungen and § 35a amounts go to the spouse who bore them; they are deducted "
+                                   "half and half only on a joint application („übereinstimmenden Antrag der "
+                                   "Ehegatten“). This "
+                                   "comparison assumes that joint application and splits the shared items half and "
+                                   "half; personal insurance, pension and training costs stay with the person who "
+                                   "paid them.")
         separate.append(est)
     joint_total = _total(joint)
     separate_total = sum((_total(e) for e in separate), Decimal(0))

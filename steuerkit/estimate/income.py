@@ -157,7 +157,7 @@ def employment(ctx: Ctx, p: Person) -> EmploymentResult | None:
     return res
 
 
-def _benefits_total(p: Person) -> Decimal:
+def benefits_total(p: Person) -> Decimal:
     wr = p.wage_replacement
     total = sum((D(x) for x in (wr.elterngeld, wr.alg1, wr.krankengeld, wr.mutterschaftsgeld, wr.other)), ZERO)
     return total + sum((D(e.wage_replacement) for e in p.employments), ZERO)
@@ -167,7 +167,7 @@ def progression_income(ctx: Ctx, p: Person, emp: EmploymentResult | None) -> Dec
     """Amount added to the zvE to find the § 32b special rate, for one person."""
     who = p.name
     total = ZERO
-    benefits = _benefits_total(p)
+    benefits = benefits_total(p)
     if benefits:
         ctx.step(f"Wage replacement benefits (Elterngeld, ALG I, Krankengeld, …), tax-free — {who}", benefits,
                  _RULE_32B, basis=ctx.cite(_RULE_32B, extra="§ 32b Abs. 1 Satz 1 Nr. 1 EStG"), person=p.id)

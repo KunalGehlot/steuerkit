@@ -13,8 +13,12 @@ from steuerkit.model import TaxReturn
 SRC = Path(__file__).resolve().parent.parent / "steuerkit" / "estimate"
 
 ALLOWED = {0, 1, 2, 12, 100}
-# Literals with no steuerkit.law key, each with its reason. Empty: every statutory figure comes from law.
-DOCUMENTED: dict[tuple[str, int], str] = {}
+# Literals with no steuerkit.law key, each with its reason. Only identifiers (tax classes), never amounts or
+# rates: every statutory figure comes from law.
+DOCUMENTED: dict[tuple[str, int], str] = {
+    ("core.py", 5): "tax class V (§ 46 Abs. 2 Nr. 3a EStG): an identifier on the wage-tax certificate, not an amount",
+    ("core.py", 6): "tax class VI (§ 46 Abs. 2 Nr. 2 and 3a EStG): an identifier on the wage-tax certificate",
+}
 
 
 def _numeric_literals(path: Path):
@@ -112,7 +116,8 @@ def test_flags_for_risky_areas():
     topics = {(f.level, f.topic) for f in est.flags}
     for want in [("steuerberater", "Rental income"), ("steuerberater", "VAT"), ("steuerberater", "Trade tax"),
                  ("check", "Business income"), ("check", "Double household"), ("steuerberater", "Double household"),
-                 ("steuerberater", "Foreign income (Anlage AUS)"), ("steuerberater", "Foreign income (Anlage N-AUS / AUS)"),
+                 ("steuerberater", "Foreign capital income (Anlage KAP)"),
+                 ("steuerberater", "Foreign income (Anlage N-AUS / AUS)"),
                  ("check", "Riester (§ 10a)"), ("info", "Not modelled")]:
         assert want in topics, want
     assert est.income["business"] == 15000 and est.income["rental"] == 5000
@@ -123,7 +128,8 @@ def test_top_zone_and_loss_flags():
     assert any(f.topic == "Top tax rate" for f in rich.flags)
     loss = estimate(_single(businesses=[{"receipts": 1000, "expenses": 5000}]))
     assert loss.loss_carryforward == 4000
-    assert any(f.level == "info" and f.topic == "Loss carry-back" for f in loss.flags)   # a choice, not a risk
+    # the carry-back can use up the loss in years without tax: a decision to make before filing
+    assert any(f.level == "check" and f.topic == "Loss carry-back" for f in loss.flags)
     assert any(f.level == "info" and f.topic == "Loss year" for f in loss.flags)
 
 

@@ -348,3 +348,169 @@ def test_k_2022_single_sparer_801():
     assert step(est, "Sparer-Pauschbetrag").amount == -float(V("sparer_pauschbetrag_single", y)) == -801
     kest = (1500 - V("sparer_pauschbetrag_single", y)) * V("abgeltungsteuer_rate", y) / 100   # 699 × 25 %
     assert step(est, "Abgeltungsteuer").amount == cents(kest)
+
+
+# (i) audit fixes ---------------------------------------------------------------------------------------------
+FAMILY = __import__("pathlib").Path(__file__).resolve().parent.parent / "steuerkit/demo/fixtures/personas/family.yaml"
+
+
+def joint(year, a, b, **rest):
+    return TaxReturn.model_validate({"year": year, "filing": "joint", "persons": [{"id": "A", **a}, {"id": "B", **b}],
+                                     **rest})
+
+
+def _flag(est, topic, level=None):
+    found = [f for f in est.flags if f.topic == topic and (level is None or f.level == level)]
+    assert found, f"no flag {topic!r} ({level})"
+    return found[0]
+
+
+def test_i_m5_church_member_capital_tax_family_persona():
+    """§ 32d Abs. 1 S. 3-5: (e − 4q)/(4 + k), written as (25 % · e − q)/(1 + 25 % · k); church tax = k × that."""
+    from steuerkit.model import load_return
+    ret = load_return(FAMILY)
+    y = ret.year
+    est = estimate(ret)
+    e = Decimal(3200) - V("sparer_pauschbetrag_joint", y)                            # 1,200, all Person A's
+    r, s, k = (V("abgeltungsteuer_rate", y) / 100, V("abgeltungsteuer_kirchensteuer_minderung_percent", y) / 100,
+               V("kirchensteuer_rate_nw", y) / 100)
+    tax = cents((e * r) / (1 + s * k))
+    assert tax == cents((e - 0) / (4 + k))                                             # the statute's formula
+    church = cents(Decimal(str(tax)) * k)
+    soli = cents(Decimal(str(tax)) * V("soli_rate", y) / 100)
+    assert (tax, soli, church) == (293.39, 16.13, 26.40)                               # audit: ≈ 293.40, 16.13
+    assert step(est, "Abgeltungsteuer for the church member").amount == tax
+    assert step(est, "Church tax on capital income").amount == church
+    assert step(est, "Solidaritätszuschlag on the Abgeltungsteuer").amount == soli
+    withheld = 391 + 21 + 35
+    assert est.capital_tax == pytest.approx(tax + soli + church - withheld)            # -111.08
+    assert round(35 - church, 2) == 8.60                                               # church tax refunded
+    assert not any("taken as final" in f.message for f in est.flags)
+
+
+def test_i_m5_mixed_couple_church_tax_only_on_the_members_share():
+    y = 2024
+    est = estimate(joint(y, {"church_member": True, "capital": {"income_with_withholding": 3000,
+                                                                "withheld_church": 50}},
+                         {"capital": {"income_with_withholding": 1000}}, land="BE"))
+    # § 20 Abs. 9 S. 3: half the joint allowance each; B uses 1,000 of it, A the other half -> A taxable 2,000
+    half = V("sparer_pauschbetrag_joint", y) / 2
+    e_a = Decimal(3000) - half - max(Decimal(0), half - 1000)
+    r, k = V("abgeltungsteuer_rate", y) / 100, V("kirchensteuer_rate_be", y) / 100
+    tax = cents(e_a * r / (1 + V("abgeltungsteuer_kirchensteuer_minderung_percent", y) / 100 * k))
+    assert step(est, "Abgeltungsteuer for the church member (Person A)").amount == tax
+    assert step(est, "Church tax on capital income").amount == cents(Decimal(str(tax)) * k)
+
+
+def test_i_m5_no_land_keeps_bank_church_tax_as_final():
+    est = estimate(single(2024, church_member=True, employments=[{"gross_wage": 30000}],
+                          capital={"income_with_withholding": 2000, "withheld_kest": 250, "withheld_church": 20}))
+    assert "taken as final" in _flag(est, "Church tax on capital income", "check").message
+    assert "without 20,00 € church tax taken as final" in step(est, "Less capital taxes withheld").label
+
+
+def test_i_m4_glaubensverschiedene_ehe_not_computed():
+    a = {"church_member": True, "employments": [{"gross_wage": 50000, "wage_tax": 6000, "church_tax": 500}]}
+    b = {"employments": [{"gross_wage": 30000, "wage_tax": 3000}]}
+    est = estimate(joint(2024, a, b, land="NW"))
+    assert est.church_tax == 0
+    assert est.withheld == 9000                                                     # A's 500 left out
+    f = _flag(est, "Church tax (glaubensverschiedene Ehe)", "steuerberater")
+    assert "taken as final" in f.message and "konfessionsverschieden" not in f.message
+    assert not any("konfessionsverschieden" in x.topic for x in est.flags)
+    by = estimate(joint(2024, a, b, land="BY"))
+    assert "der auf diesen Ehegatten entfällt" in _flag(by, "Church tax (glaubensverschiedene Ehe)").message
+    # both members: computed, with the same-church assumption disclosed
+    both = estimate(joint(2024, a, {**b, "church_member": True}, land="NW"))
+    assert both.church_tax > 0 and any("konfessionsverschiedene Ehe" in s for s in both.simplifications)
+
+
+def test_i_m4_missing_land_leaves_church_withholding_out():
+    est = estimate(single(2024, church_member=True, employments=[{"gross_wage": 50000, "church_tax": 400}]))
+    assert est.church_tax == 0 and est.withheld == 0
+
+
+def test_i_m3_employer_subsidy_reduces_private_premiums():
+    y = 2024
+    emp = {"gross_wage": 80000, "private_health_employer_subsidy": 2400}
+    est = estimate(single(y, employments=[emp], private_health=6000))
+    assert step(est, "less the employer's tax-free subsidy").amount == 3600
+    assert step(est, "Basic health and care insurance").label.startswith("Basic health and care insurance 3.600,00 €")
+    none = estimate(single(y, employments=[{"gross_wage": 80000}], private_health=6000))
+    assert "Lohnsteuerbescheinigung Nr. 24" in _flag(none, "Private health insurance", "check").message
+    over = estimate(single(y, employments=[{**emp, "private_health_employer_subsidy": 7000}], private_health=6000))
+    assert step(over, "less the employer's tax-free subsidy").amount == 0
+
+
+def test_i_m6_carry_back_flag_quotes_the_law():
+    est = estimate(single(2024, businesses=[{"receipts": 1000, "expenses": 5000}]))
+    f = _flag(est, "Loss carry-back", "check")
+    for text in ("vorrangig vor Sonderausgaben, außergewöhnlichen Belastungen und sonstigen Abzugsbeträgen",
+                 "insgesamt abzusehen", "without any benefit"):
+        assert text in f.message
+    assert "§ 10d Abs. 1 Satz 1 und 6" in f.basis
+
+
+def test_i_filing_duty_flags():
+    topic = "Filing is likely mandatory"
+    y = 2024
+    plain = estimate(single(y, employments=[{"gross_wage": 40000, "tax_class": 1}]))
+    assert not any(f.topic == topic for f in plain.flags)
+    limit = V("veranlagung_trigger_nebeneinkuenfte_46_2_nr1", y)
+    small = estimate(single(y, employments=[{"gross_wage": 40000}],
+                            businesses=[{"receipts": float(limit), "expenses": 0}]))
+    assert not any(f.topic == topic for f in small.flags)                         # not "more than" the limit
+    side = estimate(single(y, employments=[{"gross_wage": 40000}],
+                           businesses=[{"receipts": float(limit) + 1, "expenses": 0}]))
+    assert "(Nr. 1)" in _flag(side, topic, "info").message
+    benefits = estimate(single(y, employments=[{"gross_wage": 40000}], wage_replacement={"alg1": 500}))
+    assert "Progressionsvorbehalt" in _flag(benefits, topic).message
+    six = estimate(single(y, employments=[{"gross_wage": 40000, "tax_class": 1}, {"gross_wage": 5000, "tax_class": 6}]))
+    assert "(Nr. 2)" in _flag(six, topic).message
+    five = estimate(joint(y, {"employments": [{"gross_wage": 60000, "tax_class": 3}]},
+                          {"employments": [{"gross_wage": 20000, "tax_class": 5}]}))
+    assert "(Nr. 3a)" in _flag(five, topic).message
+    one_earner = estimate(joint(y, {"employments": [{"gross_wage": 60000, "tax_class": 5}]}, {}))
+    assert not any(f.topic == topic for f in one_earner.flags)                    # Nr. 3a needs both wages
+    no_wages = estimate(single(y, businesses=[{"receipts": 20000, "expenses": 0}]))
+    assert not any(f.topic == topic for f in no_wages.flags)                      # § 46 is for employees
+
+
+def test_i_disability_marks_and_travel_allowance():
+    y = 2024
+    base = {"employments": [{"gross_wage": 40000}]}
+    # Merkzeichen H without a GdB: 7,400 € Pauschbetrag and the higher travel allowance inside § 33
+    h = estimate(single(y, disability_marks=["H"], **base))
+    assert step(h, "hilflos, blind or taubblind").amount == float(V("behinderten_pauschbetrag_hilflos_blind", y))
+    high = float(V("fahrtkosten_pauschale_behinderung_ag_bl_h", y))
+    assert step(h, "Fahrtkostenpauschale (Merkzeichen H)").amount == high
+    zb_step = step(h, "Außergewöhnliche Belastungen")
+    assert "incl. Fahrtkostenpauschale" in zb_step.label and zb_step.amount < high   # minus zumutbare Belastung
+    # Bl with GdB 100: the blind amount instead of (not on top of) the GdB amount
+    bl = estimate(single(y, disability_degree=100, disability_marks=["Bl"], **base))
+    assert not any("Behinderten-Pauschbetrag (GdB" in s.label for s in bl.steps)
+    basic = float(V("fahrtkosten_pauschale_behinderung_basic", y))
+    gdb_min = int(V("fahrtkosten_pauschale_behinderung_gdb_min", y))
+    gdb_g = int(V("fahrtkosten_pauschale_behinderung_gdb_min_with_g", y))
+    assert step(estimate(single(y, disability_degree=gdb_min, **base)), "Fahrtkostenpauschale").amount == basic
+    with_g = estimate(single(y, disability_degree=gdb_g, disability_marks=["G"], **base))
+    assert step(with_g, "Fahrtkostenpauschale (GdB").amount == basic
+    without_g = estimate(single(y, disability_degree=gdb_g, **base))
+    assert not any("Fahrtkostenpauschale" in s.label for s in without_g.steps)
+
+
+def test_i_compare_filing_says_the_split_needs_a_joint_application():
+    c = compare_filing(joint(2024, {"employments": [{"gross_wage": 50000}]}, {"employments": [{"gross_wage": 20000}]},
+                             special={"donations": 1000}))
+    text = " ".join(c["separate"][0].simplifications)
+    assert "übereinstimmenden Antrag" in text and "spouse who bore them" in text
+
+
+def test_i_m4_guenstigerpruefung_keeps_member_church_withholding_final():
+    a = {"church_member": True, "employments": [{"gross_wage": 9000}],
+         "capital": {"income_with_withholding": 3000, "withheld_kest": 250, "withheld_church": 20,
+                     "guenstigerpruefung": True}}
+    est = estimate(joint(2024, a, {"employments": [{"gross_wage": 9000}]}, land="NW"))
+    assert est.income["capital_personal"] > 0                                     # personal rate chosen
+    credit = step(est, "Credit of capital taxes withheld")
+    assert credit.amount == -250 and "without 20,00 € church tax taken as final" in credit.label

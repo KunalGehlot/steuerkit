@@ -72,6 +72,61 @@ def _general_flags(ctx: Ctx) -> None:
     ctx.simplify("Amounts are kept in cents; the Finanzamt rounds some intermediate amounts to full euros.")
 
 
+_BY_ART9 = ("„in den Fällen der Zusammenveranlagung zur Einkommensteuer für den umlagepflichtigen Ehegatten aus dem "
+            "Teil der gemeinsamen nach Art. 8 Abs. 2 ermittelten Einkommensteuer erhoben, der auf diesen Ehegatten "
+            "entfällt“")
+
+
+def _glaubensverschieden_flag(ctx: Ctx, member: Person, land: str) -> None:
+    """Joint return, only one spouse a church member: the church tax is left to the Finanzamt."""
+    kept = sum((D(e.church_tax) for e in member.employments), ZERO)
+    rule = ("How much of the joint income tax falls on that spouse is set by the Land church-tax law; for example "
+            f"Bayern, Art. 9 Abs. 2 Nr. 2 KirchStG: the church tax is {_BY_ART9}.")
+    if land == "BY":
+        rule += " A besonderes Kirchgeld (Art. 22 KirchStG) is levied where it is higher."
+        basis = "Art. 9 Abs. 2, Art. 22 BayKirchStG; § 51a EStG"
+    else:
+        rule += " Other Länder have their own rules, and a besonderes Kirchgeld may be levied instead."
+        basis = "§ 51a EStG; Land Kirchensteuergesetz (e.g. Art. 9 Abs. 2 BayKirchStG)"
+    ctx.flag("steuerberater", "Church tax (glaubensverschiedene Ehe)",
+             f"Only {member.name} belongs to a church (glaubensverschiedene Ehe). {rule} This is not computed here: "
+             f"church tax is shown as 0 and the {eur(kept)} withheld from {member.name}'s wages is left out of the "
+             "balance, i.e. taken as final; the Finanzamt may refund part of it or ask for more.", basis)
+
+
+def _filing_duty_flags(ctx: Ctx, unit: Unit, other_income: Decimal) -> None:
+    """§ 46 Abs. 2 EStG: when an employee's assessment is mandatory (only the cases with a sourced rule)."""
+    persons = unit.persons
+    if not any(e.gross_wage for p in persons for e in p.employments):
+        return
+    reasons: list[str] = []
+    keys: list[str] = []
+    limit_key = "veranlagung_trigger_nebeneinkuenfte_46_2_nr1"
+    if ctx.has(limit_key):
+        limit = ctx.d(limit_key)
+        if other_income > limit:
+            reasons.append(f"income without wage-tax deduction (business, rental) of {eur(other_income)} is above "
+                           f"{eur(limit)} (Nr. 1)")
+        progression = sum((inc.benefits_total(p) + D(p.foreign_exempt_income) for p in persons), ZERO)
+        if progression > limit:
+            reasons.append(f"wage replacement benefits and other income under the Progressionsvorbehalt of "
+                           f"{eur(progression)} are above {eur(limit)} (Nr. 1)")
+        if reasons:
+            keys.append(limit_key)
+    nr2, nr3a = "veranlagung_pflicht_46_2_nr2_rule", "veranlagung_pflicht_46_2_nr3a_rule"
+    if ctx.has(nr2) and any(e.tax_class == 6 for p in persons for e in p.employments):
+        reasons.append("a wage-tax certificate with tax class VI, the usual sign of wages from several employers "
+                       "at the same time (Nr. 2)")
+        keys.append(nr2)
+    if (ctx.has(nr3a) and unit.joint and all(any(e.gross_wage for e in p.employments) for p in persons)
+            and any(e.tax_class in (5, 6) for p in persons for e in p.employments)):
+        reasons.append("both spouses earned wages and one was taxed under tax class V or VI (Nr. 3a)")
+        keys.append(nr3a)
+    if reasons:
+        ctx.flag("info", "Filing is likely mandatory", "Filing is likely mandatory (§ 46 Abs. 2 EStG): "
+                 + "; ".join(reasons) + ".", ctx.cite(*keys))
+
+
 def assess(unit: Unit, *, capital_in_tariff: bool = False) -> Estimate:
     ctx = Ctx(unit.year, unit.filing)
     joint = unit.joint
@@ -123,7 +178,9 @@ def assess(unit: Unit, *, capital_in_tariff: bool = False) -> Estimate:
     ctx.step("Gesamtbetrag der Einkünfte", gde, basis="§ 2 Abs. 3 EStG")
     prior = sum((D(p.loss_carryforward) for p in persons), ZERO)
     withheld = sum((D(e.wage_tax) + D(e.soli) + D(e.church_tax) for p in persons for e in p.employments), ZERO)
+    church_final: frozenset[str] = frozenset()     # persons whose church tax is not computed (withholding final)
     _general_flags(ctx)
+    _filing_duty_flags(ctx, unit, business + rental)
 
     income = {"employment": money(employment), "capital_personal": money(capital_personal),
               "business": money(business), "rental": money(rental)}
@@ -132,7 +189,8 @@ def assess(unit: Unit, *, capital_in_tariff: bool = False) -> Estimate:
         if not cap.present:
             return ZERO
         try:
-            return cap_mod.tariff_credit(ctx, cap) if in_tariff else cap_mod.flat_tax(ctx, cap)
+            return (cap_mod.tariff_credit(ctx, cap, church_final) if in_tariff
+                    else cap_mod.flat_tax(ctx, cap, unit.land))
         except Skip:
             ctx.flag("steuerberater", "Capital income", "Capital tax not computed; withholding is taken as final.")
             return ZERO
@@ -146,14 +204,21 @@ def assess(unit: Unit, *, capital_in_tariff: bool = False) -> Estimate:
         ctx.step("Loss to be carried forward (Verlustfeststellung)", carry, basis="§ 10d Abs. 4 EStG")
         ctx.flag("info", "Loss year", f"The Finanzamt determines the remaining loss of {eur(carry)} in a "
                  "Verlustfeststellungsbescheid; Sonderausgaben and allowances do not increase it. This estimate "
-                 "shows the whole loss as carried forward, i.e. as if no carry-back applies (see the next note).",
-                 "§ 10d Abs. 1 und 4 EStG")
-        ctx.flag("info", "Loss carry-back", "By law a loss is first carried back (Verlustrücktrag) to the previous "
-                 "year and then to the year before, up to the cap, and only the rest is carried forward (§ 10d Abs. 1 "
-                 "and 2). If those years had taxable income, the carry-back reduces their tax; on your application "
-                 "the Finanzamt waives the carry-back entirely and carries the whole loss forward. The carry-back "
-                 "is not modelled here.", ctx.cite("verlustruecktrag_max_joint" if joint
-                                                    else "verlustruecktrag_max_single"))
+                 "shows the whole loss as carried forward, i.e. as if you apply to waive the carry-back (see "
+                 "'Loss carry-back').", "§ 10d Abs. 1 und 4 EStG")
+        cap_key = "verlustruecktrag_max_joint" if joint else "verlustruecktrag_max_single"
+        with ctx.guard():
+            back_max = ctx.d(cap_key)
+            ctx.flag("check", "Loss carry-back", "By law the loss is first carried back (Verlustrücktrag, § 10d "
+                     "Abs. 1 EStG): up to " + eur(back_max) + " of it is deducted from the Gesamtbetrag der Einkünfte "
+                     "of the previous year, then of the year before, „vorrangig vor Sonderausgaben, "
+                     "außergewöhnlichen Belastungen und sonstigen Abzugsbeträgen“. This happens even if those "
+                     "years owed no tax (for example a student with earlier part-time income), so the loss can "
+                     "be used up there without any benefit. The carry-back is waived only on application, and "
+                     "then entirely: „Auf Antrag des Steuerpflichtigen ist von der Anwendung des "
+                     "Verlustrücktrags nach den Sätzen 1 und 2 insgesamt abzusehen.“ This estimate assumes that "
+                     "application; without it, the loss carried forward shrinks by what the two previous years "
+                     "absorb. Decide before filing.", ctx.cite("verlustruecktrag_rule", cap_key))
         ctap = capital_tax()
         balance = withheld - ctap
         ctx.step("Wage tax, Soli and church tax withheld", withheld, basis="§ 36 Abs. 2 Nr. 2 EStG")
@@ -267,24 +332,31 @@ def assess(unit: Unit, *, capital_in_tariff: bool = False) -> Estimate:
             ctx.step("Solidaritätszuschlag", soli, "soli_freigrenze_joint" if joint else "soli_freigrenze_single",
                      "soli_rate", "soli_milderungszone_rate")
         members = [p for p in persons if p.church_member]
+        computed = False
         if members and not unit.land:
             ctx.flag("check", "Church tax", "Church member but no Bundesland (land) entered; church tax was not "
-                     "computed.")
+                     "computed and the church tax withheld from wages is left out of the balance.")
+        elif joint and len(members) == 1:
+            _glaubensverschieden_flag(ctx, members[0], unit.land)
         elif members:
-            church_base = base
-            if joint and len(members) == 1:
-                church_base = base / 2
-                ctx.flag("check", "Church tax", f"Only {members[0].name} is a church member: church tax is "
-                         "computed on half the joint tax.")
-                ctx.flag("steuerberater", "Church tax (konfessionsverschiedene Ehe)", "The split of the church "
-                         "tax base between spouses of different denominations (by their own income) and any "
-                         "Kirchgeld are not modelled.")
             with ctx.guard():
-                church = floor_cent(ctx.church_tax(church_base, unit.land))
+                church = floor_cent(ctx.church_tax(base, unit.land))
                 key = f"kirchensteuer_rate_{unit.land.lower()}"
                 ctx.step(f"Church tax ({ctx.d(key)} % in {unit.land})", church, key, "kirchensteuer_bmg_rule")
+                computed = True
+            if joint:
+                ctx.simplify("Church tax on a joint return with both spouses church members: both are taken to "
+                             "belong to the same church. Spouses of two different churches (konfessionsverschiedene "
+                             "Ehe) are not modelled; have the church tax checked in that case.")
             ctx.simplify("Church tax: Kappung, Kirchgeld and Land-specific rounding are not modelled; rounded down "
                          "to cents.")
+        if members and not computed:
+            church_final = frozenset(p.id for p in members)
+            kept = sum((D(e.church_tax) for p in members for e in p.employments), ZERO)
+            if kept:
+                withheld -= kept
+                ctx.step("Church tax withheld from wages left out of the balance (church tax not computed; the "
+                         "withholding is taken as final)", -kept, basis="§ 51a EStG; Land Kirchensteuergesetz")
 
     # 11: withheld, balance ---------------------------------------------------------------------------------
     ctap = capital_tax()

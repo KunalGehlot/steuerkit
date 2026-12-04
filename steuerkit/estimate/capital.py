@@ -1,12 +1,12 @@
 """Capital income (Anlage KAP): loss pots, Sparer-Pauschbetrag, Abgeltungsteuer and withholding credit."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 
 from steuerkit.model import Person
 
-from .context import ZERO, Ctx, D, Skip, eur, floor_cent
+from .context import ONE, ZERO, Ctx, D, Skip, eur, floor_cent
 
 _BASIS_POTS = "§ 20 Abs. 6 EStG (Verlustverrechnung; Aktienverlusttopf Satz 4)"
 
@@ -20,8 +20,19 @@ class CapitalResult:
     withheld_kest: Decimal = ZERO
     withheld_soli: Decimal = ZERO
     withheld_church: Decimal = ZERO
-    church_member: bool = False         # some person with capital income is a church member
     wants_guenstiger: bool = False
+    shares: list[Share] = field(default_factory=list)   # the taxable income attributed to each person
+
+
+@dataclass
+class Share:
+    """One person's part of the capital income (church tax on it follows the person, § 51a Abs. 2b EStG)."""
+
+    person: Person
+    taxable: Decimal = ZERO
+    foreign_income: Decimal = ZERO
+    foreign_tax_paid: Decimal = ZERO
+    withheld_church: Decimal = ZERO
 
 
 def capital_base(ctx: Ctx, persons: list[Person], joint: bool) -> CapitalResult:
@@ -33,7 +44,6 @@ def capital_base(ctx: Ctx, persons: list[Person], joint: bool) -> CapitalResult:
         return res
     res.present = True
     res.wants_guenstiger = any(c.guenstigerpruefung for _, c in caps)
-    res.church_member = any(p.church_member for p, c in caps if c.income_with_withholding or c.foreign_income)
     res.withheld_kest = sum((D(c.withheld_kest) for _, c in caps), ZERO)
     res.withheld_soli = sum((D(c.withheld_soli) for _, c in caps), ZERO)
     res.withheld_church = sum((D(c.withheld_church) for _, c in caps), ZERO)
@@ -54,9 +64,12 @@ def capital_base(ctx: Ctx, persons: list[Person], joint: bool) -> CapitalResult:
     if res.foreign_income:
         ctx.step(f"Foreign capital income without German withholding — {who}", res.foreign_income,
                  basis="§ 20 EStG; § 32d Abs. 3 EStG")
-        ctx.flag("steuerberater", "Foreign income (Anlage AUS)",
-                 f"Foreign capital income of {eur(res.foreign_income)}: the foreign tax credit is simplified "
-                 "and treaty rates are not checked.", "§ 32d Abs. 5 EStG")
+        ctx.flag("steuerberater", "Foreign capital income (Anlage KAP)",
+                 f"Foreign capital income of {eur(res.foreign_income)}: declare it on Anlage KAP under "
+                 "„Kapitalerträge, die nicht dem inländischen Steuerabzug unterlegen haben“ (Ausländische "
+                 "Kapitalerträge) and the foreign tax under „Anrechenbare noch nicht angerechnete ausländische "
+                 "Steuern“. The foreign tax credit is simplified and treaty rates are not checked.",
+                 "§ 32d Abs. 3 und 5 EStG")
     share_net = share_gains - losses_shares
     if losses_shares:
         used = min(losses_shares, share_gains)
@@ -87,49 +100,147 @@ def capital_base(ctx: Ctx, persons: list[Person], joint: bool) -> CapitalResult:
         ctx.step(f"Sparer-Pauschbetrag (at most {eur(allowance)}, not beyond the income)", -used, *keys)
         total -= used
     except Skip:
-        pass
+        allowance = None
     res.taxable = total
     ctx.step("Capital income after Sparer-Pauschbetrag", total)
+    res.shares = _attribute(ctx, persons, total, allowance if joint else None)
     return res
 
 
-def flat_tax(ctx: Ctx, cap: CapitalResult) -> Decimal:
-    """Abgeltungsteuer + Soli on the capital income minus what was withheld (negative = refund)."""
+def _own_net(c) -> Decimal:
+    """One person's capital income after their own loss offset, before the Sparer-Pauschbetrag."""
+    certified = D(c.income_with_withholding)
+    share_gains = min(D(c.share_gains), certified)
+    share_net = max(ZERO, share_gains - D(c.losses_shares))
+    return max(ZERO, (certified - share_gains) + D(c.foreign_income) + share_net - D(c.losses_other))
+
+
+def _attribute(ctx: Ctx, persons: list[Person], total: Decimal, joint_allowance: Decimal | None) -> list[Share]:
+    """Split the pooled taxable capital income between the spouses (needed for church tax on it)."""
+    shares = [Share(p, foreign_income=D(p.capital.foreign_income), foreign_tax_paid=D(p.capital.foreign_tax_paid),
+                    withheld_church=D(p.capital.withheld_church)) for p in persons]
+    if len(shares) == 1:
+        shares[0].taxable = total
+        return shares
+    nets = [_own_net(p.capital) for p in persons]
+    if joint_allowance is not None:
+        # § 20 Abs. 9 Satz 3: half per spouse; the part one spouse cannot use moves to the other
+        half = joint_allowance / 2
+        used = [min(n, half + max(ZERO, half - other)) for n, other in zip(nets, reversed(nets), strict=True)]
+        own = [n - u for n, u in zip(nets, used, strict=True)]
+    else:
+        own = list(nets)
+    if sum(own, ZERO) == total:
+        for sh, amount in zip(shares, own, strict=True):
+            sh.taxable = amount
+        return shares
+    # losses of one spouse offset the other's income: attribute in proportion to each spouse's own net income
+    base = sum(nets, ZERO)
+    for sh, n in zip(shares, nets, strict=True):
+        sh.taxable = total * n / base if base else ZERO
+    if len({p.church_member for p in persons}) > 1:
+        ctx.simplify("Capital income with losses offset across spouses: the taxable capital income is attributed "
+                     "to each spouse in proportion to their own net capital income (this only matters for the "
+                     "church tax on it).")
+    return shares
+
+
+def flat_tax(ctx: Ctx, cap: CapitalResult, land: str) -> Decimal:
+    """Abgeltungsteuer, Soli and church tax on the capital income minus what was withheld (negative = refund).
+
+    For church members the tax is reduced by a share of the church tax on it (§ 32d Abs. 1 Satz 3-5 EStG) and the
+    church tax is the church-tax rate times that reduced tax (§ 51a Abs. 2b, 2d EStG).
+    """
     try:
         rate = ctx.pct("abgeltungsteuer_rate")
     except Skip:
-        ctx.flag("steuerberater", "Capital income", "Capital tax not computed; withholding is taken as final.")
+        ctx.flag("steuerberater", "Capital income", "Capital tax not computed; the bank withholding (KapESt, Soli, "
+                 "church tax) is taken as final.")
         return ZERO
-    kest = floor_cent(cap.taxable * rate)
-    ctx.step(f"Abgeltungsteuer ({rate * 100:.0f} % of the capital income)", kest, "abgeltungsteuer_rate")
-    credit = min(cap.foreign_tax_paid, floor_cent(cap.foreign_income * rate), kest)
+    members = [sh for sh in cap.shares if sh.person.church_member]
+    church_rate = reduction = None
+    if any(sh.taxable for sh in members):
+        if not land:
+            ctx.flag("check", "Church tax on capital income", "Church member with capital income but no "
+                     "Bundesland (land) entered: the church-member reduction of the Abgeltungsteuer and the church "
+                     "tax on capital income are not computed, and the church tax withheld by the banks is left out "
+                     "of the balance (taken as final).")
+        else:
+            try:
+                church_rate = ctx.pct(f"kirchensteuer_rate_{land.lower()}")
+                reduction = ctx.pct("abgeltungsteuer_kirchensteuer_minderung_percent")
+                ctx.v("kirchensteuer_capital_income_rule")
+            except Skip:
+                church_rate = reduction = None
+                ctx.flag("check", "Church tax on capital income", "The church tax on capital income is not "
+                         "computed (a value for it is not verified); the church tax withheld by the banks is left "
+                         "out of the balance (taken as final).")
+    church_ok = church_rate is not None
+
+    def group(shares: list[Share]) -> tuple[Decimal, Decimal]:
+        e = sum((sh.taxable for sh in shares), ZERO)
+        q = sum((min(sh.foreign_tax_paid, floor_cent(sh.foreign_income * rate)) for sh in shares), ZERO)
+        return e, min(q, floor_cent(e * rate))
+
+    others = [sh for sh in cap.shares if not (church_ok and sh.person.church_member)]
+    e_plain, q_plain = group(others)
+    e_church, q_church = group(members) if church_ok else (ZERO, ZERO)
+    kest = ZERO
+    if e_plain or not e_church:
+        plain = floor_cent(e_plain * rate)
+        ctx.step(f"Abgeltungsteuer ({rate * 100:.0f} % of the capital income"
+                 + (" of the non-member" if e_church else "") + ")", plain, "abgeltungsteuer_rate")
+        kest += plain
+    credit = q_plain + q_church
     if credit:
         ctx.step("Creditable foreign tax (at most the German tax on that income)", -credit,
-                 basis="§ 32d Abs. 5 EStG")
-        ctx.simplify("Foreign tax credit: at most the flat-rate German tax on the foreign income, per return "
+                 basis="§ 32d Abs. 1 Satz 2, Abs. 5 EStG")
+        ctx.simplify("Foreign tax credit: at most the flat-rate German tax on the foreign income, per person "
                      "rather than per source and item.")
-    kest -= credit
+    kest -= q_plain
+    church = ZERO
+    if e_church and church_rate is not None and reduction is not None:
+        who = ", ".join(sh.person.name for sh in members if sh.taxable)
+        reduced = floor_cent((e_church * rate - q_church) / (ONE + reduction * church_rate))
+        ctx.step(f"Abgeltungsteuer for the church member ({who}): ({rate * 100:.0f} % × {eur(e_church)}"
+                 + (f" − {eur(q_church)} foreign tax" if q_church else "")
+                 + f") ÷ (1 + {(reduction * 100).normalize()} % × {(church_rate * 100).normalize()} % church tax)",
+                 reduced,
+                 "abgeltungsteuer_rate", "abgeltungsteuer_kirchensteuer_minderung_percent")
+        kest += reduced
+        church = floor_cent(church_rate * reduced)
+        ctx.step(f"Church tax on capital income ({(church_rate * 100).normalize()} % in {land} of the reduced "
+                 f"Abgeltungsteuer) — {who}", church, f"kirchensteuer_rate_{land.lower()}",
+                 "kirchensteuer_capital_income_rule")
+        ctx.simplify("Church tax on capital income: rounded down to cents; Kappung and Kirchgeld are not "
+                     "modelled.")
     soli = ctx.soli_flat(kest) if kest > 0 else ZERO
     ctx.step("Solidaritätszuschlag on the Abgeltungsteuer", soli, "soli_capital_income_rule", "soli_rate")
-    due = kest + soli
+    due = kest + soli + church
     withheld = cap.withheld_kest + cap.withheld_soli
-    if cap.church_member:
-        ctx.flag("check", "Church tax on capital income",
-                 "Church tax on capital income is not computed (the reduced KapESt formula for church members "
-                 "is not modelled); the church tax withheld by the banks is taken as final.",
-                 ctx.cite("kirchensteuer_bmg_rule"))
-    else:
-        withheld += cap.withheld_church
+    final = ZERO
+    for sh in cap.shares:
+        if sh.person.church_member and sh.taxable and not church_ok:
+            final += sh.withheld_church
+        else:
+            withheld += sh.withheld_church
     if withheld:
-        ctx.step("Less capital taxes withheld by the banks (KapESt, Soli"
-                 + (")" if cap.church_member else ", church tax)"), -withheld, basis="§ 36 Abs. 2 Nr. 2 EStG")
+        ctx.step("Less capital taxes withheld by the banks (KapESt, Soli, church tax"
+                 + (f"; without {eur(final)} church tax taken as final" if final else "") + ")", -withheld,
+                 basis="§ 36 Abs. 2 Nr. 2 EStG")
     ctx.step("Capital tax balance (positive = to pay, negative = refund)", due - withheld)
     return due - withheld
 
 
-def tariff_credit(ctx: Ctx, cap: CapitalResult) -> Decimal:
-    """Credits when the capital income is taxed at the personal rate (§ 32d Abs. 6)."""
-    credit = cap.withheld_kest + cap.withheld_soli + cap.withheld_church
+def tariff_credit(ctx: Ctx, cap: CapitalResult, church_final: frozenset[str] = frozenset()) -> Decimal:
+    """Credits when the capital income is taxed at the personal rate (§ 32d Abs. 6).
+
+    ``church_final``: ids of persons whose church tax is not computed in this estimate; the church tax the banks
+    withheld from them is then taken as final instead of credited.
+    """
+    kept = sum((D(p.capital.withheld_church) for p in (sh.person for sh in cap.shares) if p.id in church_final),
+               ZERO)
+    credit = cap.withheld_kest + cap.withheld_soli + cap.withheld_church - kept
     if cap.foreign_tax_paid:
         try:
             rate = ctx.pct("abgeltungsteuer_rate")
@@ -141,6 +252,7 @@ def tariff_credit(ctx: Ctx, cap: CapitalResult) -> Decimal:
                          "foreign income instead of the personal average rate.")
         credit += foreign
     if credit:
-        ctx.step("Credit of capital taxes withheld (and foreign tax) against the assessed tax", -credit,
+        ctx.step("Credit of capital taxes withheld (and foreign tax) against the assessed tax"
+                 + (f"; without {eur(kept)} church tax taken as final" if kept else ""), -credit,
                  basis="§ 36 Abs. 2 Nr. 2 EStG; § 32d Abs. 6 EStG")
     return -credit
