@@ -1,7 +1,13 @@
-"""Command line: init -> advise -> ingest -> review -> intake, per tax year with --year.
+"""Command line: init -> advise -> ingest -> review -> intake -> estimate -> package, per tax year with --year.
 
-doctor checks the Appium/WebDriverAgent connection to the iPhone. Filling in Taxfix then happens from the
-entry sheet with scripts/phone.py, one guarded command at a time; submitting stays with you.
+init, advise, ingest, review and intake work from config.yaml and build the tool-neutral return
+work/<year>/return.yaml. estimate computes the income tax from a return file; package turns it into filing
+packages: a fill-in guide for Mein ELSTER (default), an entry sheet for commercial tax software, and a Taxfix
+entry sheet in screen order. Neither needs config.yaml. You type the values yourself; nothing is submitted.
+
+For the Taxfix adapter, doctor checks the Appium/WebDriverAgent connection to the iPhone, and scripts/phone.py
+enters the entry sheet one guarded command at a time; submitting stays with you. demo runs everything offline on
+synthetic data, including the packages of each persona.
 """
 from __future__ import annotations
 
@@ -105,10 +111,58 @@ def cmd_intake(args: argparse.Namespace) -> int:
     return run(args)
 
 
-def cmd_demo(args: argparse.Namespace) -> int:
-    from steuerkit.demo import run_demo
+def _read_return(path: str):
+    from pydantic import ValidationError
 
-    return run_demo(Path(args.out))
+    from steuerkit.model import load_return
+
+    p = Path(path)
+    if not p.is_file():
+        sys.exit(f"{p} not found")
+    try:
+        return load_return(p)
+    except ValidationError as e:
+        sys.exit(f"{p} is not a valid return:\n{e}")
+
+
+def cmd_estimate(args: argparse.Namespace) -> int:
+    from steuerkit.estimate import compare_filing, estimate, render_markdown
+
+    ret = _read_return(args.return_file)
+    if args.compare and ret.filing != "joint":
+        sys.exit("--compare needs a joint return (filing: joint)")
+    md = render_markdown(estimate(ret), compare_filing(ret) if args.compare else None)
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(md, encoding="utf-8")
+        print(f"Wrote {out}")
+    else:
+        print(md)
+    return 0
+
+
+def cmd_package(args: argparse.Namespace) -> int:
+    from steuerkit.adapters.base import ADAPTERS, render_all
+
+    ret = _read_return(args.return_file)
+    targets = list(ADAPTERS) if args.target == "all" else [args.target]
+    out = Path(args.out) if args.out else Path("work") / str(ret.year) / "package"
+    for f in render_all(ret, out, targets):
+        print(f)
+    return 0
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    from steuerkit.adapters.base import render_all
+    from steuerkit.demo import run_demo
+    from steuerkit.demo.personas import PERSONAS
+
+    unknown = [n for n in args.persona or [] if n not in PERSONAS]
+    if unknown:
+        sys.exit(f"unknown persona(s) {', '.join(unknown)}; choose from {', '.join(PERSONAS)}")
+    return run_demo(Path(args.out), personas=args.persona or None,
+                    render_packages=lambda ret, folder: render_all(ret, folder))
 
 
 def _driver(cfg: Config) -> Driver:
@@ -162,12 +216,24 @@ def main(argv: list[str] | None = None) -> int:
     n = sub.add_parser("intake", help="build the tool-neutral return work/<year>/return.yaml (asks only what the "
                                       "ledger, an existing return and your profile can't answer)")
     n.add_argument("--out", metavar="FILE", help="write the return here instead of work/<year>/return.yaml")
+    e = sub.add_parser("estimate", help="estimate the income tax of a return file (no config needed)")
+    e.add_argument("return_file", metavar="RETURN.yaml")
+    e.add_argument("--compare", action="store_true", help="joint return: compare with separate assessment")
+    e.add_argument("--out", metavar="FILE", help="write the markdown here instead of printing it")
+    k = sub.add_parser("package", help="write filing packages for a return file (no config needed)")
+    k.add_argument("return_file", metavar="RETURN.yaml")
+    k.add_argument("--target", choices=("elster", "generic", "taxfix", "all"), default="elster",
+                   help="Mein ELSTER fill-in guide (default), generic entry sheet, Taxfix entry sheet, or all")
+    k.add_argument("--out", metavar="DIR", help="output folder (default work/<year>/package)")
     d = sub.add_parser("demo", help="offline demo on synthetic data (no phone, model or config needed)")
     d.add_argument("--out", default="work/demo", help="output folder, recreated on every run (default work/demo)")
+    d.add_argument("--persona", action="append", metavar="NAME",
+                   help="run only this persona (repeatable; default: all)")
     sub.add_parser("doctor", help="check the Appium/WebDriverAgent connection and show the current screen")
     args = p.parse_args(argv)
     return {"init": cmd_init, "advise": cmd_advise, "ingest": cmd_ingest, "review": cmd_review,
-            "intake": cmd_intake, "doctor": cmd_doctor, "demo": cmd_demo}[args.cmd](args)
+            "intake": cmd_intake, "estimate": cmd_estimate, "package": cmd_package, "doctor": cmd_doctor,
+            "demo": cmd_demo}[args.cmd](args)
 
 
 if __name__ == "__main__":
